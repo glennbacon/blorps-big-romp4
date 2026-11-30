@@ -379,7 +379,7 @@ defEnemy('flinger',{h:0.95,stomp:true,solo:true, init(e){ e.cool=1+Math.random()
     if(e.wind>0){ e.wind-=dt; if(e.wind<=0){ const b=spawnEnemy({type:'rang',x:e.x+e.dir*0.6,y:e.y+0.6,dir:e.dir,reach:clamp(Math.abs(p.x-e.x)+1.5,4,8.5)}); b.active=true; e.out=2.3; e.cool=3.2; if(onScreen(e,1)){ soundAt(e.x); sfx.spit(); } } }
     else { e.dir=p.x<e.x?-1:1; if(e.cool<=0&&e.out<=0&&e.onGround&&!p.dead&&!p.goal&&Math.abs(p.x-e.x)<10&&Math.abs(p.y-e.y)<5&&onScreen(e)) e.wind=0.45; } },
   anim(e,m,dt,time){ const k=e.wind>0?1+(0.45-e.wind)*0.5:1; m.scale.set(1/Math.sqrt(k),k,1/Math.sqrt(k)); m.rotation.y=e.dir*0.7; m.rotation.z=e.wind>0?-e.dir*0.2:Math.sin(time*3+e.x)*0.04; }});
-defEnemy('rang',{w:0.6,h:0.6,fly:true,heavy:true,fireproof:true, init(e,d){ e.ox=d.x; e.oy=d.y; e.dir=d.dir||-1; e.reach=d.reach||7; e.u=0; }, mesh:()=>G1('rang',mBoomerang),
+defEnemy('rang',{w:0.6,h:0.6,fly:true,heavy:true,fireproof:true, init(e,d){ e.ox=d.x; e.oy=d.y; e.dir=d.dir||-1; e.reach=d.reach||7; e.u=0; }, mesh:()=>G1s('rang',mBoomerang),
   tick(e,dt){ e.u+=dt/2.2; const u=Math.min(1,e.u); e.x=e.ox+e.dir*e.reach*Math.sin(u*Math.PI); e.y=e.oy+Math.sin(u*Math.PI*2)*0.7-u*0.3;
     if(u>=1||solidAt(Math.floor(e.x),Math.floor(e.y+0.3))){ e.gone=true; puff(e.x,e.y+0.3,WHITE,3,0.14,0.4); } },
   anim(e,m,dt,time){ m.position.y=e.y+0.3; m.rotation.z=-time*16*e.dir; }});
