@@ -89,9 +89,9 @@ function iceGone(e,smash){
 function shatterIce(e){ if(!e||!(e.frozen>0)) return; const top=e.ice?e.ice.y:e.y+e.h; killEnemy(e,'flip',sgn(e.x-player.x)); addScore(200,e.x,top); }
 
 /* ---------- the first game's monsters ---------- */
-defEnemy('blob',{stomp:true, init(e){ e.vx=-1.9; }, mesh:()=>G1('blob',mBlob), tick(e,dt){ walk(e,dt); },
+defEnemy('blob',{stomp:true, init(e){ e.vx=-1.9; }, mesh:()=>G1s('blob',mBlob), tick(e,dt){ walk(e,dt); },
   anim(e,m,dt,time){ m.rotation.y=(e.vx>0?1:-1)*0.8; m.rotation.z=Math.sin(time*11+e.x)*0.1; }});
-defEnemy('spikit',{h:0.75,flip:true, init(e){ e.vx=-1.6; }, mesh:()=>G1('spikit',mSpikit), tick(e,dt){ walk(e,dt); },
+defEnemy('spikit',{h:0.75,flip:true, init(e){ e.vx=-1.6; }, mesh:()=>G1s('spikit',mSpikit), tick(e,dt){ walk(e,dt); },
   anim(e,m,dt,time){ m.rotation.y=(e.vx>0?1:-1)*0.8; m.rotation.z=Math.sin(time*14+e.x)*0.06; }});
 function toShell(e){ e.shell=true; e.vx=0; e.h=0.62; e.shellT=0; e.kick=0.25; e.chain=0; const u=e.mesh.userData; u.slug.visible=false; u.shell.position.set(0,0,0); }
 function fromShell(e){ e.shell=false; e.vx=player.x<e.x?-1.7:1.7; e.h=0.9; const u=e.mesh.userData; u.slug.visible=true; u.shell.position.set(0,1.4*S8,-0.9*S8); e.mesh.rotation.set(0,0,0); }
@@ -107,12 +107,12 @@ defEnemy('batty',{h:0.7,stomp:true,fly:true, init(e,d){ e.ox=d.x; e.oy=d.y; e.rx
   mesh(){ const g=new T.Group(), u=g.userData; u.body=vmesh('batty',mBatty); u.wl=vmesh('wingL',()=>mWing(-1)); u.wr=vmesh('wingR',()=>mWing(1)); u.wl.position.set(-2.5*S8,3.2*S8,0); u.wr.position.set(2.5*S8,3.2*S8,0); g.add(u.body,u.wl,u.wr); return g; },
   tick(e){ e.x=e.ox+Math.sin(e.t*e.sp)*e.rx; e.y=e.oy+Math.sin(e.t*e.sp*2)*e.ry; },
   anim(e,m,dt,time){ const u=m.userData; u.wl.rotation.z=Math.sin(time*16+e.ox)*0.7; u.wr.rotation.z=-u.wl.rotation.z; m.rotation.y=Math.cos(e.t*e.sp)*0.5; }});
-defEnemy('boing',{stomp:true,solo:true, init(e){ e.wait=0.8; }, mesh:()=>G1('boing',mBoing),
+defEnemy('boing',{stomp:true,solo:true, init(e){ e.wait=0.8; }, mesh:()=>G1s('boing',mBoing),
   tick(e,dt){ const p=player;
     if(e.onGround){ e.vx=0; e.wait-=dt; if(e.wait<=0){ e.vy=13; e.vx=(p.x<e.x?-1:1)*2.6; e.wait=1+Math.random()*0.7; e.onGround=false; } }
     const vx=e.vx; walk(e,dt); if(!e.onGround&&e.vx===-vx&&vx) e.vx=0; },
   anim(e,m){ const s=e.onGround?1-Math.max(0,0.45-e.wait)*0.6:1+clamp(e.vy,-6,8)*0.02, q=1/Math.sqrt(s); m.scale.set(q,s,q); m.rotation.y=(player.x>e.x?1:-1)*0.7; }});
-defEnemy('chomper',{h:1.3,fly:true,heavy:false, init(e,d){ e.top=d.y; e.ext=0; e.ph=Math.random(); e.cy=0; }, mesh:()=>G1('chomper',mChomper),
+defEnemy('chomper',{h:1.3,fly:true,heavy:false, init(e,d){ e.top=d.y; e.ext=0; e.ph=Math.random(); e.cy=0; }, mesh:()=>G1s('chomper',mChomper),
   box:e=>e.ext<0.3?null:[e.top,e.ext*1.4], unroot(e){ e.y=e.top; },
   tick(e,dt){ const p=player; e.ph+=dt; e.y=e.top;
     if(e.cy===0){ if(e.ph>1.6&&Math.abs(p.x-e.x)>1.7){ e.cy=1; e.ph=0; } }
@@ -120,12 +120,12 @@ defEnemy('chomper',{h:1.3,fly:true,heavy:false, init(e,d){ e.top=d.y; e.ext=0; e
     else if(e.cy===2){ if(e.ph>1.5){ e.cy=3; e.ph=0; } }
     else { e.ext=Math.max(0,1-e.ph/0.6); if(e.ph>=0.6){ e.cy=0; e.ph=0; } } },
   anim(e,m,dt,time){ m.position.set(e.x,e.top-1.55+e.ext*1.5,0); m.rotation.y=Math.sin(time*2+e.x)*0.35; m.scale.y=1+Math.sin(time*10)*0.05*e.ext; }});
-defEnemy('prickle',{h:1.3,flip:false, init(e){ e.throwT=1+Math.random()*1.5; e.aim=false; }, mesh:()=>G1('prickle',mPrickle),
+defEnemy('prickle',{h:1.3,flip:false, init(e){ e.throwT=1+Math.random()*1.5; e.aim=false; }, mesh:()=>G1s('prickle',mPrickle),
   /* stays put and lobs a seed at Blorp every few seconds */
   tick(e,dt){ const p=player; walk(e,dt); e.aim=Math.abs(p.x-e.x)<10&&!p.dead&&!p.goal;
     e.throwT-=dt; if(e.throwT<=0){ if(e.aim){ e.throwT=2.6; throwAt(e.x,e.y+e.h+0.2,clamp(p.x-e.x,-7,7),9.5,mSeed,'seed'); if(onScreen(e,1)) sfx.spit(); } else e.throwT=0.5; } },
   anim(e,m){ const k=e.aim&&e.throwT<0.4?1+(0.4-e.throwT)*0.6:1; m.scale.set(k,1/k,k); m.rotation.y=(player.x>e.x?1:-1)*0.6; }});
-defEnemy('icicle',{w:0.6,h:1,fly:true,fireproof:false, init(e){ e.st=0; e.shakeT=0; }, mesh:()=>G1('icicle',mIcicle),
+defEnemy('icicle',{w:0.6,h:1,fly:true,fireproof:false, init(e){ e.st=0; e.shakeT=0; }, mesh:()=>G1s('icicle',mIcicle),
   /* hangs until Blorp walks underneath, wobbles, then drops and shatters */
   tick(e,dt){ const p=player;
     if(e.st===0){ if(Math.abs(p.x-e.x)<1.8&&p.y<e.y&&!p.dead){ e.st=1; e.shakeT=0.3; } }
@@ -145,11 +145,11 @@ defEnemy('snippy',{h:0.7,stomp:true, init(e){ e.vx=-3; e.rest=0; e.go=1.5+Math.r
   anim(e,m,dt,time){ const u=m.userData, snap=e.rest>0?Math.abs(Math.sin(time*18))*0.9:0.15+Math.sin(time*9+e.x)*0.15; u.cl.rotation.z=snap; u.cr.rotation.z=-snap; m.position.y+=e.rest>0?0:Math.abs(Math.sin(time*16+e.x))*0.04; m.rotation.y=Math.sin(time*2+e.x)*0.12; }});
 /* Wobbly the jellyfish: drifts up and down in the water; it stings from every side */
 const jellyMat=voxMat({transparent:true,opacity:0.86,emissive:0x662255});
-defEnemy('jelly',{h:0.9,fly:true, init(e,d){ e.ox=d.x; e.oy=d.y; e.ry=d.ry===undefined?1.6:d.ry; e.rx=d.rx||0; e.sp=d.sp||1; }, mesh:()=>G1('jelly',mJelly,jellyMat),
+defEnemy('jelly',{h:0.9,fly:true, init(e,d){ e.ox=d.x; e.oy=d.y; e.ry=d.ry===undefined?1.6:d.ry; e.rx=d.rx||0; e.sp=d.sp||1; }, mesh:()=>G1s('jelly',mJelly,jellyMat),
   tick(e){ const u=e.t*e.sp; e.y=e.oy+Math.sin(u)*e.ry; e.x=e.ox+Math.sin(u*0.5)*e.rx; },
   anim(e,m,dt,time){ const k=1+Math.sin(e.t*e.sp*2)*0.12; m.scale.set(1/k,k,1/k); m.rotation.y=Math.sin(time+e.ox)*0.3; }});
 /* Puffer: swims to and fro, and blows itself up to twice the size when Blorp comes near */
-defEnemy('puffer',{h:0.8,fly:true, init(e,d){ e.ox=d.x; e.oy=d.y; e.rx=d.rx||3; e.sp=d.sp||0.8; e.puff=0; }, mesh:()=>G1('puffer',mPuffer),
+defEnemy('puffer',{h:0.8,fly:true, init(e,d){ e.ox=d.x; e.oy=d.y; e.rx=d.rx||3; e.sp=d.sp||0.8; e.puff=0; }, mesh:()=>G1s('puffer',mPuffer),
   tick(e,dt){ const p=player, px=e.x; e.x=e.ox+Math.sin(e.t*e.sp)*e.rx; e.y=e.oy+Math.sin(e.t*2.1)*0.15; e.dir=e.x>=px?1:-1;
     const near=Math.abs(p.x-e.x)<3.4&&Math.abs(p.y-e.y)<3.2; e.puff=clamp(e.puff+(near?dt*3.5:-dt*1.2),0,1); const s=0.8+e.puff*0.75; e.w=s; e.h=s; },
   box:e=>[e.y-(e.h-0.8)/2,e.h],
@@ -160,10 +160,10 @@ function leaper(e,dt){
   if(e.wait>0){ e.wait-=dt; e.y=e.base; if(e.wait<=0){ e.vy=Math.sqrt(2*20*e.rise); if(onScreen(e,1)){ spray(e.x,L.liquidY>0&&e.base<L.liquidY?L.liquidY:e.base+1,e.K.glowing?'#ffb02e':'#bfeaff',6,4,e.K.glowing); if(!e.K.glowing) sfx.splash(); } } return; }
   e.vy-=20*dt; e.y+=e.vy*dt; if(e.y<=e.base&&e.vy<0){ e.y=e.base; e.wait=e.gap; }
 }
-defEnemy('snapper',{h:0.8,stomp:true,fly:true, init(e,d){ e.base=d.y-1.6; e.y=e.base; e.rise=(d.rise||5)+1.6; e.gap=d.gap||1.6; e.wait=(d.phase||0)+0.2+Math.random()*0.3; }, mesh:()=>G1('snapper',mSnapper),
+defEnemy('snapper',{h:0.8,stomp:true,fly:true, init(e,d){ e.base=d.y-1.6; e.y=e.base; e.rise=(d.rise||5)+1.6; e.gap=d.gap||1.6; e.wait=(d.phase||0)+0.2+Math.random()*0.3; }, mesh:()=>G1s('snapper',mSnapper),
   box:e=>e.wait>0?null:[e.y,e.h], tick:leaper,
   anim(e,m){ m.visible=e.wait<=0; m.rotation.set(0,0,0); m.rotation.x=-clamp(e.vy*0.12,-1.4,1.4)-Math.PI/2*0; m.rotation.z=0; m.rotation.x=-Math.PI/2*clamp(e.vy/9,-1,1); }});
-defEnemy('ember',{h:0.8,fly:true,fireproof:true,heavy:true,glowing:true, init(e,d){ e.base=d.y-1.6; e.y=e.base; e.rise=(d.rise||5)+1.6; e.gap=d.gap||1.4; e.wait=(d.phase||0)+0.2+Math.random()*0.3; }, mesh:()=>G1('ember',mEmber,MAT.glow),
+defEnemy('ember',{h:0.8,fly:true,fireproof:true,heavy:true,glowing:true, init(e,d){ e.base=d.y-1.6; e.y=e.base; e.rise=(d.rise||5)+1.6; e.gap=d.gap||1.4; e.wait=(d.phase||0)+0.2+Math.random()*0.3; }, mesh:()=>G1s('ember',mEmber,MAT.glow),
   box:e=>e.wait>0?null:[e.y,e.h], tick:leaper,
   anim(e,m,dt,time){ m.visible=e.wait<=0; m.rotation.z=e.vy<0?Math.PI:0; m.rotation.y=time*3; if(m.visible) glowAt(e.x,e.y+0.4,0.6,0xff7a1f,1.1,6); }});
 /* Shyde the ghost: creeps up on Blorp while his back is turned, and hides its face when he looks */
@@ -175,7 +175,7 @@ defEnemy('ghost',{h:0.9,fly:true,heavy:true,fireproof:true, init(e){ e.shy=false
     if(!e.shy&&d<13&&!p.dead){ e.x+=dx/d*2.1*dt; e.y+=dy/d*2.1*dt; e.sx=dx<0?-1:1; if(onScreen(e)&&Math.random()<dt*0.25) sfx.ghost(); } },
   anim(e,m,dt,time){ const u=m.userData; u.hands.visible=!e.shy; u.shy.visible=e.shy; m.position.y=e.y+Math.sin(time*2.4+e.x)*0.1; m.rotation.y=e.sx*0.7; m.rotation.z=e.shy?0:Math.sin(time*5)*0.08; }});
 /* Clonk: a slab of stone that waits overhead and drops when Blorp passes under. Its top is safe to bounce on. */
-defEnemy('clonk',{w:1.9,h:2,fly:true,heavy:true,fireproof:true,bouncy:true, init(e,d){ e.oy=d.y; e.st=0; e.wait=0; }, mesh:()=>G1('clonk',mClonk),
+defEnemy('clonk',{w:1.9,h:2,fly:true,heavy:true,fireproof:true,bouncy:true, init(e,d){ e.oy=d.y; e.st=0; e.wait=0; }, mesh:()=>G1s('clonk',mClonk),
   tick(e,dt){ const p=player;
     if(e.st===0){ if(Math.abs(p.x-e.x)<2.1&&p.y<e.y&&!p.dead&&e.wait<=0){ e.st=1; e.wait=0.28; } e.wait-=dt; }
     else if(e.st===1){ e.wait-=dt; if(e.wait<=0){ e.st=2; e.vy=0; } }
@@ -185,7 +185,7 @@ defEnemy('clonk',{w:1.9,h:2,fly:true,heavy:true,fireproof:true,bouncy:true, init
     else { e.y+=2.6*dt; if(e.y>=e.oy){ e.y=e.oy; e.st=0; e.wait=0.5; } } },
   anim(e,m,dt,time){ m.position.x=e.x+(e.st===1?Math.sin(time*60)*0.05:0); }});
 /* a rocket from a cannon block: straight ahead until it meets a wall */
-defEnemy('rocket',{h:0.7,stomp:true,fly:true, init(e,d){ e.vx=(d.dir||-1)*5.6; e.life=9; }, mesh:()=>G1('rocket',mRocket),
+defEnemy('rocket',{h:0.7,stomp:true,fly:true, init(e,d){ e.vx=(d.dir||-1)*5.6; e.life=9; }, mesh:()=>G1s('rocket',mRocket),
   tick(e,dt){ e.life-=dt; e.x+=e.vx*dt; if(solidAt(Math.floor(e.x+sgn(e.vx)*0.4),Math.floor(e.y+0.35))||e.life<=0){ e.gone=true; burst(e.x,e.y+0.35,'#ffffff',6,3,0.14,0.4); }
     if(Math.random()<dt*14) spawnPart(e.x-sgn(e.vx)*0.5,e.y+0.35,0,'#ffffff',0,0.3,0,0.4,0.12,-1); },
   anim(e,m,dt,time){ m.rotation.y=e.vx>0?Math.PI/2:-Math.PI/2; m.rotation.z=0; m.position.y=e.y+Math.sin(time*20)*0.02; }});
@@ -199,13 +199,13 @@ defEnemy('fizzle',{h:0.85,stomp:true, init(e){ e.vx=-1.5; e.fuse=0; },
     if(e.shell){ const k=1+Math.sin(time*(e.fuse<1?40:18))*0.06; m.scale.set(k,k,k); if(e.vx) m.rotation.y+=dt*12*sgn(e.vx); glowAt(e.x,e.y+1,0.5,0xffb02e,0.8,4); }
     else { m.rotation.y=(e.vx>0?1:-1)*0.8; m.rotation.z=Math.sin(time*9+e.x)*0.08; } }});
 /* Zappy: a grumpy little storm cloud that hangs over Blorp and drops bolts. It can be stomped, if he can get above it. */
-defEnemy('zappy',{h:0.75,stomp:true,fly:true, init(e,d){ e.oy=d.y; e.ox=d.x; e.rx=d.rx||6; e.zap=1.5+Math.random(); }, mesh:()=>G1('zappy',mZappy),
+defEnemy('zappy',{h:0.75,stomp:true,fly:true, init(e,d){ e.oy=d.y; e.ox=d.x; e.rx=d.rx||6; e.zap=1.5+Math.random(); }, mesh:()=>G1s('zappy',mZappy),
   tick(e,dt){ const p=player, tx=clamp(p.x,e.ox-e.rx,e.ox+e.rx); e.x+=clamp(tx-e.x,-1,1)*1.7*dt; e.y=e.oy+Math.sin(e.t*2)*0.2;
     e.zap-=dt; if(e.zap<=0){ e.zap=2.8; if(onScreen(e)){ throwAt(e.x,e.y-0.2,0,-3,mBolt,'bolt',{g:22,r:0.3,glow:true,col:'#ffe14d'}); sfx.zap(); flash(0.07); } } },
   anim(e,m,dt,time){ const k=e.zap<0.5?1+Math.sin(time*50)*0.08:1; m.scale.set(k,k,k); m.rotation.y=Math.sin(time*1.5+e.ox)*0.3; if(e.zap<0.5) glowAt(e.x,e.y,0.8,0xffe14d,1,5); }});
 /* Bonk: plods about until it sees Blorp ahead on its level, then paws the ground and charges. It smashes bricks, and
    knocks itself silly on anything harder. */
-defEnemy('rammy',{w:0.9,h:0.9,stomp:true, init(e){ e.vx=-1.2; e.st=0; e.stT=0; e.dir=-1; }, mesh:()=>G1('rammy',mRammy),
+defEnemy('rammy',{w:0.9,h:0.9,stomp:true, init(e){ e.vx=-1.2; e.st=0; e.stT=0; e.dir=-1; }, mesh:()=>G1s('rammy',mRammy),
   tick(e,dt){ const p=player;
     if(e.st===0){ e.dir=e.vx<0?-1:1; if(ledgeAhead(e)) e.vx=-e.vx; walk(e,dt);
       if(e.onGround&&!p.dead&&(p.x-e.x)*e.dir>0.5&&Math.abs(p.x-e.x)<7.5&&Math.abs(p.y-e.y)<1.3){ e.st=1; e.stT=0.45; } }
