@@ -396,72 +396,86 @@ function musChord(chords,per,pat,lo){
 }
 /* The songs every world shares are here; each world's own tune is in its file in src/worlds/, between the marks
    @song and @endsong, so the audio check can find it. */
-/* title screen: the main theme. D major, striding: a tune that climbs a sixth and comes down smiling, over chords that
-   are stabbed on the off-beats. The middle eight lifts to G and works its way back through E minor and A. */
+/* title screen: the main theme. B-flat major, bright and striding: a pulse lead leaps up a sixth to the top of the
+   chord and steps back down, a glassy arpeggio twinkles in the gaps above it, and stabs push on the off-beats.
+   The middle eight opens on E-flat, climbs through D minor and C minor, and F7 lets the theme back in. */
 SONGS.title=(()=>{
-  const h='A5 . D6 . F#6 - E6 D6  B5 - - A5 G5 - . .  G5 . B5 . E6 - D6 B5  A5 - - - . . A5 B5 ';
-  const a=h+'C#6 . E6 . A6 - G6 E6  F#6 - - D6 B5 - . .  G5 . B5 . D6 . E6 .  E6 - - - C#6 - A5 - ';
-  const a2=h+'C#6 . E6 . A6 - G6 E6  F#6 - - D6 B5 - D6 .  E6 . C#6 . A5 . C#6 .  D6 - - - . . . . ';
-  const b='B5 - - G5 B5 - D6 -  E6 - D6 B5 G5 - . .  A5 - - F#5 A5 - D6 -  F#6 - E6 D6 A5 - . .  G5 - - E5 G5 - B5 -  D6 - C#6 B5 G5 - B5 .  C#6 - - . E6 - - .  A5 C#6 E6 A6 G6 - E6 C#6 ';
-  const ch='D G Em A A Bm G A  D G Em A A Bm A D  G G D D Em Em A A7  D G Em A A Bm A D';
-  const d='k . h . s . h h ', d2='k h h k s h k h ';
-  return song({key:'D major',bpm:136},
-    [{w:'square',v:0.045,det:9,vib:9,s:0.5,e:1,r:0.25},a+a2+b+a2],
-    [{w:'square',v:0.018,g:0.5,pan:0.35},musArp(ch,8,'1 5 8 5 3^ 5 8 5','A3')],
-    [{w:'sawtooth',v:0.016,g:0.55,lp:[5,1.3],pan:-0.35,r:0.4},musChord(ch,8,'. x . . x . x .','A3')],
-    [{w:'triangle',v:0.24,g:0.8},musArp(ch,8,'1 . . 1 5 . 1 3','D2')],
-    [{dr:1,v:1},('kx . h . s . h h '+d.repeat(6)+'k . h . s s s s ').repeat(2)+'kx h h k s h k h '+d2.repeat(6)+'k . s . s s s s kx . h . s . h h '+d.repeat(6)+'k . h o s . s s ']);
+  const h='D5 . F5 . Bb5 - - C6  Bb5 - G5 . Eb5 - . .  D5 . G5 . Bb5 - G5 A5  A5 - - F5 C5 - . . ';
+  const a=h+'D5 . F5 . Bb5 - - D6  G5 - Bb5 . Eb6 - - D6  C6 - G5 . Eb5 . G5 .  A5 - - - . . . . ';
+  const a2=h+'Eb5 . G5 . Bb5 - G5 Bb5  C6 - A5 . Eb6 - C6 A5  D6 - - Bb5 F5 - D5 .  Bb5 - - - . . . . ';
+  const b='G5 - - - Bb5 - - .  Bb5 - - G5 Eb5 - . .  A5 - - - C6 - - .  C6 - - A5 F5 - . .  F5 - A5 - D6 - - C6  Bb5 - - A5 G5 - D5 .  Eb5 . G5 . C6 . Eb6 .  C6 - - - A5 - F5 Eb5 ';
+  const ch='Bb Eb Gm F Bb Eb Cm F  Bb Eb Gm F Eb F7 Bb Bb  Eb Eb F F Dm Gm Cm F7  Bb Eb Gm F Eb F7 Bb Bb';
+  const g='k . h k s . h h ', c='kx . h k s . h h ', f='k . s . s s m l ', gB='k . o . s . o k ', cB='kx . o . s . o k ', fB='k s s s m m l l ';
+  return song({key:'Bb major',bpm:134},
+    [{w:'square',v:0.044,det:7,vib:9,s:0.55,g:0.88,e:1,r:0.25},a+a2+b+a2],
+    [{w:'sine',v:0.05,h:3,g:0.45,e:1,pan:0.35,r:0.3},musArp(ch,8,'. 5 8 . 3^ 5^ . 8','Bb3')],
+    [{w:'square',v:0.014,g:0.35,lp:[4,1.2],pan:-0.3,r:0.3},musChord(ch,8,'. . x . . x . x','F3')],
+    [{w:'triangle',v:0.24,g:0.75},musArp(ch,8,'1 . . 1 8 . 5 .','C2')],
+    [{dr:1,v:1},(c+g.repeat(6)+f).repeat(2)+cB+gB.repeat(6)+fB+c+g.repeat(6)+'k . s s p p s . ']);
 })();
-/* the world map: a stroll in C major with a lazy swing, whistled over a plucked strum, slower than any level */
+/* the world map: an unhurried stroll in F major with a lazy swing, the slowest tune in the game. A soft ocarina of a
+   lead with room to breathe, a plucked strum, a walking bass, and a shaker, tock and congas instead of a kit;
+   the middle eight wanders off through B-flat and A minor and C7 walks it home. */
 SONGS.map=(()=>{
-  const h='E5 . G5 . C6 - B5 A5  A5 - E5 . C5 - . .  F5 . A5 . D6 - C6 A5  G5 - - . . . E5 G5 ';
-  const a=h+'A5 . C6 . E6 - D6 C6  B5 - G5 . E5 - . G5  A5 . G5 . F5 . D5 .  G5 - - - . . . . ';
-  const a2=h+'A5 . C6 . E6 - D6 C6  B5 - G5 . E5 - . G5  F5 . A5 . G5 . B4 .  C5 - - - . . . . ';
-  const b='F5 - A5 - C6 - - .  E6 . D6 . C6 - A5 .  G5 - C6 - E6 - - .  D6 . C6 . G5 - E5 .  F5 - A5 - D6 - - .  C6 . B5 . A5 - F5 .  G5 - - . B5 - - .  D6 - B5 - G5 - D5 . ';
-  const ch='C Am F G Am Em Dm G  C Am F G Am Em Dm C  F F C C Dm Dm G G7  C Am F G Am Em Dm C';
-  return song({key:'C major',bpm:92,sw:0.16},
-    [{w:'sine',v:0.12,vib:10,s:0.7,a:0.02,e:1,r:0.4},a+a2+b+a2],
-    [{w:'triangle',v:0.05,h:2,g:0.4,pan:0.3,lp:[6,2]},musChord(ch,8,'. x . x . x x .','G3')],
-    [{w:'triangle',v:0.24,g:0.8},musArp(ch,8,'1 . . 5 1 . 5 .','E2')],
-    [{dr:1,v:0.6},'k . r . p . r r']);
+  const h='C5 - F5 . A5 - . .  G5 - E5 . C5 - . .  D5 . F5 . A5 - F5 G5  F5 - - D5 Bb4 - . . ';
+  const a=h+'A4 . C5 . F5 - A5 .  C6 - A5 . E5 - . .  Bb5 - - A5 G5 - D5 .  E5 - - - . . . . ';
+  const a2=h+'Bb4 . D5 . G5 - Bb5 .  C6 - Bb5 . G5 - E5 .  F5 - - A5 C6 - A5 .  F5 - - - . . . . ';
+  const b='F5 . Bb5 . D6 - - C6  Bb5 - F5 . D5 - . .  E5 . A5 . C6 - - Bb5  A5 - E5 . C5 - . .  D5 . G5 . Bb5 - - A5  G5 - D5 . Bb4 - . .  C5 . E5 . G5 . C6 .  Bb5 - - - G5 - E5 . ';
+  const ch='F C Dm Bb F Am Gm C  F C Dm Bb Gm C7 F F  Bb Bb Am Am Gm Gm C C7  F C Dm Bb Gm C7 F F';
+  const g='k . r r T . r . ', f='k . r . c b c b ';
+  return song({key:'F major',bpm:88,sw:0.15,ec:0.5,fb:0.28},
+    [{w:'triangle',v:0.1,h:2,vib:12,vr:4.8,s:0.7,a:0.02,g:0.9,e:1,r:0.4},a+a2+b+a2],
+    [{w:'sawtooth',v:0.018,g:0.5,lp:[5,1],pan:0.3,r:0.3},musChord(ch,8,'x . . x . x . .','A3')],
+    [{w:'triangle',v:0.22,g:0.7},musArp(ch,8,'1 . . 5 8 . 5 .','C2')],
+    [{dr:1,v:0.55},(g.repeat(7)+f).repeat(4)]);
 })();
-/* boss fights: E minor at a gallop, hammering its first note; the harmony sinks Em, C, Am, B like a door closing, and
-   the middle section breaks for G before B7 drags it back */
+/* boss fights: C minor at a gallop. The tune jabs at its first note and kicks off the beat, sequences down through
+   A-flat and F minor and climbs a G chord to the top; a buzzing sawtooth carries it over a square arpeggio, stabs in
+   threes and a pumping bass. The middle section swings round through A-flat, B-flat and E-flat before G7 hauls it back. */
 SONGS.boss=(()=>{
-  const h='E5 E5 . G5 . B5 . G5  E6 - D6 B5 G5 - . .  C5 C5 . E5 . G5 . E5  C6 - B5 G5 E5 - . . ';
-  const a=h+'A4 A4 . C5 . E5 . C5  A5 - G5 E5 C5 - E5 .  B4 . D#5 . F#5 . A5 .  B5 A5 F#5 D#5 B4 D#5 F#5 A5 ';
-  const a2=h+'A4 A4 . C5 . E5 . A5  F#5 . D#5 . B4 . D#5 F#5  E5 - - B4 G4 - B4 .  E5 E5 . E5 . B4 E5 . ';
-  const b='G5 - - B5 D6 - - .  F#6 - G6 - D6 - B5 .  A5 - - C6 E6 - - .  D6 - E6 - C6 - A5 .  F#5 - - A5 C6 - - .  B5 - C6 - A5 - F#5 .  B5 . D#6 . F#6 . D#6 .  A6 - F#6 - D#6 B5 A5 F#5 ';
-  const ch='Em Em C C Am Am B B7  Em Em C C Am B Em Em  G G Am Am D D B B7  Em Em C C Am B Em Em';
-  return song({key:'E minor',bpm:170},
-    [{w:'square',v:0.05,det:12,vib:8,g:0.85,e:1},a+a2+b+a2],
-    [{w:'sawtooth',v:0.022,g:0.4,pan:0.3},musArp(ch,8,'1 . 3 1 . 3 5 .','E4')],
-    [{w:'sawtooth',v:0.065,g:0.6,lp:[9,2]},musArp(ch,8,'1 . 1 1 1 . 1 1','E2')],
-    [{w:'triangle',v:0.22,g:0.7},musArp(ch,8,'1 . . 1 . . 5 .','E2')],
-    [{dr:1,v:1},'kh h sh kh h kh sh h '.repeat(7)+'kh kh sh sh kl kl s s']);
+  const h='C5 . C5 Eb5 . G5 . Eb5  G5 - - F5 Eb5 - C5 .  C5 . C5 Eb5 . Ab5 . Eb5  Ab5 - - G5 Eb5 - C5 . ';
+  const a=h+'F5 . F5 Ab5 . C6 . Ab5  C6 - Ab5 - F5 - C5 .  D5 . G5 . B5 . D6 .  D6 - B5 - G5 - F5 . ';
+  const a2=h+'F5 . F5 Ab5 . C6 . Ab5  B5 - G5 - D5 - G5 .  C6 - - G5 Eb5 - C5 .  C5 . C5 . C5 - . . ';
+  const b='Eb5 - - Ab5 C6 - - .  D6 - - Bb5 F5 - - .  Bb5 - - G5 Eb5 - G5 Bb5  C6 - - - G5 - Eb5 .  Ab5 . Ab5 . C6 . Eb6 .  D6 - - C6 Bb5 - F5 .  G5 . B5 . D6 . B5 .  G5 F5 D5 B4 G4 - B4 D5 ';
+  const ch='Cm Cm Ab Ab Fm Fm G G7  Cm Cm Ab Ab Fm G Cm Cm  Ab Bb Eb Cm Ab Bb G G7  Cm Cm Ab Ab Fm G Cm Cm';
+  const g='kh h sh h kh kh sh h ', c='kxh h sh h kh kh sh h ', f='kh h sh sh m m l l ', gB='k o s o k k s o ', cB='kx o s o k k s o ', fB='s s s s m m l l ';
+  return song({key:'C minor',bpm:168},
+    [{w:'sawtooth',v:0.042,det:10,vib:8,g:0.85,lp:[6,3],e:1,r:0.15},a+a2+b+a2],
+    [{w:'square',v:0.016,g:0.4,pan:0.3},musArp(ch,8,'1 3 5 3 8 5 3 5','C4')],
+    [{w:'sawtooth',v:0.015,g:0.4,lp:[5,1.2],pan:-0.3,r:0.3},musChord(ch,8,'x . . x . . x .','G3')],
+    [{w:'sawtooth',v:0.06,g:0.6,lp:[7,1.5]},musArp(ch,8,'1 1 8 1 1 8 1 5','C2')],
+    [{dr:1,v:1},(c+g.repeat(6)+f).repeat(2)+cB+gB.repeat(6)+fB+c+g.repeat(6)+'kh kh sh sh kl kl sx . ']);
 })();
-/* the last fight: D minor, grand and a little mad. An organ of stacked chords, a tune in long strides, and timpani */
+/* the last fight: Madam Magpie. B minor on a grid of sixteenths, sly and grand at once: a wavering, singing lead that
+   tiptoes up the chord and slips in a chromatic grace note, high plucked glitter falling like stolen stars, a held
+   organ, a bass that struts in threes, and a habanera of kick and snare. The middle section turns to D major and
+   preens down a stately bass line, timpani rolling, before F#7 slinks back into the minor. */
 SONGS.magpie=(()=>{
-  const h='D5 - F5 - A5 - - G5  F5 - E5 - D5 - - .  Bb4 - D5 - F5 - - E5  D5 - C#5 - A4 - - . ';
-  const a=h+'G4 - Bb4 - D5 - - C5  Bb4 - A4 - G4 - Bb4 -  A4 . C#5 . E5 . G5 .  A5 - - - E5 - C#5 - ';
-  const a2=h+'G5 - Bb5 - D6 - - C6  Bb5 - A5 - G5 - E5 -  F5 . A5 . D6 . F6 .  D6 - - - . . A5 . ';
-  const b='F5 - - A5 C6 - - .  E6 - F6 - C6 - A5 .  E5 - - G5 C6 - - .  D6 - E6 - C6 - G5 .  D5 - - F5 Bb5 - - .  A5 - Bb5 - F5 - D5 .  A5 . C#6 . E6 . A6 .  G6 - E6 - C#6 A5 G5 E5 ';
-  const ch='Dm Dm Bb A Gm Gm A A7  Dm Dm Bb A Gm C7 Dm Dm  F F C C Bb Bb A A7  Dm Dm Bb A Gm C7 Dm Dm';
-  return song({key:'D minor',bpm:156,ec:0.5,fb:0.3},
-    [{w:'square',v:0.05,det:10,vib:10,s:0.6,g:0.9,e:1,r:0.3},a+a2+b+a2],
-    [{w:'sawtooth',v:0.014,g:0.9,s:0.8,lp:[3,3],r:0.6},musChord(ch,8,'X - - - X - X -','A3')],
-    [{w:'sawtooth',v:0.06,g:0.6,lp:[8,2]},musArp(ch,8,'1 1 8 1 1 1 8 1','D2')],
-    [{w:'triangle',v:0.22,g:0.8},musArp(ch,8,'1 - . 1 5 - 1 .','D2')],
-    [{dr:1,v:1},'kx h s h k k s h '+'k h s h k k s h '.repeat(6)+'l l m m l m s s '+'kx h s h k k s h '+'k h s h k k s h '.repeat(6)+'k k s s l l m m ']);
+  const h='B4 . . D5 F#5 . . F5  F#5 - - E5 D5 - B4 .  G4 . . B4 E5 . . D#5  E5 - C#5 . A#4 - F#4 . ';
+  const a=h+'B4 . . D5 F#5 . . A5  B5 - - A5 F#5 - D5 .  D5 - G5 - B5 - - A5  A#5 - - - C#6 - A#5 . ';
+  const a2=h+'D6 - - B5 G5 - - D5  E5 - G5 - B5 - - G5  F#5 . A#5 . C#6 - A#5 .  B5 - - F#5 B4 - . . ';
+  const b='F#5 - - - A5 - - -  A5 - - - E5 - C#5 -  D5 - - - F#5 - B5 -  A5 - - - F#5 - - .  G5 - - - B5 - D6 -  D6 - - - A5 - F#5 -  E5 - G5 - B5 - - -  C#6 - A#5 - F#5 - E5 - ';
+  const cA='Bm Bm Em F#7 Bm Bm G F#7  Bm Bm Em F#7 G Em F#7 Bm', cB='D A Bm F#m G D Em F#7', cA2=cA.split(/\s+/).slice(8).join(' ');
+  const gl='. . . . . . . . . . . . 1 3 5 8 . . . . . . . . 8 . 5 . 3 . . . ', glB='5 . 8 . 3^ . 8 . 5 . 8 . 3^ . 8 . ';
+  const dA='k . h . s . h . k . h k s . h h ', dX='kx . h . s . h . k . h k s . h h ', dF='k . h . s . s s m . m . l . l . ';
+  const dB='l . . . p . . . l . l . p . . . ', dY='lx . . . p . . . l . l . p . . . ', dG='l . m . l . m . s s s s m m l l ';
+  return song({key:'B minor',bpm:152,spb:4,ec:0.75,fb:0.34},
+    [{w:'sine',v:0.11,h:2,vib:18,vr:5.2,s:0.7,a:0.015,g:0.9,e:1,r:0.35},musX2(a+a2+b+a2)],
+    [{w:'triangle',v:0.05,h:3,g:0.35,lp:[8,2],e:1,pan:0.4,r:0.3},musArp(cA,16,gl,'F#4')+' '+musArp(cB,16,glB,'F#4')+' '+musArp(cA2,16,gl,'F#4')],
+    [{w:'square',v:0.01,a:0.06,s:0.8,g:1,lp:[2,2.5],r:0.6,pan:-0.25},musChord(cA,16,'x - - - - - - . x - - . x - - .','F#3')+' '+musChord(cB,16,'X - - - - - - - - - - - - - - -','F#3')+' '+musChord(cA2,16,'x - - - - - - . x - - . x - - .','F#3')],
+    [{w:'sawtooth',v:0.055,g:0.5,lp:[5,1.2]},musArp(cA,16,'1 . . 1 . . 5 . 1 . . 8 . . 5 .','B1')+' '+musArp(cB,16,'1 - - - 5 - - - 8 - - - 5 - - -','B1')+' '+musArp(cA2,16,'1 . . 1 . . 5 . 1 . . 8 . . 5 .','B1')],
+    [{dr:1,v:0.9},(dX+dA.repeat(6)+dF).repeat(2)+dY+dB.repeat(6)+dG+dX+dA.repeat(6)+'k . h . s . s s m m m m l l x . ']);
 })();
-/* secret coin rooms: sixteen giddy bars of A major, all running eighths and hand claps, over before you know it and round again */
+/* secret coin rooms: sixteen giddy bars of E major, all tumbling arpeggios on a bright chip pluck with a marimba
+   bubbling under it, congas and hand claps, a leap to the top at the end and round again before you know it */
 SONGS.bonus=(()=>{
-  const a='A4 C#5 E5 A5 E5 C#5 E5 .  A5 . A5 . G#5 E5 C#5 .  D5 F#5 A5 F#5 D5 F#5 A5 .  B5 . A5 . F#5 D5 A4 .  E5 G#5 B5 G#5 E5 G#5 B5 .  E5 . D5 . B4 G#4 E4 .  A4 . C#5 . E5 . A5 .  G#5 E5 B4 E5 G#5 B5 . . ';
-  const a2='F#5 . A5 . D5 . F#5 A5  D6 - A5 . F#5 - . .  E5 . A5 . C#5 . E5 A5  C#6 - A5 . E5 - . .  D5 . F#5 . B4 . D5 F#5  E5 G#5 B5 E6 . B5 G#5 .  A5 . E5 C#5 A4 . C#5 E5  A5 . . . A4 . . . ';
-  const ch='A A D D E E A E  D D A A Bm E A A';
-  return song({key:'A major',bpm:182},
-    [{w:'square',v:0.055,g:0.7,e:1},a+a2],
-    [{w:'triangle',v:0.11,g:0.4,pan:0.3},musArp(ch,8,'. 3 . 5 . 8 . 5','A3')],
-    [{w:'triangle',v:0.25,g:0.6},musArp(ch,8,'1 . 8 . 1 . 8 5','E2')],
-    [{dr:1,v:0.9},'k h sp h k k sp h '.repeat(7)+'k h sp h sp sp sp sp']);
+  const a='B4 E5 G#5 B5 G#5 E5 G#5 .  C#5 E5 G#5 C#6 G#5 E5 C#5 .  A5 . A5 . C#6 A5 E5 .  F#5 - D#5 . B4 . F#5 .  G#5 . B5 . E5 . G#5 B5  C#6 B5 G#5 E5 C#5 . E5 .  F#5 A5 C#6 A5 F#5 . A5 .  A5 . F#5 . D#5 . B4 . ';
+  const a2='C#5 E5 A5 . C#6 . A5 E5  D#5 F#5 B5 . D#6 . B5 F#5  B5 . G#5 . D#5 . G#5 B5  C#6 - - . E5 G#5 C#6 .  A5 . F#5 . C#5 . F#5 A5  B5 A5 F#5 D#5 B4 . D#5 F#5  G#5 . B5 . E6 - - .  . . E5 E5 B4 . E5 . ';
+  const ch='E C#m A B E C#m F#m B7  A B G#m C#m F#m B7 E E';
+  const g='k c p c k b p c ', c='kx c p c k b p c ';
+  return song({key:'E major',bpm:184},
+    [{w:'square',v:0.05,g:0.55,lp:[10,2],e:1,r:0.15},a+a2],
+    [{w:'triangle',v:0.1,h:4,g:0.35,pan:0.3},musArp(ch,8,'1 . 5 3 . 5 8 .','B3')],
+    [{w:'triangle',v:0.24,g:0.6},musArp(ch,8,'1 8 1 8 1 8 5 8','E2')],
+    [{dr:1,v:0.9},c+g.repeat(6)+'k c p c p p p p '+c+g.repeat(6)+'p p p p m m l l ']);
 })();
