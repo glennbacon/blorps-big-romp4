@@ -471,7 +471,7 @@ function frame(now){
   const real=Math.min(0.1,Math.max(0,(now-lastT)/1000)); lastT=now;
   let dt=real;
   pollInput(); wipeTick(real); auFrom(0);
-  if(G.state==='card'){ G.cardT-=dt; if(G.cardT<=0){ show(null); G.state='play'; acc=0; input.jumpBuf=0; input.runEdge=false; input.downEdge=false; musicStart(room.bonus?'bonus':TH.music); if(L.boss&&G.bossSeen) musicStart('boss'); } }
+  if(G.state==='card'){ G.cardT-=dt; if(G.cardT<=0){ show(null); G.state='play'; acc=0; input.jumpBuf=0; input.runEdge=false; input.downEdge=false; musicStart(room.bonus?'bonus':TH.music); if(L.boss&&G.bossSeen) musicStart(ETYPES[L.boss.kind].tune||'boss'); } }
   if(G.state==='play'){
     watchSpeed(real);
     if(G.hitstop>0){ G.hitstop-=real; dt=0; }
