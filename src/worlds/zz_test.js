@@ -153,7 +153,7 @@ function mpPagoda(){ const w='#f4e9dc',r='#c93d3d',d='#8a2630',k='#5f372b', b=[[
   for(let i=0;i<4;i++){ const s=14-i*2.6, y=1.2+i*6.2; b.push([-s/2,y,-s/2,s,4.2,s,w],[-s/2-2,y+4.2,-s/2-2,s+4,1,s+4,r],[-s/2-1,y+5.2,-s/2-1,s+2,1,s+2,d],[-1,y+0.6,s/2,2,2.6,0.2,k]); }
   b.push([-0.4,26,-0.4,0.8,5,0.8,'#ffc928'],[-1,28,-1,2,0.6,2,'#ffc928']); return b; }
 function mpPagodaGlow(){ const b=[]; for(let i=0;i<4;i++){ const s=14-i*2.6, y=1.2+i*6.2; b.push([-s/2+1,y+1.2,s/2+0.05,1.6,2,0.15,'#ffe9a0'],[s/2-2.6,y+1.2,s/2+0.05,1.6,2,0.15,'#ffe9a0']); } return b; }
-defWorld({name:'Blossom Bluffs',theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2],
+const wTestWorld=({name:'Blossom Bluffs',theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2],
   map:{
     /* lawn, with drifts of fallen petals on the terrace */
     ground:(h,p)=>[h>=4&&p<0.4?['#ffc7df','#ffb8d6']:p<0.25?['#a2e88a','#98de80']:['#7fd66a','#74cc60'],['#b9845a','#a97650']],
@@ -171,5 +171,7 @@ defWorld({name:'Blossom Bluffs',theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2]
     landmark(M,x,y,z){ M.put(M.land,mpPagoda(),x,y,z,1); M.put(M.glow,mpPagodaGlow(),x,y,z,1); M.lamp(x,y+1.2,z+1.6,0xffd27a,1.5,7); }
   }});
 
-/* stand-ins, so the tools have twelve worlds to work with while the real ones are written */
-for(let i=2;i<=12;i++) defWorld({name:'Test World '+i,theme:'bluffs',levels:[wTl2,wTl2,wTl2,wTl2,wTl2]});
+/* TEMPORARY: while the real worlds are being written, this file loads last and puts a stand-in wherever one is missing,
+   so that every world sits at its own place on the map. */
+{ const WANT=['prairie','toybox','bay','paper','suds','beanstalk','canyon','glacier','scrap','museum','pillow','roost'], have=WORLDS.slice(); WORLDS.length=0;
+  WANT.forEach((t,i)=>{ const w=have.find(q=>q.theme===t); WORLDS.push(w||{name:'Test World '+(i+1),theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2]}); }); }

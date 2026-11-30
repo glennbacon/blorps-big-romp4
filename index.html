@@ -3757,6 +3757,1529 @@ function playerVsEnemies(){
     } else hurtPlayer();
   }
 }
+/* ================= World 1: Pinwheel Prairie ================= */
+/* Rolling green hills under a big breezy sky: windmills turning far off, pinwheels spinning in the grass, kites up on
+   the wind, dandelion clocks, hay ricks, white fences and a slow canal along the bottom of every field. It is the
+   title screen's backdrop and the player's first five minutes, so it teaches the game: running and jumping, the four
+   heroes' own moves, hay bales to bounce on, wall kicks, pipes and a first secret room, swimming, the ground pound,
+   and the new things, all first here: boost pads, Whirls, Copycats, flocks of kites, the frostberry, and windmill
+   sails that carry you round. A fall lands in the canal, which can always be swum out of. From morning in 1-1,
+   through noon and afternoon, to golden hour and dusk in 1-5. Its own creature is Hopsy the grasshopper. */
+
+/* ---------- the tune ---------- */
+/* @song */
+/* F major in six-eight, a jig on the wind: a tin whistle with a breath of vibrato carries the tune, a plucked banjo
+   rolls the chords underneath, an accordion goes oom-pah on the off-beats, and a shaker, a wood block and two toms
+   keep it skipping. The middle eight lifts to B flat and floats, like a kite catching a gust, before the tune comes
+   home. */
+SONGS.prairie=(()=>{
+  const a1='A4 - C5 F5 - A5  G5 - E5 C5 - .  D5 - F5 A5 - G5  F5 - D5 Bb4 - .  A4 - C5 F5 - G5  ';
+  const a='A5 - Bb5 A5 - F5  G5 - E5 C5 - D5  E5 - - - . C5  ';
+  const a2='Bb5 - A5 G5 - F5  E5 - G5 C6 - E5  F5 - - - . .  ';
+  const b='D5 - - F5 - -  C5 - - A4 - -  Bb4 - D5 G5 - F5  F5 - - D5 - -  D5 - F5 Bb5 - A5  A5 - - F5 - C5  Bb4 - D5 G5 - Bb5  A5 - G5 E5 - C5  ';
+  const lead=a1+a+a1+a2+b+a1+a2;
+  const ch='F C Dm Bb F Bb C C  F C Dm Bb F Bb C F  Bb F Gm Dm Bb F Gm C  F C Dm Bb F Bb C F';
+  const d1='k . r s . r ', d2='k . w s r r ';
+  const eight=b=>(b?'kx . r s . r ':d1)+d2+d1+d2+d1+d2+d1+'k m m l s s ';
+  return song({key:'F major',bpm:100,spb:3,bpb:2,ec:0.67,fb:0.28},
+    [{w:'sine',v:0.15,h:2,vib:16,vr:6,a:0.012,s:0.65,g:0.92,e:1,r:0.3,pan:-0.12},lead],
+    [{w:'sawtooth',v:0.045,lp:[7,1.1],g:0.45,r:0.2,pan:0.35},musArp(ch,6,'1 5 8 3^ 8 5','C4')],
+    [{w:'square',v:0.028,det:9,a:0.03,s:0.7,g:0.8,lp:[2.4,2.4],r:0.35,pan:0.18},musChord(ch,6,'. x - . x -','F3')],
+    [{w:'triangle',v:0.24,g:0.7},musArp(ch,6,'1 - . 5 - 5','F2')],
+    [{dr:1,v:0.85},eight(1)+eight(0)+eight(1)+eight(0)]);
+})();
+/* @endsong */
+
+/* ---------- small helpers ---------- */
+/* a box turned a quarter-turn about the z axis, k times: for sails and pinwheel blades */
+const w1Rot=(b,k)=>{ let x=b[0],y=b[1],w=b[3],h=b[4]; for(let i=0;i<k;i++){ const nx=-(y+h), ny=x; x=nx; y=ny; const t=w; w=h; h=t; } return [x,y,b[2],w,h,b[5],b[6]]; };
+const w1Spin4=(blade,cols)=>{ const out=[]; for(let k=0;k<4;k++) for(const b of blade) out.push(w1Rot(b.slice(0,6).concat([b[6]==='*'?cols[k%cols.length]:b[6]]),k)); return out; };
+const w1PinCols=[['#ff4f6b','#ffffff'],['#ffc62e','#36c9e8'],['#9a6cff','#ffe14d'],['#36c9e8','#ff8a2e'],['#ff8fc7','#7fe07a']];
+
+/* ---------- models (eighths of a tile unless they say otherwise) ---------- */
+/* a pinwheel: a striped stick, and a head of four folded blades that the wind turns */
+function w1dPinStick(){ return [[-0.35,0,-0.35,0.7,7.4,0.7,'#f6f0e2'],[-0.36,1.5,-0.36,0.72,0.6,0.72,'#ff4f6b'],[-0.36,4,-0.36,0.72,0.6,0.72,'#ff4f6b'],[-0.6,6.8,-0.9,1.2,1.2,0.8,'#e0d6c0']]; }
+function w1dPinHead(c1,c2){ return w1Spin4([[0.2,0,0,1.6,2.6,0.25,'*'],[0.2,2.6,0,0.9,0.8,0.25,'*'],[0.2,0.2,0.22,0.6,1.4,0.12,'#ffffff']],[c1,c2]).concat([[-0.45,-0.45,0.2,0.9,0.9,0.5,'#ffe14d']]); }
+/* a run of white picket fence, two posts and two rails */
+function w1dFence(){ const w='#f8f5ec',s='#d9d2c2', b=[[0,0,-0.6,1.6,7.6,1.2,s],[14.4,0,-0.6,1.6,7.6,1.2,s],[0,2,-0.3,16,0.9,0.6,s],[0,4.8,-0.3,16,0.9,0.6,s]];
+  for(let i=0;i<6;i++){ const x=1.9+i*2.2; b.push([x,0.4,0.3,1.3,6,0.5,w],[x+0.3,6.4,0.3,0.7,0.8,0.5,w]); } return b; }
+/* a hay rick: a dome of straw with a darker band and a tuft on top */
+function w1dRick(){ const h='#f0cc5a',d='#d8a93a',l='#ffe48a', b=[];
+  const rows=[[5,2],[5.4,1.6],[5.1,1.4],[4.5,1.2],[3.7,1.1],[2.7,1],[1.6,0.9]]; let y=0;
+  rows.forEach((q,i)=>{ const r=q[0]; b.push([-r,y,-r*0.8,2*r,q[1],r*1.6,i%2?h:l]); if(i===2) b.push([-r-0.05,y+0.5,-r*0.8-0.05,2*r+0.1,0.5,r*1.6+0.1,'#8a5a2b']); y+=q[1]; });
+  b.push([-0.5,y,-0.5,1,0.9,1,d],[-3.6,0,4.2,1.4,0.6,0.4,d],[2.4,0.4,4.2,1.2,0.5,0.4,d]); return b; }
+/* a round bale lying on its side, its spiral face to the camera */
+function w1dBale(){ const h='#ecc455',d='#c99a30',l='#ffe08a'; return [[-3,0,-3,6,7,5.6,h],[-3.8,1,-3,7.6,5,5.6,h],[-2.4,0.7,2.6,4.8,5.6,0.2,l],[-1.4,1.8,2.8,2.8,3.4,0.15,d],[-0.6,2.6,2.9,1.2,1.6,0.12,l],[-3.85,3.2,-3.05,7.7,0.6,5.7,'#8a5a2b']]; }
+/* a dandelion clock: a white seed ball on a long stalk, or a yellow flower */
+function w1dDandelion(ripe){ const g='#4fae3a', b=[[-0.25,0,-0.25,0.5,5.2,0.5,g],[-1.6,0,-0.4,1.4,0.6,0.8,'#5fbf44'],[0.3,0,-0.4,1.4,0.6,0.8,'#5fbf44']];
+  if(ripe) b.push([-1.4,4.8,-1.4,2.8,2.8,2.8,'#ffffff'],[-1.7,5.3,-0.9,3.4,1.8,1.8,'#f4f4ea'],[-0.9,5.3,-1.7,1.8,1.8,3.4,'#f4f4ea'],[-0.3,4.6,-0.3,0.6,0.5,0.6,'#9ad07a']);
+  else b.push([-1.1,4.8,-1.1,2.2,1,2.2,'#ffd21e'],[-0.7,5.8,-0.7,1.4,0.5,1.4,'#ffb81e']);
+  return b; }
+/* buttercups and daisies in a little clump */
+function w1dClump(c){ const g='#4fae3a', b=[]; for(const q of [[-1.6,2.4],[0.4,3.4],[1.8,2]]) b.push([q[0]-0.2,0,-0.2,0.4,q[1],0.4,g],[q[0]-0.8,q[1],-0.8,1.6,0.6,1.6,c],[q[0]-0.3,q[1]+0.4,-0.3,0.6,0.4,0.6,c==='#ffffff'?'#ffd21e':'#fff3a0']); b.push([-2.4,0,-1,4.8,0.8,2,'#5fbf44']); return b; }
+/* an oak: a stout trunk and a round, lumpy crown */
+function w1dOak(R){ const t='#8a5a32',t2='#6f4626', c=pick(R,['#5fbf44','#6cc84e','#57b03e']), l=shade(c,1.15), d=shade(c,0.85), h=10+R()*4;
+  const b=[[-1.6,0,-1.6,3.2,h,3.2,t],[-2.2,0,-2.2,4.4,1.2,4.4,t2],[1.4,h-3,-0.6,4,1.2,1.2,t2],[-5,h-2,-0.6,3.6,1.2,1.2,t2]];
+  b.push([-8,h,-6,16,6,12,c],[-9.5,h+2,-4.5,19,4,9,d],[-6.5,h+6,-5,13,4,10,l],[-4,h+10,-3.5,8,2.5,7,c],[-7,h+1,5.2,4,3,1.2,l],[2,h+3,5.2,4,3,1.2,l],[-2,h+7,4.4,3,2,1.2,shade(l,1.08)]);
+  if(R()<0.4) b.push([2.6,h+4,6.1,1.2,1.2,0.4,'#ff4f6b'],[-4.6,h+2,6.1,1.2,1.2,0.4,'#ff4f6b'],[-0.6,h+8,5.3,1.2,1.2,0.4,'#ff4f6b']);
+  return b; }
+/* a scarecrow on his pole; his head is a separate piece that turns to watch the hero go by */
+function w1dScarecrow(){ const k='#8a5a32',r='#d8503a',y='#f2c84a',s='#f0cc5a',bl='#4a6ab8';
+  return [[-0.5,0,-0.5,1,10.4,1,k],[-6.4,9,-0.5,12.8,1,1,k],[-3,5.6,-1.4,6,5,2.8,r],[-3.02,7.4,-1.42,6.04,0.4,2.84,y],[-3.02,9.2,-1.42,6.04,0.4,2.84,y],[-1.2,5.6,-1.42,0.4,5,2.84,y],[1,5.6,-1.42,0.4,5,2.84,y],
+    [-6,8.5,-1,3.2,1.9,2,r],[2.8,8.5,-1,3.2,1.9,2,r],[-7.4,8.6,-0.7,1.4,1.6,1.4,s],[6,8.6,-0.7,1.4,1.6,1.4,s],[-2.6,3,-1.2,5.2,2.8,2.4,bl],[-2.2,1.8,-1,1.6,1.4,2,bl],[0.6,1.8,-1,1.6,1.4,2,bl],
+    [-2.4,1.2,-0.8,1.2,0.8,1.6,s],[1.2,1.2,-0.8,1.2,0.8,1.6,s],[-1,5.2,1.3,2,0.6,0.2,s],[-2,3.8,1.25,1.4,1.4,0.1,'#6a8ad0']]; }
+function w1dScareHead(){ const k='#8a5a32', s='#f0cc5a'; return [[-2,0,-2,4,4,4,'#e8d4a0'],[-1.3,2,2.02,0.8,0.8,0.1,'#2c2447'],[0.5,2,2.02,0.8,0.8,0.1,'#2c2447'],[-1.3,0.8,2.02,2.6,0.3,0.1,k],[-0.9,0.5,2.02,0.25,0.9,0.1,k],[0.6,0.5,2.02,0.25,0.9,0.1,k],
+  [-0.4,1.3,2.02,0.8,0.6,0.15,'#ff8a5a'],[-3.4,3.6,-3.4,6.8,0.6,6.8,'#8a6a3a'],[-2.1,4.2,-2.1,4.2,2.6,4.2,'#9a7a4a'],[-2.15,4.3,-2.15,4.3,0.6,4.3,'#d8503a'],[-2.6,-0.4,-1.2,1,1.6,2.4,s],[1.6,-0.4,-1.2,1,1.6,2.4,s],[1.4,4.8,2.1,1.2,1.2,0.2,'#ffe14d']]; }
+/* a farm wind pump: a galvanised lattice tower, a red tail vane, and a many-bladed wheel that spins */
+function w1dPump(){ const m='#a8b2bc',d='#7f8a96', b=[[-5,0,-5,10,0.8,10,'#c9bfa8']];
+  for(let i=0;i<10;i++){ const y=0.8+i*3.2, k=4.2-i*0.28; for(const q of [[-1,-1],[1,-1],[-1,1],[1,1]]) b.push([q[0]*k-0.45,y,q[1]*k-0.45,0.9,3.3,0.9,m]); if(i%2) b.push([-k,y+1.4,k-0.3,2*k,0.4,0.4,d],[-k,y+1.4,-k-0.1,2*k,0.4,0.4,d]); }
+  b.push([-2,32.8,-2,4,1,4,d],[-0.5,33.8,-0.5,1,2.4,1,m],[-0.3,35,-9,0.6,0.6,9,d],[-0.3,33.6,-12,0.6,4.2,3.4,'#d8503a'],[-0.32,34.8,-11.4,0.64,1.6,2.4,'#ffffff']);
+  return b; }
+function w1dPumpWheel(){ const blade=[[-0.4,1,0,0.8,6.4,0.3,'#e8ecf0'],[-0.2,1,0.3,0.4,6.4,0.2,'#c0c8d0']]; const b=w1Spin4(blade,[]); return b.concat([[-6.6,-0.3,0.4,13.2,0.6,0.2,'#d8503a'],[-0.3,-6.6,0.4,0.6,13.2,0.2,'#d8503a'],[-1,-1,-0.4,2,2,1.4,'#7f8a96']]); }
+/* a lantern on a crook, for the dusk */
+function w1dLantern(){ const k='#5a4a3a'; return [[-0.5,0,-0.5,1,12,1,k],[-0.5,11.4,-0.5,4,0.8,1,k],[2.6,10.4,-0.2,0.4,1,0.4,k],[1.8,7.6,-1,2,2.8,2,'#3a3040'],[1.6,10.2,-1.2,2.4,0.4,2.4,k]]; }
+
+/* the big windmill: a whitewashed tower on a stone foot, a gallery round its middle and a red cap. Its sails are a
+   separate piece, hub at the origin, so they can turn. */
+function w1Mill(){ const w='#fbf4e6',ws='#ece2d0',st='#cdbd9c',r='#c8503a',r2='#e0664e',k='#7a5232', b=[[-8,0,-8,16,2.4,16,st],[-7.2,2.4,-7.2,14.4,0.6,14.4,shade(st,0.9)]];
+  for(let i=0;i<6;i++){ const s=12.6-i*1.15, y=3+i*3.8; b.push([-s/2,y,-s/2,s,3.8,s,i%2?ws:w],[-s/2-0.5,y,-s/2+1.2,s+1,3.8,s-2.4,i%2?w:ws],[-s/2+1.2,y,-s/2-0.5,s-2.4,3.8,s+1,i%2?w:ws]); }
+  b.push([-8,13,-8,16,0.8,16,'#a87a4a'],[-8,13.8,7.4,16,1.6,0.4,'#c49a64'],[-8,13.8,-8,0.4,1.6,16,'#c49a64'],[7.6,13.8,-8,0.4,1.6,16,'#c49a64']);
+  b.push([-6.4,25.8,-6.4,12.8,1.6,12.8,r],[-5.4,27.4,-5.4,10.8,1.6,10.8,r2],[-4,29,-4,8,1.6,8,r],[-2.4,30.6,-2.4,4.8,1.4,4.8,r2],[-0.6,32,-0.6,1.2,2.4,1.2,'#4a3a2a'],[-1.8,33.6,-0.2,3.6,1,0.4,'#ffc62e']);
+  b.push([-1.8,3,6.3,3.6,6,0.4,k],[-2.1,8.6,6.25,4.2,0.6,0.5,'#5a3a22'],[-1,17,5.2,2,2.6,0.4,'#4d6a8f'],[-1,10.2,6.05,2,2.4,0.4,'#4d6a8f'],[-1.2,22,4.5,2.4,2.6,2.4,k]);
+  return b; }
+function w1MillGlow(){ return [[-0.8,17.2,5.65,1.6,2.2,0.12,'#ffd27a'],[-0.8,10.4,6.5,1.6,2,0.12,'#ffd27a'],[-1.4,3.4,6.75,2.8,3,0.1,'#ffc060']]; }
+function w1Sails(){ const blade=[[-0.6,1.4,0.6,1.2,17,0.8,'#7a5232'],[0.6,4,0.4,4.6,14,0.3,'#fff4dc'],[-5.2,4,0.4,4.6,14,0.3,'*']];
+  for(let k=0;k<6;k++) blade.push([0.6,4+k*2.6,0.75,4.6,0.4,0.3,'#7a5232']);
+  blade.push([0.6,4,0.75,0.4,14,0.3,'#7a5232'],[4.8,4,0.75,0.4,14,0.3,'#7a5232']);
+  const b=w1Spin4(blade,['#e8d8b8','#f2e6cc']); b.push([-1.6,-1.6,0,3.2,3.2,2.2,'#5a3a22'],[-0.6,-0.6,2.2,1.2,1.2,0.6,'#ffc62e']); return b; }
+/* far away, in whole tiles: a lollipop tree, a hedge, a narrowboat on the canal, a kite on the wind */
+function w1fTree(R){ const c=pick(R,['#5fbf44','#6cc84e','#4fa83c','#7fd05a']); return [[-0.25,0,-0.25,0.5,2,0.5,'#7a5232'],[-1.6,1.6,-1.6,3.2,2.6,3.2,c],[-1.1,4.2,-1.1,2.2,0.9,2.2,shade(c,1.12)],[-1.9,2.2,-1.2,3.8,1.4,2.4,shade(c,0.92)]]; }
+function w1fPoplar(){ return [[-0.2,0,-0.2,0.4,1.4,0.4,'#7a5232'],[-0.7,1.2,-0.7,1.4,5,1.4,'#4f9a3c'],[-0.5,6.2,-0.5,1,1.4,1,'#5aa844']]; }
+function w1fBoat(c){ return [[-3,0,-0.6,6,0.7,1.2,'#2f6a4a'],[-3.02,0.45,-0.62,6.04,0.16,1.24,'#ffc62e'],[-2.3,0.7,-0.5,3.8,0.9,1,c],[-2.4,1.6,-0.55,4,0.16,1.1,'#2f6a4a'],[-2,1.0,0.51,0.5,0.4,0.02,'#fff4dc'],[-1,1.0,0.51,0.5,0.4,0.02,'#fff4dc'],[0.4,1.0,0.51,0.5,0.4,0.02,'#fff4dc'],
+  [1.1,1.76,-0.1,0.2,0.5,0.2,'#2c2447'],[-1.8,1.76,-0.2,0.5,0.3,0.4,'#ff4f6b'],[-1.2,1.76,-0.2,0.5,0.3,0.4,'#ffe14d'],[2.4,0.7,-0.15,0.3,0.5,0.3,'#8a5a32']]; }
+function w1fKite(c){ const l=shade(c,1.25), b=[[-0.18,-1.3,0,0.36,2.6,0.1,c],[-0.6,-0.85,0,1.2,1.7,0.1,c],[-1,-0.3,0,2,0.6,0.1,c],[-0.05,-1.3,0.1,0.1,2.6,0.05,'#fff4dc'],[-1,-0.05,0.1,2,0.1,0.05,'#fff4dc'],[-0.6,0,0.02,0.6,0.8,0.1,l]];
+  for(let k=0;k<5;k++) b.push([-0.04+(k%2?0.12:-0.12),-1.9-k*0.55,0,0.08,0.55,0.05,'#fff4dc'],[-0.22+(k%2?0.12:-0.12),-2.1-k*0.55,0,0.44,0.2,0.08,k%2?'#ffffff':c]);
+  return b; }
+/* Hopsy the grasshopper, a ripe-corn orange to stand out from the grass; head toward +x */
+function w1mHopper(){ const g='#ff9a2e',d='#d8641a',l='#ffe08a',k='#2c2447', b=[[-3.6,1.6,-1.6,6,2.6,3.2,g],[-3.2,1.2,-1.4,5,0.6,2.8,l],[1.8,1.8,-1.8,2.8,3.4,3.6,'#ffb04a'],[2.2,1.4,-1.4,2.4,0.6,2.8,l],[-3.6,4.1,-1.3,4.8,0.5,2.6,d],[-4.6,3.4,-0.9,1.4,0.8,1.8,d]];
+  for(const z of [1.7,-2.1]){ b.push([2.4,3.6,z,1.6,1.8,0.4,'#ffffff'],[3.4,4,z+(z>0?0.25:-0.05),0.6,0.9,0.2,k]);
+    b.push([-3.4,3,z,3.4,1.2,0.6,d],[-4.2,3.6,z,1.2,1.4,0.6,d],[-4.6,0,z,0.8,4.2,0.6,g],[-5.2,0,z-0.2,1.6,0.5,1,d],[1,0,z*0.75,0.5,1.8,0.5,d],[-0.6,0,z*0.75,0.5,1.8,0.5,d]); }
+  b.push([4.5,2.6,-0.8,0.2,0.3,1.6,k],[3.6,5.2,-0.9,0.3,2.2,0.3,d],[3.6,5.2,0.6,0.3,2.2,0.3,d],[3.9,7.2,-0.9,1.2,0.3,0.3,d],[3.9,7.2,0.6,1.2,0.3,0.3,d],[4.3,2.4,-1.5,0.4,0.4,0.4,'#ff9ab0'],[4.3,2.4,1.1,0.4,0.4,0.4,'#ff9ab0']);
+  return b; }
+/* a canal roach for the snappers: silver-blue with red fins */
+function w1mRoach(){ return mSnapper('#a8cce8','#e8604a'); }
+
+/* the one-way ledges are fence rails, painted white */
+SEMI_LOOKS.prairieRail=function(g,part){
+  PX(g,'#f6f2e6',0,0,16,16); PX(g,'#ffffff',0,0,16,1);
+  if(part===0){ PX(g,'#ddd6c4',0,7,16,1); PX(g,'#ddd6c4',0,15,16,1); for(let x=3;x<16;x+=8){ PX(g,'#b8ae98',x,3); PX(g,'#b8ae98',x,11); } return; }
+  PX(g,'#ddd6c4',0,6,16,2); PX(g,'#b8ae98',0,7,16,1); PX(g,'#b8ae98',3,3); PX(g,'#b8ae98',12,3); PX(g,'#e8e0cc',6,2,4,1);
+  if(part===2){ PX(g,INK,6,2,1,2); PX(g,INK,9,2,1,2); PX(g,'#ffb3c7',4,4,2,1); PX(g,'#ffb3c7',10,4,2,1); } };
+SEMI_UNDER.prairieRail='#b8ae98';
+
+/* ---------- Hopsy, the world's own creature ---------- */
+/* A grasshopper. Hopsy springs along his patch of grass in little arcs, two tiles a hop, and turns round at walls
+   and before the edge of anything. He means no particular harm, but he is not to be bumped into: stomp him between
+   hops, or wait for him to go by underneath. */
+defEnemy('prairieHopper',{w:0.85,h:0.75,stomp:true,
+  init(e){ e.dir=-1; e.wait=0.5+Math.random()*0.6; },
+  mesh:()=>G1('w1Hopper',w1mHopper),
+  tick(e,dt){
+    if(e.onGround){ e.vx=0; e.wait-=dt;
+      if(e.wait<=0){ const ax=Math.floor(e.x+e.dir*1.8), ay=Math.floor(e.y-0.5), ax2=Math.floor(e.x+e.dir*0.9);
+        if((!solidAt(ax,ay)&&!semiAt(ax,ay))||solidAt(ax2,Math.floor(e.y+0.3))) e.dir=-e.dir;
+        e.vy=11; e.vx=e.dir*2.4; e.onGround=false; e.wait=0.75+Math.random()*0.45; } }
+    const v=e.vx; if(walk(e,dt)&&v) e.dir=-e.dir; },
+  anim(e,m,dt,time){ m.scale.x=e.dir; const k=e.onGround?1-Math.max(0,0.2-e.wait)*1.1+Math.sin(time*9+e.x)*0.02:1+clamp(e.vy,-6,8)*0.025; m.scale.y=k; m.scale.z=1/Math.sqrt(Math.max(0.5,k)); m.rotation.z=e.onGround?0:clamp(e.vy*0.03,-0.3,0.3)*e.dir; }});
+
+/* ---------- the theme ---------- */
+THEMES.prairie={ music:'prairie', air:'birds',
+  sky:['#3d8fe8','#9fd2ff','#fff4dc'], skyMid:0.52, glowCol:0xfff1c8, sunGlow:0.85, cloud:0.55, cloudShade:'#d6e4f4', cloudY:0.7, spokes:0.35,
+  fog:0xe6f0f2, fogNear:20, fogFar:160,
+  hemiSky:0xffffff, hemiGround:0xd6e6b4, hemiI:0.64, sunI:0.72, sunCol:0xfff4e0, sunDir:[-0.45,0.76,0.5],
+  top:'#8edc5a', topS:['#9fe46a','#7fd04e','#94e060','#b0ea7a'], dirt:'#b07a4c', dirtS:['#9e6c44','#c08a5c','#8f603c'], cap:'#8edc5a', capL:'#c4f590', capD:'#5aa83e',
+  brick:['#d65a43','#9c3628','#f49b80'], hard:['#e9dcc0','#fff7e4','#a89878'], pipe:['#4fb6e8','#c6ecff','#2c78b0','#163e60'],
+  semi:'prairieRail', plat:['#fff4dc','#d65a43'], dust:'#fff4dc', back:-6, fringe:['#9fe46a','#7fd04e','#ffe14d','#ffffff','#b0ea7a','#9fe46a'],
+  liquid:{kind:'water',a:'#3fa6dc',b:'#e6fbff',op:0.82}, pool:{kind:'water',a:'#4cb4e4',b:'#eafcff',op:0.6},
+  bounce:{kind:'hay',cols:['#f2cc58','#ffe99a','#c99a30']}, bounceCol:'#ffe99a', crack:['#ddd0b4','#f4ead6','#a8987a'],
+  kiteCols:['#ff4f6b','#ffc62e','#36c9e8','#9a6cff','#ff8a2e'], heapCol:'#9a6a44',
+  disc:['#ffe14d','#fff3a0','#e8a018'], bloom:0.9, hi:0.14, rays:0.3, sat:1.08, grade:{shadow:[0.97,0.97,1.05],high:[1.04,1.02,0.97]},
+  skins:{snapper:w1mRoach},
+  looks:[null,
+    /* 1-2: late morning, the breeze getting up and the clouds with it */
+    {sky:['#4a9cf0','#b6dcff','#f2f8ff'],fog:0xeef6fa,cloud:0.72,cloudY:0.66,sunDir:[-0.3,0.82,0.5],spokes:0.2},
+    /* 1-3: afternoon, a deeper blue and a warmer haze */
+    {sky:['#3a82dc','#a2cff8','#fff0c8'],fog:0xf2ecd8,cloud:0.45,sunCol:0xfff0d0,sunDir:[-0.6,0.62,0.5],grade:{shadow:[0.97,0.96,1.04],high:[1.05,1.02,0.95]}},
+    /* 1-4: golden hour, long light over the kite field */
+    {sky:['#5f86d0','#ffc68a','#ffe9a8'],fog:0xffdcb0,sunCol:0xffd08a,hemiSky:0xffe6c0,hemiGround:0xd8c890,glowCol:0xffb060,sunGlow:1,sunDir:[-0.72,0.42,0.5],disc:['#ffb03a','#ffe08a','#c8620f'],
+      cloud:0.5,cloudCol:'#ffe6c4',cloudShade:'#f0a080',rays:0.5,liquid:{kind:'water',a:'#4a8ed0',b:'#ffe0b0',op:0.82},grade:{shadow:[1.0,0.94,1.02],high:[1.08,1.0,0.9]}},
+    /* 1-5: dusk, the first stars, lanterns and fireflies */
+    {sky:['#28306e','#7a5aa0','#ff9a7a'],fog:0xa888b0,sunCol:0xd6b8ff,hemiSky:0xe6d6ff,hemiGround:0x9a88b8,hemiI:0.52,sunI:0.5,glowCol:0xffc0a0,sunDir:[-0.6,0.5,0.5],stars:0.65,shoot:1,sunGlow:0.5,
+      disc:['#fff6e0','#fffdf2','#c9b8e0'],cloud:0.35,cloudCol:'#c9a8e0',cloudShade:'#7a5aa0',rays:0.18,air:'crickets',lit:true,
+      liquid:{kind:'water',a:'#3a4fa8',b:'#ffc2e6',op:0.84},grade:{shadow:[0.92,0.94,1.12],high:[1.06,1.0,1.0]}}],
+
+  /* The far view: the meadow running back from the lane to a towpath and the canal, narrowboats on it, a patchwork
+     of fields, hedges and sheep on the far bank, then fields on rolling hills with hedges, trees and hay ricks, windmills turning on the rises, kites up on the
+     wind, clouds going over, and dandelion seed blowing past. A windmill stands behind each set of sails the hero
+     rides. */
+  scenery(S,R){
+    const W=S.W, far=S.far, soft=S.soft, lit=!!TH.lit, Lv=S.L;
+    /* meadow, towpath, canal and the far bank, in long strips */
+    for(let x=-80;x<W+80;x+=16){ far.push([x,-8,-12.2,16.05,9.75,6.4,x%32?'#88d656':'#82d052'],[x,-8,-13.6,16.05,9.7,1.4,'#e2cc94'],[x,-8,-19.6,16.05,9.3,6,'#4aa8dc'],[x,-8,-60,16.05,9.8,40.4,x%32?'#7cc850':'#78c24c']);
+      for(let k=0;k<3;k++) soft.push([x+R()*14,1.31,-19.4+R()*5.4,1+R()*2,0.02,0.12,lit?'#ffd0f0':'#e6fbff']); }
+    /* the towpath's fence, and on the far bank a patchwork of flat fields with hedges, trees, ricks and sheep */
+    for(let x=-60;x<W+60;x+=3.2) far.push([x,1.7,-12.6,0.25,0.9,0.25,'#f4efe2']);
+    for(let x=-60;x<W+60;x+=4) far.push([x-2,2.35,-12.6,4.05,0.14,0.14,'#f4efe2']);
+    for(let x=-70;x<W+70;){ const w=10+R()*14, z=-22-R()*3, d=8+R()*8, kind=R();
+      if(kind<0.3) for(let k=0;k<d;k+=1.4) far.push([x+0.6,1.8,z-k-0.8,w-1.2,0.06,0.7,k%2.8<1.4?'#e8c860':'#d8b450']);
+      else if(kind<0.45) for(let k=0;k<d;k+=1.2) far.push([x+0.6,1.8,z-k-0.7,w-1.2,0.08,0.6,k%2.4<1.2?'#a8784a':'#8f6440']);
+      else if(kind<0.6) far.push([x+0.6,1.8,z-d,w-1.2,0.05,d,'#96dc66']);
+      else for(let i=0;i<3+R()*5;i++){ const sx=x+1+R()*(w-2), sz=z-1-R()*(d-2); far.push([sx-0.4,1.85,sz-0.25,0.8,0.5,0.5,'#fbf8f0'],[sx+0.3,2.05,sz-0.18,0.3,0.32,0.36,'#3a3040'],[sx-0.3,1.8,sz-0.15,0.12,0.12,0.1,'#3a3040'],[sx+0.15,1.8,sz-0.15,0.12,0.12,0.1,'#3a3040']); }
+      far.push([x,1.8,z-d-0.5,w,0.7,0.6,'#4f9a3c'],[x-0.3,1.8,z-d-0.5,0.6,0.7,d+0.5,'#4f9a3c']);
+      if(R()<0.5) put(far,R()<0.4?w1fPoplar():w1fTree(R),x+R()*w,1.8,z-d-0.2);
+      if(kind<0.3&&R()<0.7) put(far,scaled(w1dRick(),0.14),x+2+R()*(w-4),1.8,z-2-R()*(d-4));
+      x+=w; }
+    /* rolling hills of fields, the near ones green and gold, the far ones blue with distance */
+    for(let x=-90;x<W+90;x+=26+R()*22){ const z=-72-R()*30; hill(far,x,7+R()*7,z,30+R()*24,pick(R,['#9cc8a0','#a6d0a4','#94c09a']),R,false); }
+    for(let x=-70;x<W+70;x+=18+R()*16){ const z=-30-R()*20, w=18+R()*16, top=3+R()*5, gold=R()<0.12;
+      hill(far,x,top,z,w,gold?pick(R,['#cfd46a','#d8d070']):pick(R,['#7fd05a','#72c44e','#8ad864']),R,false);
+      /* a hedge along the brow, a tree or two, a rick in the stubble */
+      far.push([x-w*0.22,top-0.6,z+1.2,w*0.44,0.8,0.7,'#4f9a3c']);
+      for(let k=0;k<2;k++) if(R()<0.7) put(far,R()<0.3?w1fPoplar():w1fTree(R),x+(R()-0.5)*w*0.5,top-0.8,z-R()*1.5);
+      if(gold&&R()<0.8) put(far,scaled(w1dRick(),0.22),x+(R()-0.5)*w*0.3,top-0.6,z+0.5); }
+    /* windmills on the rises: one always in sight of the start, for the title screen */
+    const mills=[20+R()*4]; for(let x=mills[0]+60+R()*30;x<W+20;x+=65+R()*50) mills.push(x);
+    for(const x of mills){ const z=-44-R()*8, k=0.36, y=2.6+R()*1.2, ph=R()*6;
+      hill(far,x,y,z,26,'#7fd05a',R,false); put(far,scaled(w1Mill(),k),x,y-0.3,z);
+      if(lit) put(S.glowFar,scaled(w1MillGlow(),k),x,y-0.3,z);
+      const m=new T.Mesh(geo('w1SailsFar',()=>scaled(w1Sails(),k),1),MAT.vox); m.position.set(x,y-0.3+23*k,z+7.6*k); world.add(m);
+      critters.push({tick(dt,time){ m.rotation.z=-(time*0.5+ph); }}); }
+    /* narrowboats chugging along the canal */
+    for(let i=0;i<Math.max(1,Math.round(W/120));i++){ const c=pick(R,['#d8503a','#2e6a9a','#ffc62e']), m=new T.Mesh(geo('w1Boat'+c,()=>w1fBoat(c),1),MAT.vox), x0=R()*W, sp=(R()<0.5?-1:1)*(0.5+R()*0.4), span=W+80, z=-17.5+R()*1.5;
+      world.add(m); if(sp<0) m.rotation.y=Math.PI;
+      critters.push({tick(dt,time){ m.position.set(((x0+time*sp)%span+span)%span-40,1.25+Math.sin(time*1.3+x0)*0.03,z); }}); }
+    /* kites on long strings, high on the wind */
+    for(let i=0;i<Math.ceil(W/45);i++){ const c=pick(R,TH.kiteCols), m=new T.Mesh(geo('w1KiteFar'+c,()=>w1fKite(c),1),MAT.vox), x0=R()*W, y0=11+R()*5, z=-22-R()*22, ph=R()*9;
+      world.add(m); critters.push({tick(dt,time){ m.position.set(x0+Math.sin(time*0.4+ph)*1.6,y0+Math.sin(time*0.9+ph)*0.8,z); m.rotation.z=Math.sin(time*1.3+ph)*0.35; }}); }
+    /* the windmills behind the sails in the lane: a tower behind the hub, and spokes that turn with the ledges */
+    for(const q of (Lv.mills||[])){ const cx=q[0], cy=q[1], r=q[2], base=q[3], k=(cy-base)*8/23, zt=-(1.7*8+8*k);
+      put(S.near,scaled(w1Mill(),k),cx*8,base*8,zt);
+      if(lit) put(S.glow,scaled(w1MillGlow(),k),cx*8,base*8,zt);
+      const g=new T.Group(); for(let a=0;a<4;a++){ const sp=new T.Mesh(geo('w1Spoke'+r,()=>[[0,-0.12,-0.12,r,0.24,0.24,'#7a5232'],[r*0.3,-0.06,-0.2,r*0.62,0.12,0.12,'#a8784a']],1),MAT.vox); sp.rotation.z=a*Math.PI/2; g.add(sp); }
+      g.add(new T.Mesh(geo('w1Hub',()=>[[-0.4,-0.4,-0.1,0.8,0.8,0.5,'#5a3a22'],[-0.15,-0.15,0.4,0.3,0.3,0.15,'#ffc62e']],1),MAT.vox));
+      g.position.set(cx,cy,-1.3); world.add(g);
+      critters.push({tick(){ if(typeof plats==='undefined') return; for(const pl of plats) if(pl.ax==='c'&&Math.abs(pl.ox+pl.w/2-cx)<0.01&&Math.abs(pl.oy-cy)<0.01){ g.rotation.z=pl.t*pl.sp+pl.ph; g.position.y=cy-0.2; return; } }}); }
+    for(let x=-50;x<W+50;x+=10+R()*12) S.addCloud(x,10+R()*8,-36-R()*44,R,TH.cloudCol&&mixc(TH.cloudCol,'#ffffff',0.5),0.5+R()*0.4);
+    skyDisc(TH.disc,null,14.5);
+    /* dandelion seed on the wind, near and far; fireflies at dusk */
+    S.addWeather('dust',{n:70,size:[0.11,0.11],vel:[-1.5,0.18,0],sway:[0.8,0.5,0.9],spin:0.6,cols:['#ffffff','#fffbe8','#f4f4ea'],op:0.92});
+    S.addWeather('dust',{n:10,z:6,size:[0.22,0.22],vel:[-1.9,0.2,0],sway:[0.9,0.5,0.8],cols:['#ffffff'],op:0.9,box:[46,18,4]});
+    if(lit) S.addWeather('firefly',{n:60});
+    for(let x=12;x<W;x+=16+R()*16) S.addShaft(x,5+R()*3,-4-R()*2,2+R()*2,9,lit?'#d6b8ff':'#fff4d0',-0.4);
+  },
+  /* On the grass: oaks, wind pumps and scarecrows now and then, hay ricks and round bales, white fences, pinwheels
+     spinning in the breeze, dandelion clocks and clumps of buttercups and daisies; lanterns on crooks at dusk. */
+  decor(S,D,R){
+    /* nothing under water, and nothing in a tunnel under a hill, where it would show through the cut */
+    if(D.wet||[3,4,5,6].some(k=>tileAt(D.x,D.ty+k)===GROUND)) return;
+    const r=R(), y=D.ty*8, lit=!!TH.lit;
+    if(r<0.055&&D.free(7)&&D.open) put(S.flora,w1dOak(R),D.jx(),y,D.zb(3.4,5.4),0.25);
+    else if(r<0.07&&D.free(7)&&D.open){ const x=D.jx(), z=D.zb(4.2,5.2), ph=R()*6; put(S.near,w1dPump(),x,y,z);
+      const wh=new T.Mesh(geo('w1PumpWheel',w1dPumpWheel),MAT.vox); wh.position.set(x/8,(y+34.4)/8,(z+0.8)/8); wh.castShadow=true; world.add(wh);
+      critters.push({tick(dt,time){ wh.rotation.z=-(time*(2.4+Math.sin(time*0.3+ph)*1.2)+ph); }}); }
+    else if(r<0.09&&D.free(3)&&D.open){ const x=D.jx(), z=D.zb(2.2,3.4); put(S.near,w1dScarecrow(),x,y,z);
+      const h=new T.Mesh(geo('w1ScareHead',w1dScareHead),MAT.vox); h.position.set(x/8,(y+10.6)/8,z/8); h.castShadow=true; world.add(h);
+      critters.push({tick(dt,time){ const px=(typeof player!=='undefined'&&player)?player.x:x/8; const want=clamp((px-x/8)*0.18,-1.1,1.1); h.rotation.y+=(want-h.rotation.y)*Math.min(1,dt*3); h.rotation.z=Math.sin(time*1.1+x)*0.04; }}); }
+    else if(lit&&r<0.12&&D.free(2)&&D.open){ const x=D.jx(), z=D.zb(1.5,2.6); put(S.near,w1dLantern(),x,y,z); S.glow.push([x+2.1,y+7.9,z-0.7,1.4,2.2,1.4,'#ffd27a']); lamps.push({x:(x+2.8)/8,y:D.ty+1.1,z:z/8,col:0xffc870,power:1.3,reach:6.5}); }
+    else if(r<0.15&&D.free(2)) put(S.near,R()<0.6?w1dRick():w1dBale(),D.jx(),y,D.zb(1.9,4.6));
+    else if(r<0.22&&D.free(1)) put(S.near,w1dFence(),D.x*8,y,D.zb(1.5,2.2));
+    else if(r<0.33&&D.free(1)){ const x=D.jx(), z=D.zb(1.3,3.6), c=pick(R,w1PinCols), ph=R()*6, sp=3+R()*3; put(S.near,w1dPinStick(),x,y,z);
+      const m=new T.Mesh(geo('w1Pin'+c[0],()=>w1dPinHead(c[0],c[1])),MAT.vox); m.position.set(x/8,(y+7.2)/8,(z+0.5)/8); world.add(m);
+      critters.push({tick(dt,time){ m.rotation.z=-(time*sp+Math.sin(time*0.7+ph)*2+ph); }}); }
+    else if(r<0.45) put(S.flora,w1dDandelion(R()<0.65),D.jx(),y,D.zb(1.2,4.8),1.1);
+    else if(r<0.58) put(S.flora,w1dClump(pick(R,['#ffd21e','#ffffff','#ffd21e','#ff4f6b'])),D.jx(),y,D.zb(1.2,5),1);
+    else if(r<0.64) put(S.flora,dTuft(pick(R,['#7fd04e','#9fe46a'])),D.jx(),y,D.zb(1.2,4),1.3);
+    const f=R();
+    if(f<0.12) put(S.flora,w1dDandelion(f<0.07),D.jx(),y,D.zf(),1);
+    else if(f<0.2) put(S.flora,dFlower(pick(R,['#ffd21e','#ffffff','#ff4f6b'])),D.jx(),y,D.zf(),1);
+  }
+};
+
+/* ---------- the levels ---------- */
+/* the windmill sails a level rides: four ledges circling one hub, and a note for the scenery to draw the mill */
+function w1Mill4(B,cx,cy,r,base,sp){ for(let i=0;i<4;i++) B.plat(cx-1.5,cy,3,'c',r,sp||0.5,i*Math.PI/2); const L=B.L; (L.mills=L.mills||[]).push([cx,cy,r,base]); return B; }
+
+/* 1-1: Morning Meadow. The first walk: running and jumping, then a stretch with something for each of the four heroes
+   (a lone post, a high rail, a stone shed with a cracked door, coins far out over the canal), hay bales to bounce on,
+   two posts to kick up between, the first checkpoint, a spring, and a pipe down to a hidden hayloft. */
+function w1l1(){
+  const B=LevelBuilder(256,'prairie');
+  B.room(0,221).room(226,255,0,15,true);
+  B.ground(0,57).ground(62,63,3).ground(68,93).ground(97,221);
+  B.sign(6,'Hold {run} to run. Hold {jump} longer to jump higher.');
+  B.coins(10,3,3).row(14,5,'?B?').enemy('blob',19);
+  /* one thing for each hero, close together */
+  B.sign(23,'Every hero has a move of their own. Pause to see yours.');
+  B.row(27,5,'?H?').fill(28,6,28,13,HARD).coinCol(28,14,2);
+  B.row(38,8,'===').coins(38,9,3);
+  B.fill(46,2,50,4,HARD).clear(47,2,49,3).cracked(46,2,46,3).coinBox(47,2,49,3);
+  /* the canal, with a post to hop from; a row of coins far out over it */
+  B.coins(56,8,13).enemy('prairieHopper',72);
+  B.row(76,5,'B?B');
+  /* the first hay bales: a hop gets nowhere, a held jump gets the rail and the twinkle */
+  B.sign(81,'A hay bale! Land on it to bounce. Hold {jump} as you land to bounce high.');
+  B.row(84,2,'JJ').coinCol(84,5,3).coinCol(85,5,3).row(87,10,'====').coins(87,11,2).twinkle(90,11);
+  B.arc(93,4,5).twinkle(95,6).enemy('puff',101,6,{rx:3});
+  /* two posts to kick up between */
+  B.sign(105,'In the air, push against a wall and press {jump} to kick off it.');
+  B.fill(108,4,108,12,HARD).fill(112,4,112,12,HARD).coinCol(110,4,8).row(109,13,'===').coins(109,14,3);
+  B.enemy('blob',117).enemy('shellby',121);
+  B.checkpoint(125);
+  B.row(129,5,'?M?').enemy('prairieHopper',134);
+  B.spring(139).row(141,9,'====').coins(141,10,4).coinCol(139,5,3);
+  B.row(147,5,'B?B').enemy('ribbit',153);
+  /* the first pipe that goes somewhere */
+  B.sign(158,'A pipe with arrows goes somewhere. Stand on it and press {down}.');
+  B.warp(161,2,'in').enemy('prairieHopper',167).warp(171,3,'out',true);
+  B.row(177,5,'B?B?B').row(179,9,'?').enemy('blob',181).enemy('puff',185,6,{rx:3});
+  B.stairs(190,6).fill(196,2,196,7,HARD);
+  B.goal(204);
+  /* the hayloft: a pile of coins, bales, and the third twinkle up on the rail */
+  B.fill(222,2,225,15,GROUND).ground(226,255).fill(226,2,226,15,HARD).fill(255,2,255,15,HARD);
+  B.warp(228,2,'in',true).coinBox(232,3,236,5).row(239,2,'J').coinCol(239,5,4).row(241,8,'=====').coins(241,9,3).twinkle(245,9).row(247,5,'?L?').warp(251,2,'out');
+  return B.L;
+}
+
+/* 1-2: Towpath Trot. Along the canal in the late morning: a Copycat to outwit, a swim through the canal, boost pads
+   to fly the water, a hill to pound into and walk under, a hay bale pounded sky-high, and roach leaping from the
+   water. */
+function w1l2(){
+  const B=LevelBuilder(276,'prairie');
+  B.room(0,243).room(248,275,0,15,true);
+  B.ground(0,87).ground(97,167).ground(172,179).ground(184,187).ground(198,243);
+  B.coins(7,3,3).row(11,5,'?M?').enemy('blob',16);
+  B.sign(20,'A Copycat jumps when you jump. Make it hop, then pounce as it lands.');
+  B.enemy('copycat',27).row(31,5,'B?B');
+  /* the canal, to swim across; the first twinkle is down among the weed */
+  B.stairs(36,4).ground(40,64,6).clear(43,2,61,5).water(43,2,61,5).stairs(65,4,-1);
+  B.sign(41,'Under water, tap {jump} to swim up. At the top, {jump} leaps out.',6);
+  B.coins(45,4,4).coins(56,3,4).fill(51,4,53,4,HARD).twinkle(52,2).coins(51,5,3);
+  /* for Pogo: a rail too high to jump to */
+  B.row(72,8,'==').coins(72,9,2).enemy('shellby',77);
+  /* boost pads, and the canal again, too wide to jump without them */
+  B.sign(80,'Boost pads send you off at a run. Jump at the end to fly over the canal!');
+  B.boost(83,87,1).arc(89,5,7);
+  /* for Tumble: a stone shed with a cracked door */
+  B.fill(101,2,105,4,HARD).clear(102,2,104,3).cracked(101,2,101,3).coinBox(102,2,104,3).enemy('prairieHopper',99);
+  /* the ground pound: in through the cracked lid, along the tunnel, out by the far shaft */
+  B.sign(109,'In the air, press {down} to pound. Cracked stone gives way!');
+  B.stairs(111,4).ground(115,146,6).clear(122,2,133,4).cracked(123,5).fill(128,6,128,15,HARD).clear(132,5,133,5).fill(133,2,133,3,HARD);
+  B.coins(124,2,7).row(118,9,'?B?').stairs(147,4,-1);
+  B.checkpoint(154);
+  /* a hay bale pounded from on high: the second twinkle is at the top of the bounce */
+  B.sign(157,'Pound a hay bale, and up you go, higher than any jump!');
+  B.row(160,2,'J').coinCol(160,6,6).twinkle(160,14).row(163,9,'====').coins(163,10,4);
+  /* the canal in pools, roach leaping */
+  B.enemy('snapper',169.5,2,{rise:4}).enemy('copycat',176).enemy('snapper',181.5,2,{rise:4,phase:0.8});
+    B.boost(184,187,1).coins(189,7,8).enemy('puff',203,6,{rx:3});
+  B.warp(207,2,'in').enemy('prairieHopper',212).warp(216,3,'out',true);
+  B.row(220,5,'B?B');
+  B.stairs(223,5).fill(228,2,228,6,HARD);
+  B.goal(232);
+  /* under the towpath: a flooded cellar, the third twinkle at the bottom */
+  B.fill(244,2,247,15,GROUND).ground(248,275).fill(248,2,248,15,HARD).fill(275,2,275,15,HARD);
+  B.warp(250,2,'in',true).stairs(254,3).ground(257,266,5).clear(258,2,265,4).water(258,2,265,4).coins(259,4,6).twinkle(262,2).stairs(267,3,-1).warp(271,2,'out');
+  return B.L;
+}
+
+/* 1-3: Windmill Hill. Up the hill in the afternoon: a Whirl to ride up the bank, windmill sails to ride round, the
+   first frostberry and a Batty to freeze for a step, a lone post on the brow, down the far side to a bigger mill,
+   and a pipe on the hilltop that leads inside it. */
+function w1l3(){
+  const B=LevelBuilder(266,'prairie',20);
+  B.room(0,229).room(234,265,0,19,true);
+  B.ground(0,29).ground(30,48,8).ground(49,62).ground(63,92,8).ground(93,117).ground(122,157).ground(158,175,12).ground(176,229);
+  B.coins(7,3,3).row(11,5,'?B?').enemy('prairieHopper',16);
+  B.sign(21,'A Whirl means no harm. Step in, and up you go!');
+  B.enemy('whirl',26,2,{rx:1.5}).coinCol(26,5,4);
+  B.coins(33,9,3).row(36,11,'?M?').enemy('blob',43,8);
+  /* the first sails: board on the way down, ride round, step off on the far side. The first twinkle rides at the top. */
+  B.sign(46,'Windmill sails go round and round. Hop on and ride!',8);
+  w1Mill4(B,55.5,11,3.2,2,0.5).twinkle(55,15);
+  B.enemy('whirl',52,2,{rx:1});
+  /* for Tumble: a cracked door into the bank */
+  B.clear(64,2,67,3).cracked(63,2,63,3).coinBox(64,2,67,3);
+  /* the first frostberry, and a Batty to make into a step */
+  B.sign(66,'A frostberry! Press {run} to throw snowballs. A frozen monster is ice you can stand on.',8);
+  B.row(69,11,'N').enemy('batty',75,11,{rx:1.5,ry:0.2}).twinkle(75,16,'frost');
+  /* for Blorp: a lone post on the brow */
+  B.row(81,11,'?').fill(81,12,81,17,HARD).coinCol(81,18,2).enemy('shellby',86,8);
+  B.stairs(93,6,-1);
+  B.checkpoint(104);
+  B.row(108,5,'B?B').enemy('prairieHopper',113).enemy('snapper',119.5,2,{rise:4});
+  B.enemy('ribbit',127).row(131,5,'?O?');
+  /* the big mill: its sails lift you to the top of the hill */
+  w1Mill4(B,150.5,9,4,2,0.45).coins(141,3,3);
+  B.coins(160,13,3).row(163,16,'?B?');
+  B.warp(167,2,'in',false,12).enemy('blob',172,12);
+  B.row(178,2,'JJ').coinCol(178,5,3);
+  B.warp(184,3,'out',true).enemy('copycat',190).enemy('puff',196,6,{rx:3});
+  B.stairs(200,6).fill(206,2,206,7,HARD);
+  B.goal(212);
+  /* inside the mill: a Whirl to throw you up to the loft */
+  B.fill(230,2,233,19,GROUND).ground(234,265).fill(234,2,234,19,HARD).fill(265,2,265,19,HARD);
+  B.warp(236,2,'in',true).enemy('whirl',244,2,{rx:1.5}).row(247,7,'=====').coins(247,8,3).twinkle(250,8).coinBox(253,3,256,5).warp(261,2,'out');
+  return B.L;
+}
+
+/* 1-4: Kite Field. Golden hour, and the kites are up: a flock over open grass to practise on, then flocks over the
+   canal, a boost-pad leap, two flocks at two heights to climb to a high rail, Copycats and Whirls about the field, and
+   a pipe down to the kite shed. */
+function w1l4(){
+  const B=LevelBuilder(280,'prairie');
+  B.room(0,245).room(250,279,0,15,true);
+  B.ground(0,61).ground(76,100).ground(111,165).ground(180,206).ground(211,245);
+  B.coins(7,3,3).row(10,5,'?M?').enemy('prairieHopper',16).enemy('copycat',22);
+  /* kites over the grass first, where a miss costs nothing */
+  B.sign(26,'Kites! Bounce on one to ride the breeze. Each is good for one bounce.');
+  B.flock(30,54,4,2,-1,0.5).coins(34,9,3).row(38,8,'====').coins(38,9,4).twinkle(45,7);
+  /* the canal, and kites to cross it on */
+  B.flock(58,80,4,1.6,-1,0.5).coins(64,9,8);
+  /* for Pogo: a rail high over the bank */
+  B.row(81,8,'==').coins(81,9,2).enemy('puff',87,6,{rx:3}).enemy('prairieHopper',92);
+  B.boost(96,100,1).arc(102,5,8);
+  B.checkpoint(118);
+  B.row(122,5,'?B?').enemy('copycat',127);
+  /* two flocks at two heights: bounce from the low kites to the high ones, and on up to the rail */
+  B.flock(132,156,4,2,-1,0.4).flock(134,158,8,2,-1,0.4,1).row(140,12,'====').twinkle(142,13).coins(140,13,2);
+  B.enemy('whirl',160,2,{rx:1.5});
+  /* the widest water, with a Pip's line of coins far out over it */
+  B.flock(163,182,4,1.6,-1,0.5).coins(167,10,9);
+  B.row(184,5,'B?B').enemy('prairieHopper',189);
+  B.warp(193,2,'in').enemy('puff',198,6,{rx:2}).warp(202,3,'out',true);
+  B.boost(204,206,1).enemy('blob',216);
+  B.stairs(222,5).fill(227,2,227,6,HARD);
+  B.goal(232);
+  /* the kite shed: a spring to the rafters */
+  B.fill(246,2,249,15,GROUND).ground(250,279).fill(250,2,250,15,HARD).fill(279,2,279,15,HARD);
+  B.warp(252,2,'in',true).coinBox(256,3,259,4).spring(262).coinCol(262,5,3).row(264,9,'====').twinkle(266,10).coins(264,10,2).row(269,5,'?L?').warp(275,2,'out');
+  return B.L;
+}
+
+/* 1-5: Sundown Steeplechase. Dusk, and everything the prairie has taught, one after another: boost pads over the
+   canal, a Whirl up a bank, sails to ride, hay bales and Copycats, kites over the widest water, a Batty to freeze, a
+   hill to pound into, a swim, and the last pipe, down to the miller's cellar. */
+function w1l5(){
+  const B=LevelBuilder(300,'prairie');
+  B.room(0,265).room(270,299,0,15,true);
+  B.ground(0,24).ground(34,43).ground(44,60,7).ground(76,99).ground(116,155).ground(156,185,6).ground(186,265);
+  B.sign(4,'The sun is going down. One last field before home!');
+  B.coins(7,3,3).row(10,5,'?M?').enemy('copycat',16);
+  B.boost(20,24,1).arc(26,5,7);
+  B.enemy('whirl',39,2,{rx:1.5}).coinCol(39,5,3);
+  B.row(49,10,'?F?').enemy('prairieHopper',55,7);
+  /* the sails over the canal; the first twinkle rides at the top */
+  w1Mill4(B,68.5,9,3,2,0.5).twinkle(68,13);
+  B.row(82,2,'J').row(85,10,'===').coins(85,11,3).enemy('copycat',88);
+  /* for Blorp: a lone post */
+  B.row(91,5,'?H?').fill(92,6,92,13,HARD).coinCol(92,14,2).enemy('copycat',96);
+  /* kites over the widest water; for Pip, coins far out */
+  B.flock(98,118,4,1.6,-1,0.5).coins(102,11,10);
+  B.checkpoint(122);
+  /* a Batty to freeze, and the second twinkle above it */
+  B.row(127,5,'?N?').enemy('batty',134,5,{rx:1.5,ry:0.2}).twinkle(134,10,'frost').enemy('ribbit',141).enemy('prairieHopper',148);
+  /* a hill to pound into */
+  B.stairs(152,4).clear(162,2,174,4).cracked(163,5).fill(168,6,168,15,HARD).clear(173,5,174,5).fill(174,2,174,3,HARD).coins(164,2,8);
+  /* for Tumble: a cracked door in the hill's far end */
+  B.clear(181,2,184,3).cracked(185,2,185,3).coinBox(181,2,184,3);
+  /* a last swim */
+  B.stairs(190,4).ground(194,214,6).clear(197,2,211,5).water(197,2,211,5).coins(199,3,4).coins(206,4,4).stairs(215,4,-1);
+  B.warp(222,2,'in').enemy('prairieHopper',227).warp(232,3,'out',true).enemy('puff',236,6,{rx:3});
+  B.stairs(238,6).fill(244,2,244,7,HARD);
+  B.goal(250);
+  /* the miller's cellar: pound the bale for the third twinkle */
+  B.fill(266,2,269,15,GROUND).ground(270,299).fill(270,2,270,15,HARD).fill(299,2,299,15,HARD);
+  B.warp(272,2,'in',true).coinBox(276,3,279,5).row(283,2,'J').coinCol(283,6,6).twinkle(283,14).row(286,9,'===').coins(286,10,3).warp(295,2,'out');
+  return B.L;
+}
+
+/* ---------- the island on the map ---------- */
+defWorld({name:'Pinwheel Prairie',theme:'prairie',levels:[w1l1,w1l2,w1l3,w1l4,w1l5],
+  map:{
+    /* meadow grass, with patches of ripe wheat on the higher ground */
+    ground:(h,p)=>[h>=3&&p>0.72?['#f0d468','#e8c858']:p<0.3?['#9fe46a','#94dc60']:['#8edc5a','#84d250'],['#b07a4c','#9e6c44']],
+    pond:['#7fd0f0','#3fa6dc','#2a78b8'],
+    scatter(M,c){ const r=c.r;
+      if(r<0.08&&c.clear(1.6)){ const k=0.7, col=w1PinCols[(c.r2*5)|0]; M.put(M.land,w1dPinStick(),c.x,c.y,c.z,k); M.spin(M.part(w1dPinHead(col[0],col[1]),c.x,c.y+7.2*k*S8,c.z+0.06,k),'z',3+c.r2*3); }
+      else if(r<0.14&&c.clear(2.2)) M.put(M.flora,w1dOak(c.R),c.x,c.y,c.z,0.42,0.2);
+      else if(r<0.2) M.put(M.land,w1dRick(),c.x,c.y,c.z,0.5);
+      else if(r<0.25) M.put(M.land,w1dFence(),c.x-0.5,c.y,c.z,0.55);
+      else if(r<0.28&&c.clear(2)){ M.put(M.land,w1dPump(),c.x,c.y,c.z,0.32); M.spin(M.part(w1dPumpWheel(),c.x,c.y+34.4*0.32*S8,c.z+0.03,0.32),'z',2.6); }
+      else if(r<0.44) M.put(M.flora,w1dDandelion(c.r2<0.6),c.x,c.y,c.z,0.9,1);
+      else if(r<0.56) M.put(M.flora,w1dClump(c.r2<0.5?'#ffd21e':'#ffffff'),c.x,c.y,c.z,0.8,1);
+      if(r>0.9) M.mote({kind:1,x:c.x,y:c.y+0.5+c.r2*0.6,z:c.z,col:'#ffffff',size:0.05,span:0.9,rate:0.25+c.r2*0.2}); },
+    /* the great windmill, its sails turning, with a ring of pinwheels round its foot */
+    landmark(M,x,y,z){ const k=1.15;
+      M.put(M.land,w1Mill(),x,y,z,k); M.put(M.glow,w1MillGlow(),x,y,z,k);
+      M.spin(M.part(w1Sails(),x,y+23*k*S8,z+7.6*k*S8,k),'z',-0.7);
+      for(let i=0;i<8;i++){ const a=i/8*6.283+0.3, px=x+Math.cos(a)*1.45, pz=z+Math.sin(a)*1.3, col=w1PinCols[i%5];
+        if(pz<z-0.6) continue;
+        M.put(M.land,w1dPinStick(),px,y,pz,0.8); M.spin(M.part(w1dPinHead(col[0],col[1]),px,y+7.2*0.8*S8,pz+0.06,0.8),'z',3+i*0.4); }
+      M.lamp(x,y+1.6,z+1.4,0xffd27a,1.2,6); }
+  }});
+/* ================= World 2: Toybox Tumble ================= */
+/* The playroom, seen from toy height: a felt play-mat for a floor, alphabet blocks for steps, building bricks to bump,
+   a wooden railway, a ball pit where the floor runs out, and the window going from afternoon sun to lamplight to the
+   night-light. The world that brings in the toy box's machinery: toy trains (rail carts), cracked blocks, Springles
+   (jack-in-the-boxes), marble chutes, conveyor belts and card bridges (crumbling blocks), with drums, springs and toy
+   cannons besides. Its own creatures are the Tin Tommies, who march their beat, and the Whizzers, clockwork mice that
+   wind up and dash. Major Windup, a tin soldier three heroes tall, holds the toy fort at the end. */
+
+/* ---------- the tune ---------- */
+/* @song */
+/* F major, a toy-soldier march at 132: a music box carries the tune (a sine with a glassy partial two octaves up), a
+   glockenspiel chimes on the off-beats, a wheezy toy organ stabs the oom-pah chords over a tuba bass, and a snare and a
+   tick-tock wood block keep the clockwork going. The middle section turns to D minor and winds down before the march
+   picks up again. */
+SONGS.toybox=(()=>{
+  const a1='C5 . A4 C5 F5 - E5 D5  C5 - A4 - F4 - A4 C5  Bb4 . G4 Bb4 E5 - D5 C5  A4 - - - F4 . . . ';
+  const a='D5 . Bb4 D5 F5 - D5 Bb4  C5 . A4 C5 F5 - A5 G5  G5 . E5 C5 Bb4 - G4 E4  F4 - A4 - F4 . . . ';
+  const a2='D5 . F5 D5 Bb4 - D5 F5  G5 - F5 - D5 - Bb4 -  C5 . E5 G5 Bb5 - G5 E5  F5 - - - C5 . . . ';
+  const b='A5 - F5 - D5 - F5 A5  E5 - C5 - A4 - C5 E5  F5 - D5 - Bb4 - D5 F5  C5 - - - A4 . C5 .  Bb4 . D5 . G5 - F5 E5  F5 . D5 . A4 - D5 F5  E5 - G5 - Bb5 - A5 G5  E5 - C5 - Bb4 - G4 E4 ';
+  const cA='F F C7 F Bb F C7 F', cA2='F F C7 F Bb Gm C7 F', cB='Dm Am Bb F Gm Dm C7 C7';
+  const ch=cA+' '+cA2+' '+cB+' '+cA2;
+  const beat='k t s T k t s T  k t s T k s s T ', fill='k t s T k t s T  k s s s s s x s ';
+  return song({key:'F major',bpm:132,ec:0.5,fb:0.28},
+    [{w:'sine',v:0.13,h:4,g:0.55,e:1,r:0.35,pan:-0.12},a1+a+a1+a2+b+a1+a2],
+    [{w:'triangle',v:0.04,h:4,g:0.3,pan:0.35,e:1},musArp(ch,8,'. 5^ . 3^ . 8^ . 5^','F4')],
+    [{w:'square',v:0.03,g:0.38,lp:[3,1.3],pan:0.2},musChord(ch,8,'. . x . . . x .','A3')],
+    [{w:'triangle',v:0.26,g:0.6},musArp(ch,8,'1 . . . 5_ . . .','F2')],
+    [{dr:1,v:0.75},(beat.repeat(3)+fill).repeat(4)]);
+})();
+/* @endsong */
+
+/* ---------- models: the playroom ---------- */
+const w2Prime=['#e8443a','#3a7ae8','#ffc928','#4cc35a','#ff8a2a','#9a6af0'];
+/* an alphabet block: a painted cube with a raised border and a letter on the front, in eighths */
+function w2dBlock(R,s){ s=s||6; const c=pick(R,w2Prime), l=pick(R,w2Prime.filter(q=>q!==c)), w='#fff2d6', h=s/2, b=[[-h,0,-h,s,s,s,w],[-h-0.1,0,h-0.4,s+0.2,0.6,0.6,c],[-h-0.1,s-0.6,h-0.4,s+0.2,0.6,0.6,c],[-h-0.1,0,h-0.4,0.6,s,0.6,c],[h-0.5,0,h-0.4,0.6,s,0.6,c],[-h,s,-h,s,0.3,s,shade(w,0.95)]];
+  const k=s/6, L=(x,y,w_,h_)=>b.push([x*k-0.3*k,y*k+0.9*k,h,w_*k,h_*k,0.3,l]), n=(R()*4)|0;
+  if(n===0){ L(-1.6,0,1,4.2); L(0.6,0,1,4.2); L(-1,3.2,2,1); L(-1,1.6,2,0.9); }       /* A */
+  else if(n===1){ L(-1.6,0,1,4.2); L(-0.8,3.2,2,1); L(-0.8,1.6,1.8,0.9); L(-0.8,0,2,1); L(1,0.6,0.8,1.2); L(1,2.4,0.8,1.1); } /* B */
+  else if(n===2){ L(-1.6,0,1,4.2); L(-0.8,3.2,2.4,1); L(-0.8,0,2.4,1); }                /* C */
+  else { L(-1.6,0,1,4.2); L(-0.8,3.4,1,0.8); L(0.2,2.6,0.8,0.9); L(0.8,0,1,4.2); }       /* N */
+  return b; }
+function w2dBlockStack(R){ const b=[], n=2+((R()*2)|0); let y=0; for(let i=0;i<n;i++){ const s=6-i*0.6, m=w2dBlock(R,s), ox=(R()-0.5)*1.4; for(const q of m) b.push([q[0]+ox,q[1]+y,q[2],q[3],q[4],q[5],q[6]]); y+=s; } return b; }
+function w2dCrayon(c){ const d=shade(c,0.75); return [[-4.5,0,-0.6,7,1.2,1.2,c],[-3.8,0,-0.65,1,1.25,1.3,d],[0.8,0,-0.65,1,1.25,1.3,d],[2.5,0.15,-0.45,1.2,0.9,0.9,'#f6e2b8'],[3.7,0.3,-0.3,0.8,0.6,0.6,c]]; }
+function w2dCrayonBox(R){ const b=[[-3,0,-1.4,6,4.6,2.8,'#ffc928'],[-3.05,1.4,-1.45,6.1,1.6,2.9,'#4cc35a'],[-1.8,2,1.4,3.6,0.4,0.1,'#fff2d6']];
+  for(let i=0;i<5;i++){ const c=w2Prime[i%6], h=1.6+R()*1.6; b.push([-2.6+i*1.1,4.6,-0.4,0.9,h,0.9,c],[-2.45+i*1.1,4.6+h,-0.25,0.6,0.6,0.6,c]); } return b; }
+function w2dMarbles(R){ const b=[]; for(let i=0;i<4;i++){ const c=pick(R,['#5fb0ff','#ff5fa2','#ffc928','#4cc35a','#ffffff']), x=(R()-0.5)*5, z=(R()-0.5)*3; b.push([x-0.6,0,z-0.6,1.2,1.2,1.2,c],[x-0.2,0.6,z+0.5,0.4,0.4,0.15,WHITE]); } return b; }
+function w2dTeddy(c){ c=c||'#c98d52'; const d=shade(c,0.8), l=shade(c,1.25); return [
+  [-3.6,0,-2,7.2,6,4.6,c],[-2.4,1.6,2.6,4.8,4,0.4,l],[-5.6,0,0.2,2.6,2.2,4.4,c],[3,0,0.2,2.6,2.2,4.4,c],[-5.4,0.6,4.6,2.2,1.6,0.2,l],[3.2,0.6,4.6,2.2,1.6,0.2,l],
+  [-5,3.4,-0.8,1.8,3.6,2.4,c],[3.2,3.4,-0.8,1.8,3.6,2.4,c],[-3.2,6,-2.2,6.4,5.6,5,c],[-1.6,6.8,2.8,3.2,2.2,1.4,l],[-0.6,8,4.2,1.2,0.8,0.2,INK],[-0.4,7.2,4.2,0.8,0.3,0.2,d],
+  [-2.2,9.2,2.8,1,1,0.2,INK],[1.2,9.2,2.8,1,1,0.2,INK],[-4.2,10.6,-1,2.4,2.4,1.6,c],[1.8,10.6,-1,2.4,2.4,1.6,c],[-3.6,11.2,0.6,1.2,1.2,0.2,l],[2.4,11.2,0.6,1.2,1.2,0.2,l],
+  [-1.8,5.4,2.6,3.6,1,0.6,'#e8443a'],[-0.6,5,3,1.2,1.8,0.4,'#c02a28']]; }
+function w2dRings(){ const c=['#e8443a','#ff8a2a','#ffc928','#4cc35a','#3a7ae8']; const b=[[-3.6,0,-3.6,7.2,1,7.2,'#c98d52']]; c.forEach((q,i)=>{ const r=3.2-i*0.55; b.push([-r,1+i*1.3,-r,r*2,1.3,r*2,q]); }); b.push([-0.5,7.5,-0.5,1,1.4,1,'#c98d52'],[-1,8.9,-1,2,1.2,2,'#e8443a']); return b; }
+function w2dSoldier(){ const r='#e8443a',b='#2f4fb0',k='#1c1a2e',s='#ffd2b0'; return [[-1.6,0,-0.9,3.2,0.6,1.8,'#4cc35a'],[-1.2,0.6,-0.7,1,3,1.4,b],[0.2,0.6,-0.7,1,3,1.4,b],[-1.4,3.6,-0.9,2.8,2.8,1.8,r],[-1.4,4.2,-0.95,2.8,0.4,1.9,WHITE],
+  [-2,3.8,-0.5,0.6,2.4,1,r],[1.4,3.8,-0.5,0.6,2.4,1,r],[-1,6.4,-0.8,2,1.6,1.6,s],[-1.2,8,-0.9,2.4,2.6,1.8,k],[-0.3,8.4,0.9,0.6,0.6,0.2,'#ffc928'],[1.6,4,-0.2,0.4,5.6,0.4,'#8a5a2b']]; }
+function w2dDollHouse(){ const w='#ffe2ec',p='#ff8fb8',r='#e8443a',d='#a82820',g='#7ad0ff',k='#8a5a2b'; const b=[[-7,0,-4,14,10,8,w],[-7.2,0,-4.2,14.4,0.8,8.4,k],[-6,2,4,3,3,0.2,g],[3,2,4,3,3,0.2,g],[-6,6,4,3,3,0.2,g],[3,6,4,3,3,0.2,g],[-1.4,0.8,4,2.8,4.4,0.2,p],[-0.4,2.6,4.2,0.6,0.6,0.1,'#ffc928']];
+  for(let i=0;i<5;i++){ const s=16-i*3.2; b.push([-s/2,10+i*1.4,-4.4,s,1.4,8.8,i%2?d:r]); } b.push([3,14,-1,1.8,4.5,1.8,'#c4bfd0']); return b; }
+function w2dDollGlow(){ return [[-6,2,4.1,3,3,0.15,'#ffe9a0'],[3,6,4.1,3,3,0.15,'#ffe9a0'],[-6,6,4.1,3,3,0.15,'#ffd27a']]; }
+function w2dBall(R){ const a=pick(R,['#e8443a','#3a7ae8','#ff8a2a']), b_=pick(R,['#ffc928','#ffffff']); return [[-2.6,0,-2.6,5.2,5.2,5.2,a],[-2.7,0.6,-2.7,5.4,1.2,5.4,b_],[-2.7,3.4,-2.7,5.4,1.2,5.4,b_],[-0.5,0.3,-2.8,1,4.6,5.6,'#4cc35a'],[-1.8,4.2,2.4,1,0.6,0.3,WHITE]]; }
+function w2dDrum(){ const c='#3a7ae8', y='#ffc928', b=[[-3,0,-3,6,4.4,6,c],[-3.1,0,-3.1,6.2,0.6,6.2,'#fff2d6'],[-3.1,3.8,-3.1,6.2,0.6,6.2,'#fff2d6'],[-2.8,4.4,-2.8,5.6,0.2,5.6,'#fff8e8']];
+  for(let i=0;i<4;i++) b.push([-2.6+i*1.4,1.2+(i%2)*1.2,3,1,1,0.15,y]); b.push([1,4.6,-1,0.4,0.4,5,'#c98d52'],[-1.6,4.6,0.4,0.4,0.4,4,'#c98d52']); return b; }
+function w2dTopToy(c){ const d=shade(c,0.75); return [[-0.4,0,-0.4,0.8,1,0.8,'#5a4020'],[-1.6,1,-1.6,3.2,1,3.2,d],[-2.8,2,-2.8,5.6,1.4,5.6,c],[-2.2,3.4,-2.2,4.4,0.8,4.4,'#fff2d6'],[-1.2,4.2,-1.2,2.4,0.8,2.4,c],[-0.3,5,-0.3,0.6,1.8,0.6,'#5a4020']]; }
+function w2dNightLight(){ return [[-1,0,-1,2,2.4,2,'#fff2d6'],[-2.6,2.4,-2.6,5.2,0.4,5.2,'#ffd2e6']]; }
+function w2dNightGlow(){ return [[-1.8,2.8,-1.8,3.6,1.8,3.6,'#ffb86a'],[-1.2,3.4,1.85,0.6,0.6,0.1,'#ff8fb8'],[0.6,3.4,1.85,0.6,0.6,0.1,'#ff8fb8']]; }
+function w2dTrainToy(){ const c='#e8443a', k='#2c2447'; return [[-4,1,-1.8,6,3,3.6,c],[1,1,-1.8,3,5,3.6,'#3a7ae8'],[0.6,6,-2.2,3.8,0.6,4.4,k],[-3,4,-0.4,1,2,0.8,k],[-3.4,6,-0.6,1.8,0.5,1.2,k],[1.6,3.2,1.85,1.8,1.6,0.1,'#ffe9a0'],
+  [-3.4,0,1.8,1.8,1.8,0.4,k],[-0.6,0,1.8,1.8,1.8,0.4,k],[2.2,0,1.8,1.8,1.8,0.4,k],[-4.8,1.4,-0.6,0.8,1,1.2,'#ffc928']]; }
+
+/* far away, in whole tiles: the room itself */
+function w2fBlock(far,x,y,z,s,R){ const c=pick(R,w2Prime), l=pick(R,w2Prime.filter(q=>q!==c)), w='#fff2d6';
+  far.push([x,y,z,s,s,s,w],[x-0.05,y,z+s-0.15,s+0.1,s*0.1,0.3,c],[x-0.05,y+s*0.9,z+s-0.15,s+0.1,s*0.1,0.3,c],[x-0.05,y,z+s-0.15,s*0.1,s,0.3,c],[x+s*0.9-0.05,y,z+s-0.15,s*0.1,s,0.3,c],
+    [x+s*0.3,y+s*0.22,z+s,s*0.14,s*0.56,0.2,l]); const n=(R()*3)|0;
+  if(n===0) far.push([x+s*0.56,y+s*0.22,z+s,s*0.14,s*0.56,0.2,l],[x+s*0.3,y+s*0.48,z+s,s*0.4,s*0.12,0.2,l],[x+s*0.36,y+s*0.66,z+s,s*0.28,s*0.12,0.2,l]);
+  else if(n===1) far.push([x+s*0.3,y+s*0.22,z+s,s*0.4,s*0.12,0.2,l],[x+s*0.3,y+s*0.66,z+s,s*0.4,s*0.12,0.2,l]);
+  else far.push([x+s*0.3,y+s*0.22,z+s,s*0.4,s*0.12,0.2,l],[x+s*0.3,y+s*0.45,z+s,s*0.32,s*0.11,0.2,l],[x+s*0.3,y+s*0.66,z+s,s*0.4,s*0.12,0.2,l]); }
+function w2fTeddy(far,x,y,z,s){ const c='#c98d52', l='#e8b884', d='#2c2447'; far.push([x-3*s,y,z-2*s,6*s,5.5*s,4*s,c],[x-2*s,y+1*s,z+2*s,4*s,3.5*s,0.3*s,l],[x-5*s,y,z,2.4*s,2*s,4.6*s,c],[x+2.6*s,y,z,2.4*s,2*s,4.6*s,c],
+  [x-4.6*s,y+3*s,z-0.6*s,1.6*s,3.4*s,2.2*s,c],[x+3*s,y+3*s,z-0.6*s,1.6*s,3.4*s,2.2*s,c],[x-2.8*s,y+5.5*s,z-2*s,5.6*s,5*s,4.4*s,c],[x-1.4*s,y+6.2*s,z+2.4*s,2.8*s,2*s,1.2*s,l],[x-0.5*s,y+7.4*s,z+3.6*s,1*s,0.7*s,0.2*s,d],
+  [x-1.9*s,y+8.4*s,z+2.4*s,0.9*s,0.9*s,0.2*s,d],[x+1*s,y+8.4*s,z+2.4*s,0.9*s,0.9*s,0.2*s,d],[x-3.8*s,y+9.6*s,z-1*s,2.2*s,2.2*s,1.6*s,c],[x+1.6*s,y+9.6*s,z-1*s,2.2*s,2.2*s,1.6*s,c],[x-1.6*s,y+5*s,z+2.2*s,3.2*s,0.9*s,0.6*s,'#3a7ae8']); }
+function w2fChest(far,x,y,z,s){ const c='#d9603f', d='#a8402a', g='#ffc928'; far.push([x,y,z,12*s,7*s,7*s,c],[x-0.3*s,y+7*s,z-0.3*s,12.6*s,2.4*s,7.6*s,d],[x-0.3,y+2.6*s,z+7*s,12*s+0.6,0.8*s,0.3,g],[x+5*s,y+5.4*s,z+7*s+0.1,2*s,2*s,0.3,g],
+  [x+1*s,y+0.8*s,z+7*s,2.6*s,1.4*s,0.2,'#fff2d6'],[x+8.4*s,y+0.8*s,z+7*s,2.6*s,1.4*s,0.2,'#fff2d6']); }
+function w2fHorse(far,x,y,z,s){ const w='#fff2d6', r='#e8443a', k='#8a5a2b', m='#5a3a24'; for(let i=0;i<7;i++){ const u=(i-3)/3; far.push([x+(i-3.5)*1.6*s,y+u*u*1.6*s,z,1.7*s,0.6*s,4*s,r]); }
+  far.push([x-3*s,y+1*s,z+0.6*s,0.8*s,4*s,0.8*s,k],[x+2.4*s,y+1*s,z+0.6*s,0.8*s,4*s,0.8*s,k],[x-3*s,y+1*s,z+2.6*s,0.8*s,4*s,0.8*s,k],[x+2.4*s,y+1*s,z+2.6*s,0.8*s,4*s,0.8*s,k],
+    [x-4*s,y+5*s,z+0.4*s,8.4*s,3.2*s,3.2*s,w],[x+3*s,y+7*s,z+0.8*s,2.4*s,5*s,2.4*s,w],[x+3.4*s,y+11*s,z+0.6*s,4.2*s,2.2*s,2.8*s,w],[x+2.4*s,y+8*s,z+1*s,1*s,5*s,2*s,m],[x-5.6*s,y+5.4*s,z+1.4*s,1.8*s,3.6*s,1*s,m],
+    [x-1.6*s,y+8.2*s,z+0.2*s,3*s,0.8*s,3.6*s,r],[x+5.2*s,y+12*s,z+3.4*s,0.6*s,0.6*s,0.2,'#2c2447']); }
+function w2fCastle(far,x,y,z,s,R){ const cs=['#e8443a','#3a7ae8','#ffc928','#4cc35a']; for(let i=0;i<4;i++){ const c=cs[(i+((R()*4)|0))%4]; far.push([x+i*3*s,y,z,3*s,3*s,4*s,c],[x+i*3*s+0.6*s,y+3*s,z+1*s,1*s,0.6*s,1*s,shade(c,1.1)],[x+i*3*s+1.6*s,y+3*s,z+1*s,1*s,0.6*s,1*s,shade(c,1.1)]); }
+  for(const t of [0,9]){ const c=cs[(t/9+1+((R()*4)|0))%4]; far.push([x+t*s,y+3*s,z,3*s,6*s,4*s,c],[x+t*s-0.3*s,y+9*s,z-0.3*s,3.6*s,0.9*s,4.6*s,shade(c,0.85)]); for(let k=0;k<2;k++) far.push([x+t*s+k*2*s,y+9.9*s,z+1.5*s,1*s,0.8*s,1*s,c]); }
+  far.push([x+4.5*s,y,z+4*s,3*s,2.2*s,0.3,'#5a3a24'],[x+1.4*s,y+12*s,z+2*s,0.25*s,4*s,0.25*s,'#8a5a2b'],[x+1.65*s,y+14.6*s,z+2*s,2.4*s,1.4*s,0.2*s,'#ff5fa2']); }
+function w2fShelf(far,x,y,z,R,h){ const k='#a8743e', d='#7d5230'; far.push([x,y,z-1,22,h,1,d],[x-1,y,z,1.2,h,7,k],[x+21.8,y,z,1.2,h,7,k],[x-1,y+h,z-0.5,24.2,1.2,8,k]);
+  for(let s=0;s<h-4;s+=11){ far.push([x,y+s,z,22,0.8,7,k]); let bx=x+0.4; while(bx<x+20){ const w=0.9+R()*1.6, bh=5+R()*3.6, c=pick(R,['#e8443a','#3a7ae8','#ffc928','#4cc35a','#9a6af0','#ff8a2a','#fff2d6','#2c6a5a']);
+      if(R()<0.15){ w2fBlock(far,bx,y+s+0.8,z+2,2.4,R); bx+=3; continue; } far.push([bx,y+s+0.8,z+1,w,bh,5.4,c],[bx,y+s+0.8+bh*0.7,z+6.35,w,0.5,0.1,'#fff2d6']); bx+=w+0.15; } } }
+
+/* ---------- models: creatures ---------- */
+/* Tin Tommy: a tin soldier who marches his beat, with a key in his back */
+function w2mTommy(){ const r='#e8443a',b='#2f4fb0',k='#1c1a2e',sk='#ffd2b0',g='#ffc928'; return [
+  [-1.8,0,-1,1.6,3.2,2,b],[0.2,0,-1,1.6,3.2,2,b],[-1.9,0,-1.2,1.8,0.8,2.4,k],[0.1,0,-1.2,1.8,0.8,2.4,k],
+  [-2.4,3.2,-1.5,4.8,3,3,r],[-2.45,3.4,-1.55,4.9,0.5,3.1,WHITE],[-0.3,4.1,1.5,0.6,0.5,0.2,g],[-0.3,5.1,1.5,0.6,0.5,0.2,g],[-3,5.6,-1,1,0.5,2,g],[2,5.6,-1,1,0.5,2,g],
+  [-3.2,3.2,-0.8,0.8,2.6,1.6,r],[2.4,3.2,-0.8,0.8,2.6,1.6,r],[-3.2,2.6,-0.7,0.8,0.7,1.4,WHITE],[2.4,2.6,-0.7,0.8,0.7,1.4,WHITE],
+  [-1.6,6.2,-1.4,3.2,2.2,2.8,sk],[-1,7.3,1.4,0.5,0.6,0.2,k],[0.5,7.3,1.4,0.5,0.6,0.2,k],[-1.4,6.6,1.4,0.6,0.4,0.15,'#ff8a8a'],[0.8,6.6,1.4,0.6,0.4,0.15,'#ff8a8a'],[-0.9,6.6,1.45,1.8,0.35,0.2,k],
+  [-1.8,8.4,-1.6,3.6,3.2,3.2,k],[-1.9,8.3,1.5,3.8,0.4,0.2,g],[-0.4,9.6,1.6,0.8,0.8,0.2,g],[1.2,10.6,-0.4,0.7,1.6,0.8,r],[2.8,4,-0.3,0.5,5.6,0.5,'#8a5a2b'],[2.75,9.4,-0.35,0.6,0.8,0.6,'#c4bfd0']]; }
+function w2mKey(){ const g='#ffc928', d='#c98a00'; return [[-0.3,-0.3,-2,0.6,0.6,2.2,d],[-2.2,-1.1,-2.6,1.8,2.2,0.6,g],[0.4,-1.1,-2.6,1.8,2.2,0.6,g],[-1.5,-0.4,-2.7,0.6,0.8,0.8,d],[0.9,-0.4,-2.7,0.6,0.8,0.8,d]]; }
+/* Whizzer: a clockwork mouse on wheels; it faces right and is mirrored to face left */
+function w2mMouse(){ const c='#aab4c8',d='#7d879e',p='#ffb0c0'; return [[-3.2,0.8,-2,5.6,3,4,c],[-2.6,3.8,-1.6,4.2,0.7,3.2,c],[2.4,1,-1.5,1.6,2.2,3,c],[3.8,1.6,-0.6,0.8,1,1.2,d],[4.4,1.9,-0.35,0.6,0.6,0.7,p],
+  [0.8,3.4,-2.3,1.8,2,0.5,c],[0.8,3.4,1.8,1.8,2,0.5,c],[1.1,3.7,2.25,1.2,1.4,0.15,p],[1.1,3.7,-2.45,1.2,1.4,0.15,p],[2.6,2.6,1.45,0.7,0.8,0.2,INK],[2.8,2.9,1.6,0.3,0.3,0.1,WHITE],[2.6,2.6,-1.65,0.7,0.8,0.2,INK],
+  [-2.6,0,-2.3,1.6,1.4,0.6,INK],[1,0,-2.3,1.6,1.4,0.6,INK],[-2.6,0,1.7,1.6,1.4,0.6,INK],[1,0,1.7,1.6,1.4,0.6,INK],[-4.4,1.4,-0.25,1.4,0.5,0.5,d],[-5.4,1.9,-0.25,1.2,0.5,0.5,d],[-6,2.4,-0.25,0.8,0.8,0.5,d]]; }
+function w2mMouseKey(){ const g='#ffc928', d='#c98a00'; return [[-0.3,0,-0.3,0.6,1.4,0.6,d],[-1.8,1.2,-0.3,1.4,1.6,0.6,g],[0.4,1.2,-0.3,1.4,1.6,0.6,g]]; }
+/* the toybox's bodies for shared monsters: a wind-up robot (Copycat), a toy helicopter (Drone), a jack-in-the-box
+   (Springle), a glass marble (roller) */
+function w2mRobot(){ const c='#c4ccdc',d='#8a94ab',r='#e8443a'; return [[-2.8,1.2,-2.4,5.6,4.4,4.8,c],[-2.2,5.6,-2,4.4,3,4,c],[-2.3,5.8,-2.1,4.6,0.4,4.2,d],[-0.3,8.6,-0.3,0.6,1.4,0.6,d],[-0.6,10,-0.6,1.2,1,1.2,r],
+  ...eye(-1.9,6.4,2,1.6,1.6,0.8,0.9,0.6,0.4),...eye(0.3,6.4,2,1.6,1.6,0.8,0.9,0.2,0.4),[-1,5.9,2,2,0.4,0.2,INK],[-1.6,2.4,2.4,3.2,2,0.2,'#3a7ae8'],[-1.2,3,2.6,0.6,0.6,0.1,'#ffc928'],[0.4,3,2.6,0.6,0.6,0.1,r],
+  [-3.6,2.6,-0.8,0.8,2.4,1.6,d],[2.8,2.6,-0.8,0.8,2.4,1.6,d],[-2.2,0,-1.2,1.6,1.2,2.4,d],[0.6,0,-1.2,1.6,1.2,2.4,d],[-0.5,3,-3.4,1,1,1,'#ffc928'],[-1.6,2.6,-3.8,3.2,1.8,0.4,'#ffc928']]; }
+function w2mHeli(){ const c='#ffc928',d='#e8443a',g='#9fdcff'; return [[-2.6,1.4,-2.2,5.4,3.6,4.4,c],[0.8,2.2,2.2,1.8,2,0.2,g],[1.4,2.4,-2.25,1.6,1.8,0.1,g],[-6,3,-0.6,3.6,1.2,1.2,d],[-6.6,3,-0.2,1,2.6,0.4,d],[-0.3,5,-0.3,0.6,2.4,0.6,'#5a6a96'],
+  [-2.4,0,-2.4,5,0.5,0.6,'#5a6a96'],[-2.4,0,1.8,5,0.5,0.6,'#5a6a96'],[-1.4,0.5,-2.2,0.5,1,0.5,'#5a6a96'],[1.4,0.5,-2.2,0.5,1,0.5,'#5a6a96'],[-1.4,0.5,1.7,0.5,1,0.5,'#5a6a96'],[1.4,0.5,1.7,0.5,1,0.5,'#5a6a96'],
+  ...eye(-2,2.6,2.2,1.4,1.5,0.7,0.8,0.5,0.3),[-1.8,1.8,2.2,2.2,0.3,0.2,INK]]; }
+function w2mJack(){ const r='#e8443a',y='#ffc928',b='#3a7ae8',s='#ffe2cc',k='#8a94ab'; const q=[[-2.8,0,-2.8,5.6,3,5.6,b],[-2.9,0.4,-2.9,5.8,0.5,5.8,y],[-2.9,2.2,-2.9,5.8,0.5,5.8,y],[-1,1,2.85,2,1.2,0.1,r]];
+  for(let i=0;i<2;i++) q.push([-1.4,3+i*0.9,-1.4,2.8,0.5,2.8,k],[-1,3.4+i*0.9,-1,2,0.5,2,'#c9d2e2']);
+  q.push([-2.4,4.8,-2.2,4.8,3.2,4.4,s],[-2.8,4.6,-2.6,5.6,0.8,5.2,r],...eye(-1.9,5.8,2.2,1.6,1.6,0.8,0.9,0.5,0.4),...eye(0.3,5.8,2.2,1.6,1.6,0.8,0.9,0.2,0.4),[-0.5,5.4,2.2,1,1,0.5,r],[-1.2,5.1,2.25,2.4,0.3,0.2,INK],
+    [-2.6,8,-2,2.2,1.6,4,y],[0.4,8,-2,2.2,1.6,4,b],[-0.8,8.8,-1.4,1.6,1.4,2.8,r],[-0.4,10.2,-0.4,0.8,0.8,0.8,y]); return q; }
+function w2mMarble(){ const c='#5fb0ff',l='#bfe4ff',y='#ffc928',w=WHITE; return [[-3,-3.6,-3.4,6,7.2,6.8,c],[-3.6,-3,-3.4,7.2,6,6.8,c],[-3.2,-3.2,-3.6,6.4,6.4,7.2,c],[-3.7,-0.5,-2,7.4,1.2,4,y],[-1,-3.7,-1.5,1.4,7.4,3,w],[-2.4,1.6,3.5,1.4,1,0.2,l],[1,-2.4,3.5,1.2,1.4,0.2,'#ff5fa2']]; }
+function w2mCork(){ return [[-1.8,-1.3,-1.3,3,2.6,2.6,'#d9a864'],[1.2,-1.1,-1.1,0.6,2.2,2.2,'#b8864a'],[-2,-0.6,-0.6,0.4,1.2,1.2,'#e8c088']]; }
+/* Major Windup: built in parts so that he can march, aim, wind down and topple. Origins: the legs and arms at the
+   hip and shoulder, the key where it goes into his back. */
+function w2bBody(){ const r='#e8443a',rd='#b02a28',k='#1c1a2e',sk='#ffd2b0',g='#ffc928'; return [
+  [-3.2,4.4,-2,6.4,4.4,4,r],[-3.25,4.6,-2.05,6.5,0.8,4.1,WHITE],[-2.6,5.4,1.95,1,3.4,0.2,WHITE],[1.6,5.4,1.95,1,3.4,0.2,WHITE],[-0.4,5.8,2,0.8,0.7,0.2,g],[-0.4,7,2,0.8,0.7,0.2,g],
+  [-4.2,8.2,-1.6,2.2,0.8,3.2,g],[2,8.2,-1.6,2.2,0.8,3.2,g],[-4.1,7.6,-1.5,2,0.6,3,g],[2.1,7.6,-1.5,2,0.6,3,g],[-3.2,4.4,-2.05,6.4,0.4,4.1,rd],
+  [-2,8.8,-1.8,4,3,3.6,sk],[-1.3,10.2,1.8,0.8,0.9,0.2,k],[0.5,10.2,1.8,0.8,0.9,0.2,k],[-1.1,10.5,1.95,0.3,0.3,0.1,WHITE],[0.7,10.5,1.95,0.3,0.3,0.1,WHITE],
+  [-1.8,9.6,1.8,0.8,0.5,0.15,'#ff8a8a'],[1,9.6,1.8,0.8,0.5,0.15,'#ff8a8a'],[-2,9.3,1.85,1.7,0.6,0.3,k],[0.3,9.3,1.85,1.7,0.6,0.3,k],[-2.4,9.5,1.9,0.5,0.5,0.25,k],[1.9,9.5,1.9,0.5,0.5,0.25,k],[-0.3,9.8,1.9,0.6,0.6,0.25,'#f0b090'],
+  [-2.2,11.6,-2,4.4,3.6,4,k],[-2.3,11.5,1.9,4.6,0.5,0.25,g],[-0.6,12.6,2,1.2,1.2,0.2,g],[1.6,14.2,-0.6,0.9,2,1.2,r],[1.8,15.6,-0.4,0.6,0.8,0.8,WHITE]]; }
+function w2bLeg(){ const b='#2f4fb0',k='#1c1a2e'; return [[-1.1,-4.4,-1.1,2.2,4.4,2.2,b],[-1.15,-3,-1.15,0.5,3,2.3,'#ffc928'],[-1.3,-4.4,-1.3,2.6,1.3,3,k]]; }
+function w2bArm(){ const r='#e8443a'; return [[-0.8,-3.4,-0.8,1.6,3.6,1.6,r],[-0.85,-3.3,-0.85,1.7,0.5,1.7,'#ffc928'],[-0.7,-4.4,-0.7,1.4,1,1.4,WHITE]]; }
+function w2bGun(){ const r='#e8443a', w='#8a5a2b', m='#c4bfd0'; return [[-0.8,-3.4,-0.8,1.6,3.6,1.6,r],[-0.85,-3.3,-0.85,1.7,0.5,1.7,'#ffc928'],[-0.7,-4.4,-0.7,1.4,1,1.4,WHITE],
+  [-0.6,-4.4,-3.2,1.2,1.2,3,w],[-0.5,-4.3,-0.2,1,1,5,m],[-0.6,-4.4,4.6,1.2,1.2,0.5,'#ffc928'],[-0.4,-4.2,5.1,0.8,0.8,0.6,'#d9a864'],[-0.3,-5.4,0.4,0.6,1,0.6,w]]; }
+function w2bKey(){ const g='#ffc928', d='#c98a00'; return [[-0.5,-0.5,-3,1,1,3.2,d],[-4,-1.8,-3.8,3.4,3.6,1,g],[0.6,-1.8,-3.8,3.4,3.6,1,g],[-2.8,-0.6,-3.9,1.2,1.2,1.2,d],[1.6,-0.6,-3.9,1.2,1.2,1.2,d],[-0.8,-0.8,-3.9,1.6,1.6,1.2,d]]; }
+
+/* the semi-solid ledges are rulers, with their inches marked */
+SEMI_LOOKS.toyboxRuler=function(g,part){ const c='#f0c860', l='#ffe49a', d='#b8902e', k='#5a4020';
+  PX(g,c,0,0,16,16); PX(g,l,0,0,16,1);
+  if(part===0){ for(let y=3;y<16;y+=5) PX(g,shade(c,0.94),0,y,16,1); PX(g,d,0,15,16,1); return; }
+  PX(g,d,0,7,16,1); for(let x=0;x<16;x+=2) PX(g,k,x,1,1,x%8===0?4:x%4===0?3:2);
+  if(part===2){ PX(g,INK,5,4,1,2); PX(g,INK,10,4,1,2); } };
+SEMI_UNDER.toyboxRuler='#b8902e';
+
+/* ---------- monsters of the toybox ---------- */
+/* Tin Tommy: marches his beat (`beat` tiles either side of where he is put), and at each end halts, about-turns
+   smartly and marches back. He turns at ledges and walls as well. A stomp flattens him like anybody. */
+defEnemy('toyboxTommy',{w:0.75,h:1.15,stomp:true, init(e,d){ e.vx=-1.3; e.ox=d.x; e.beat=d.beat||3; e.halt=0; e.face=-1; },
+  mesh(){ const g=G1('w2tommy',w2mTommy), u=g.userData; u.key=vmesh('w2key',w2mKey); u.key.position.set(0,5*S8,-1.5*S8); g.add(u.key); return g; },
+  tick(e,dt){ if(e.halt>0){ e.halt-=dt; const v=e.vx; e.vx=0; walk(e,dt); e.vx=v; if(e.halt<=0) e.face=sgn(e.vx); return; }
+    if(ledgeAhead(e)||(sgn(e.x-e.ox)===sgn(e.vx)&&Math.abs(e.x-e.ox)>e.beat)){ e.vx=-e.vx; e.halt=0.45; return; }
+    if(walk(e,dt)) e.halt=0.45; },
+  anim(e,m,dt,time){ const u=m.userData, s=e.halt>0?0:Math.sin(time*11+e.ox); m.rotation.y=e.halt>0?0:e.face*0.8; m.rotation.z=s*0.07; m.position.y=e.y+Math.abs(s)*0.05; u.key.rotation.z=time*(e.halt>0?1:4); }});
+/* Whizzer, the clockwork mouse: sits winding itself up. When the hero is near on its level it buzzes, then dashes
+   straight at him until it runs down, meets a wall or comes to an edge, and sits to wind up again. */
+defEnemy('toyboxMouse',{w:0.8,h:0.55,stomp:true, init(e){ e.st=0; e.stT=0.6+Math.random()*0.5; e.dir=-1; e.vx=0; },
+  mesh(){ const g=new T.Group(), u=g.userData; u.body=vmesh('w2mouse',w2mMouse); u.key=vmesh('w2mkey',w2mMouseKey); u.key.position.set(-0.6*S8,4.2*S8,0); g.add(u.body,u.key); return g; },
+  tick(e,dt){ const p=player; e.stT-=dt;
+    if(e.st===0){ e.vx=0; e.dir=p.x<e.x?-1:1; if(e.stT<=0&&e.onGround&&!p.dead&&Math.abs(p.x-e.x)<7.5&&Math.abs(p.y-e.y)<1.5&&onScreen(e)){ e.st=1; e.stT=0.55; soundAt(e.x); sfx.buzz(); } }
+    else if(e.st===1){ e.vx=0; if(e.stT<=0){ e.st=2; e.stT=1.3; e.vx=e.dir*6.5; } }
+    else if(ledgeAhead(e)||e.stT<=0){ e.st=0; e.stT=1.5; e.vx=0; }
+    if(walk(e,dt)&&e.st===2){ e.st=0; e.stT=1.5; e.vx=0; } },
+  anim(e,m,dt,time){ const u=m.userData; m.scale.x=e.dir; u.key.rotation.y=time*(e.st===0?3:e.st===1?16:0); u.body.position.x=e.st===1?Math.sin(time*60)*0.03:0; u.body.rotation.z=e.st===2?0.08*e.dir:0;
+    if(e.st===2&&Math.random()<dt*20) dust(e.x-e.dir*0.4,e.y,1,-e.dir); }});
+
+/* ---------- the boss ---------- */
+/* Major Windup: a tin soldier three heroes tall, with a key turning in his back. He marches at the hero stamping (once
+   he is cross, every third stamp sends a shockwave along the floor), halts to fire a volley of corks from his pop-gun
+   at ankle height, and every second volley his spring runs down: he slows, stops mid-step with the key still, and
+   topples forward on his face. Down there his head is safe to land on. Hit, he winds himself up again, faster. */
+defBoss('windup','Major Windup','Major Windup runs down for good. When his key stops turning, a jar of twinkles drops out of his busby.',{
+  init(e,d){ bossInit(e,d); e.w=1.9; e.h=3.3; e.st='wait'; e.stT=1.3; e.spiky=true; e.dir=-1; e.wind=1; e.step=0.3; e.stamps=0; e.n=1; e.tip=0; e.shots=0; e.legs=0; e.aim=0; },
+  mesh(){ const g=new T.Group(), tip=new T.Group(), body=new T.Group(), s=1.8, k=S8*s, mk=(n,f)=>{ const m=vmesh(n,f); m.scale.setScalar(s); return m; };
+    const torso=mk('w2maj',w2bBody), lL=mk('w2majLeg',w2bLeg), lR=mk('w2majLeg',w2bLeg), arm=mk('w2majArm',w2bArm), gun=mk('w2majGun',w2bGun), key=mk('w2majKey',w2bKey);
+    lL.position.set(-1.4*k,4.6*k,0); lR.position.set(1.4*k,4.6*k,0); arm.position.set(-4*k,8.2*k,0); gun.position.set(4*k,8.2*k,0); key.position.set(0,6.8*k,-2*k);
+    body.add(torso,lL,lR,arm,gun,key); tip.add(body); g.add(tip); Object.assign(g.userData,{tip,body,lL,lR,arm,gun,key}); return g; },
+  box:e=>e.st==='down'||e.st==='tip'?[e.y,1.5]:[e.y,e.h],
+  tick(e,dt){ const p=player, rage=(e.hp0-e.hp)/e.hp0, pace=1.9+rage*1.5; e.inv=Math.max(0,e.inv-dt); e.stT-=dt;
+    if(e.st==='walk') e.st='wait';
+    e.spiky=!(e.st==='down'||e.st==='tip');
+    const far=Math.abs(p.x-e.x)>4.4;
+    if(e.st==='wait'){ e.vx=0; e.dir=p.x<e.x?-1:1; if(e.stT<=0){ e.st='march'; e.stT=2.4; } }
+    else if(e.st==='march'||e.st==='slow'){ e.dir=p.x<e.x?-1:1; const k=e.st==='slow'?Math.max(0,e.stT/1.5):1; e.wind=k; e.vx=far?e.dir*pace*k:0; e.legs+=dt*(4+rage*3)*k;
+      e.step-=dt*(0.4+0.6*k); if(e.step<=0){ e.step=0.45-rage*0.1; e.stamps++; if(e.onGround){ dust(e.x+(e.stamps%2?-0.5:0.5),e.y,2,e.stamps%2?-1:1); if(onScreen(e)){ soundAt(e.x); sfx.clonk(); } if(rage>0.3&&e.stamps%3===0&&e.st==='march'){ shockwave(e.x,e.y); shake(0.12); } } }
+      if(e.stT<=0){ if(e.st==='slow'){ e.st='tip'; e.stT=0.4; e.vx=0; sfx.gate(); } else { e.st='aim'; e.stT=0.8-rage*0.2; e.vx=0; soundAt(e.x); sfx.key(); } } }
+    else if(e.st==='aim'){ e.vx=0; e.aim=Math.min(1,e.aim+dt*4); if(e.stT<=0){ e.st='fire'; e.stT=0; e.shots=0; } }
+    else if(e.st==='fire'){ e.vx=0; const want=1+Math.round(rage*2.4);
+      if(e.stT<=0&&e.shots<want&&!p.dead){ e.shots++; e.stT=0.5; e.aim=0.4; throwAt(e.x+e.dir*1.5,e.y+0.62,e.dir*8,0,w2mCork,'w2cork',{g:0,r:0.34,flat:true,life:4,col:'#d9a864'}); soundAt(e.x); sfx.pop(); }
+      else if(e.stT<=0){ e.aim=0; e.n++; if(e.n%2===0){ e.st='slow'; e.stT=1.5; } else { e.st='march'; e.stT=2.2-rage*0.6; } } }
+    else if(e.st==='tip'){ e.wind=0; e.tip=Math.min(1,1-e.stT/0.4); if(e.stT<=0){ e.st='down'; e.tip=1; e.stT=2.7-rage*0.8; shake(0.25); sfx.thud(); dust(e.x+e.dir*1.5,e.y,4,e.dir); } }
+    else if(e.st==='down'){ e.vx=0; if(e.stT<=0){ e.st='rise'; e.stT=0.7; } }
+    else if(e.st==='rise'){ e.vx=0; e.wind=3; e.tip=Math.max(0,e.stT/0.7); if(e.stT<=0){ e.st='march'; e.stT=2; e.tip=0; } }
+    bossMove(e,dt); },
+  hurt(e){ e.st='rise'; e.stT=0.7; e.aim=0; soundAt(e.x); sfx.spring(); },
+  anim(e,m,dt,time){ const u=m.userData, sw=Math.sin(e.legs*Math.PI)*0.5*(e.st==='march'||e.st==='slow'?1:0);
+    u.body.rotation.y=e.dir*0.55; u.tip.rotation.z=-e.dir*e.tip*1.32; u.tip.position.x=-e.dir*e.tip*0.4; u.tip.position.y=e.tip*0.15;
+    u.lL.rotation.x=sw; u.lR.rotation.x=-sw; u.arm.rotation.x=-sw*0.8; u.gun.rotation.x=-0.25*e.aim+(e.st==='aim'?Math.sin(time*30)*0.04:0);
+    u.body.position.y=e.st==='march'?Math.abs(Math.sin(e.legs*Math.PI))*0.08:0;
+    u.key.rotation.z+=dt*(e.st==='down'||e.st==='tip'?0:e.st==='rise'?22:3+e.wind*5);
+    if(e.st==='down') bossStars(e,time); if(e.st==='rise'&&Math.random()<dt*20) spawnPart(e.x-e.dir*0.6,e.y+2.2,-0.5,'#ffe14d',0,2,0,0.3,0.09,-1,true);
+    bossBlink(e,m,time); }});
+
+/* ---------- the theme ---------- */
+THEMES.toybox={ music:'toybox', air:'bells',
+  sky:['#5fa8f0','#b8dcff','#fff4d8'], skyMid:0.5, glowCol:0xfff1c8, sunGlow:0.6, cloud:0.45, cloudShade:'#dcecff', cloudY:0.6,
+  fog:0xfbe6c8, fogNear:22, fogFar:170,
+  hemiSky:0xffffff, hemiGround:0xf0d8b8, hemiI:0.64, sunI:0.72, sunCol:0xfff0d8, sunDir:[-0.5,0.72,0.48],
+  top:'#55b65e', topS:['#62c46a','#4aa854','#5cbf64','#6fcf73'], dirt:'#c98d52', dirtS:['#b97d44','#d99d60','#a86f3c'], cap:'#55b65e', capL:'#8fe08f', capD:'#3a8a44',
+  brick:['#e8443a','#a82820','#ff8a7a'], hard:['#f2d8a0','#fff2cc','#b88a50'], pipe:['#3a8af0','#a8d0ff','#1f56b0','#0f2a60'],
+  semi:'toyboxRuler', plat:['#ffc928','#c98a00'], dust:'#fff2d6', back:-6,
+  liquid:{kind:'balls',a:'#ff5fa2',b:'#ffe14d',op:1,glint:'#7fd0ff',flow:0.25},
+  bounce:{kind:'drum',cols:['#3a7ae8','#ffd23e','#1f3f8a']}, bounceCol:'#fff2d6',
+  crack:['#c8a8e8','#ecdcff','#8a6ab0'], cart:['#2f6fe0','#ffd23e','#2c2447'], rail:['#e8c888','#a8743e'],
+  stackCols:['#e8443a','#ffc928','#4cc35a'], rollerCol:'#9fd6ff', bloom:0.9, hi:0.16, ao:0.75, sat:1.1,
+  grade:{shadow:[0.97,0.96,1.04],high:[1.04,1.01,0.96]},
+  skins:{copycat:w2mRobot, drone:w2mHeli, springle:w2mJack, roller:w2mMarble},
+  wall:['#fff0c8','#ffe2a0','#e8b884'], shaft:'#fff1c8',
+  looks:[null,
+    /* late afternoon: the light goes gold */
+    {sky:['#5a90e0','#c8dcf0','#ffe0a0'],fog:0xf8dcb0,sunCol:0xffe2b0,sunDir:[-0.62,0.6,0.5],hemiGround:0xf0d0a0,wall:['#fff0d8','#ffd8b0','#e8b884'],shaft:'#ffe0a0',
+      grade:{shadow:[0.98,0.95,1.03],high:[1.07,1.01,0.92]}},
+    /* sunset, up on the bookshelf, where the floor is a long way down */
+    {sky:['#e87a6a','#ffb070','#ffe0a0'],fog:0xf0c8a8,sunCol:0xffb880,hemiSky:0xffe0d0,sunDir:[-0.72,0.42,0.5],glowCol:0xffa060,cloudCol:'#ffd8b0',cloudShade:'#e8907a',
+      liquid:{kind:'void'},shelf:true,top:'#b8403a',topS:['#c44a40','#a83a34','#bf463c','#cc5248'],cap:'#b8403a',capL:'#e8786a',capD:'#7a2420',dirt:'#f2e6c8',dirtS:['#e6d8b8','#fff2d6','#d8c8a8'],wall:['#ffe0c8','#ffc8a0','#d9a070'],shaft:'#ffb070',bounce:{kind:'tramp',cols:['#ff5fa2','#ffc0dc','#a83a6a']},
+      grade:{shadow:[1.0,0.93,1.03],high:[1.09,1.0,0.9]}},
+    /* lamplight: the curtains half drawn, dusk at the window, the lamps on */
+    {sky:['#1c2a6a','#4a4a9a','#c07a8a'],fog:0x5a4a6a,fogNear:18,fogFar:140,hemiSky:0xc8b8f0,hemiGround:0x7a5a5a,hemiI:0.4,sunI:0.58,sunCol:0xffc890,sunDir:[0.5,0.62,0.55],
+      stars:0.5,cloud:0.25,cloudCol:'#8a7ab0',cloudShade:'#4a3a70',air:'crickets',lit:true,wall:['#f0d8b8','#e0c098','#a87850'],shaft:null,
+      liquid:{kind:'balls',a:'#e8508a',b:'#ffd23e',op:1,glint:'#7fd0ff',flow:0.25},grade:{shadow:[0.92,0.92,1.08],high:[1.08,1.0,0.92]}},
+    /* bedtime: only the night-light and the stars it throws on the walls */
+    {sky:['#0a1030','#1e2a6a','#3a3a8a'],fog:0x2a2f5a,fogNear:16,fogFar:130,hemiSky:0xa8b0ff,hemiGround:0x4a4070,hemiI:0.55,sunI:0.5,sunCol:0xc8d0ff,sunDir:[-0.4,0.7,0.6],
+      stars:1,shoot:1,cloud:0.15,cloudCol:'#4a4a8a',cloudShade:'#2a2a5a',air:'crickets',lit:true,night:true,wall:['#c8c8f0','#b0b0e0','#7a70b0'],shaft:null,
+      liquid:{kind:'balls',a:'#c0408a',b:'#ffd23e',op:1,glint:'#9fd0ff',flow:0.25},grade:{shadow:[0.9,0.92,1.12],high:[1.04,1.0,1.02]}}],
+  /* the far view: the playroom wall with its windows, curtains and skirting, the floorboards and rugs, giant furniture
+     (a bookcase, a toy chest, a rocking horse, a teddy as big as a house, towers of blocks, a castle), a wooden train
+     going round its track, spinning tops, bunting, and a mobile turning overhead */
+  scenery(S,R){
+    const W=S.W, far=S.far, lit=!!TH.lit, wl=TH.wall, shelf=!!TH.shelf, fy=shelf?-30:1.7, back=TH.back||-6, wz=-92;
+    /* the wall: wallpaper in stripes, windows every so often, a skirting board */
+    const wins=[]; for(let x=-40+R()*30;x<W+60;x+=80+R()*30) wins.push(x);
+    let x0=-90; const seg=(a,b)=>{ if(b<=a) return; far.push([a,fy,wz,b-a,74-fy,2,wl[0]]); for(let s=Math.ceil(a/6)*6;s<b-2;s+=6) far.push([s,fy+4,wz+2,2,74-fy,0.2,wl[1]]); far.push([a,fy,wz+2,b-a,3,0.8,wl[2]]); };
+    for(const wx of wins){ seg(x0,wx); const w=30, y0=12, y1=46;
+      far.push([wx,fy,wz,w,y0-fy,2,wl[0]],[wx,fy,wz+2,w,3,0.8,wl[2]],[wx,y1,wz,w,74-y1,2,wl[0]]);
+      /* the frame, its cross bars and sill, curtains, and a pot plant */
+      const f='#fff8ee'; far.push([wx-1,y0-1,wz+1,w+2,1.4,3,f],[wx-1,y1-0.4,wz+1,w+2,1.4,2,f],[wx-1,y0,wz+1,1.4,y1-y0,2,f],[wx+w-0.4,y0,wz+1,1.4,y1-y0,2,f],[wx+w/2-0.5,y0,wz+1,1,y1-y0,1.6,f],[wx,y0+(y1-y0)*0.55,wz+1,w,0.8,1.6,f],[wx-2,y0-1.6,wz+2,w+4,1,5,f]);
+      const cc=TH.night?'#5a5aa0':'#ff8fb8', cd=shade(cc,0.85), op=TH.lit?7:3; for(const side of [-1,1]){ const cx=side<0?wx-4:wx+w+4-op; for(let k=0;k<op;k+=1.5) far.push([cx+k,y0-6,wz+3,1.4,y1-y0+10,1.2+(k%3),(k/1.5)%2?cc:cd]); }
+      far.push([wx-6,y1+3,wz+3.5,w+12,1,1,'#c98d52']);
+      far.push([wx+4,y0-0.6,wz+3,4,3,3,'#d9603f'],[wx+4.5,y0+2.4,wz+3.5,3,4,2,'#4cc35a'],[wx+3.6,y0+4.4,wz+3.3,1.6,2,2.4,'#62c46a'],[wx+6.6,y0+4,wz+3.3,1.4,2.4,2.4,'#3a9a48'],[wx+5.2,y0+6.4,wz+3.8,1,1,1,'#ff5fa2']);
+      if(!lit&&TH.shaft) for(let k=0;k<3;k++) S.addShaft(wx+w*0.2+k*w*0.3,8+R()*6,-14-R()*14,3+R()*2,22,TH.shaft,-0.5);
+      x0=wx+w; }
+    seg(x0,W+90);
+    /* the floor: boards running back to the wall, and rugs on them */
+    for(let z=wz;z<back;z+=3) far.push([-90,fy-8,z,W+180,8,3,((z-wz)/3|0)%2?'#c98d52':'#bd8148']);
+    for(let x=-40;x<W+40;x+=40+R()*40){ const z=-30-R()*40, w=16+R()*14, d=10+R()*10, c=pick(R,['#d9603f','#3a7ae8','#9a6af0','#e8b040']); far.push([x,fy,z,w,0.2,d,c],[x+1,fy+0.05,z+1,w-2,0.2,d-2,shade(c,1.2)],[x+2.5,fy+0.1,z+2.5,w-5,0.2,d-5,c]); }
+    /* giant furniture and toys on the floor, near the wall and nearer */
+    for(let x=-30;x<W+40;x+=26+R()*26){ const z=-50-R()*34, r=R();
+      if(r<0.2) w2fShelf(far,x,fy,z-6,R,24+R()*12);
+      else if(r<0.36) w2fChest(far,x,fy,z,1.2);
+      else if(r<0.52) w2fHorse(far,x,fy,z,1.3);
+      else if(r<0.66) w2fTeddy(far,x,fy,z,1.4);
+      else if(r<0.82) w2fCastle(far,x,fy,z,1,R);
+      else { let y=fy; for(let k=0;k<3+((R()*3)|0);k++){ const s=5-k*0.5; w2fBlock(far,x+(R()-0.5)*2,y,z,s,R); y+=s; } } }
+    for(let x=-20;x<W+20;x+=20+R()*24){ const z=-26-R()*14, r=R();
+      if(r<0.6){ let y=fy; for(let k=0;k<1+((R()*3)|0);k++){ const s=3.4-k*0.5; w2fBlock(far,x+(R()-0.5),y,z,s,R); y+=s; } }
+      else w2fTeddy(far,x,fy,z,0.7); }
+    /* bunting, strung in long loops high over the room */
+    for(let x=-40;x<W+40;x+=34){ const z=-36-R()*16, y=Math.max(fy+30,28)+R()*6, n=14; for(let i=0;i<n;i++){ const u=i/(n-1), sag=Math.sin(u*Math.PI)*5, bx=x+u*34, by=y-sag;
+        far.push([bx,by,z,0.4,0.2,0.4,'#fff2d6']); if(i<n-1){ const c=w2Prime[i%6]; far.push([bx+0.6,by-1.4,z,1.6,1.4,0.2,c],[bx+0.9,by-2.4,z,1,1,0.2,c],[bx+1.2,by-3,z,0.4,0.6,0.2,c]); } } }
+    /* lamps: a standard lamp by the wall, and when it is lit, warm light */
+    for(let x=30+R()*40;x<W;x+=90+R()*40){ const z=-60; far.push([x-2,fy,z-2,4,0.6,4,'#5a3a24'],[x-0.3,fy,z-0.3,0.6,20,0.6,'#5a3a24'],[x-4,fy+19,z-4,8,5,8,lit?'#fff0c0':'#ffe0a0']); if(lit) S.glowFar.push([x-3.6,fy+19.4,z+4.05,7.2,4.2,0.1,'#ffe0a0']); }
+    /* the night-light throws stars about the room */
+    if(TH.night){ S.addWeather('star',{n:40,glow:1,twinkle:1,cols:['#fff6c0','#ffe0a0','#c8d8ff'],box:[60,30,30],z:-24,size:[0.4,0.4]}); for(let x=-20;x<W;x+=50+R()*30) S.glowFar.push([x,40+R()*10,wz+2.3,3,3,0.1,'#fff6c0']); }
+    else if(lit) S.addWeather('firefly',{n:14,cols:['#ffe0a0'],glow:1});
+    else S.addWeather('dust',{n:40,cols:['#fff6dc','#ffe9b8'],glow:1});
+    /* a wooden train going round its track in the middle distance */
+    { const cx=W*0.3+R()*W*0.4, cz=-42, rx=22, rz=9, segs=40;
+      for(let i=0;i<segs;i++){ const a=i/segs*6.283; far.push([cx+Math.cos(a)*rx-0.9,fy,cz+Math.sin(a)*rz-0.9,1.8,0.4,1.8,'#e8c888']); }
+      const cars=[]; for(let i=0;i<4;i++){ const m=new T.Mesh(geo(i?'w2car'+i:'w2loco',i?()=>{ const c=w2Prime[i%6]; return [[-3.6,1,-2,7.2,3.6,4,c],[-3.8,4.6,-2.2,7.6,0.5,4.4,shade(c,0.8)],[-2.6,0,-2.2,1.8,1.8,0.4,'#2c2447'],[1,0,-2.2,1.8,1.8,0.4,'#2c2447'],[-2.6,0,1.8,1.8,1.8,0.4,'#2c2447'],[1,0,1.8,1.8,1.8,0.4,'#2c2447']]; }:w2dTrainToy),MAT.vox);
+        m.scale.setScalar(3.2); world.add(m); cars.push(m); }
+      critters.push({tick(dt,time){ for(let i=0;i<cars.length;i++){ const a=time*0.22-i*0.11, m=cars[i]; m.position.set(cx+Math.cos(a)*rx,fy+0.4,cz+Math.sin(a)*rz); m.rotation.y=-a-Math.PI; } }}); }
+    /* spinning tops, wandering as they spin */
+    for(let i=0;i<Math.ceil(W/90);i++){ const c=pick(R,w2Prime), m=new T.Mesh(geo('w2top'+c,()=>w2dTopToy(c)),MAT.vox), x0=R()*W, z=-14-R()*10, ph=R()*9; m.scale.setScalar(2.2); world.add(m);
+      critters.push({tick(dt,time){ m.position.set(x0+Math.sin(time*0.4+ph)*4,fy,z+Math.cos(time*0.3+ph)*2); m.rotation.y=time*9; m.rotation.z=Math.sin(time*1.7+ph)*0.12; }}); }
+    /* a mobile of stars and moons hanging over the room */
+    for(let x=W*0.2+R()*30;x<W;x+=120+R()*60){ const g=new T.Group(), z=-30, y=fy+40; g.position.set(x,y,z); world.add(g);
+      const arms=new T.Mesh(geo('w2mobArm',()=>[[-0.3,-8,-0.3,0.6,8,0.6,'#e8c888'],[-48,-8.4,-0.3,96,0.6,0.6,'#e8c888'],[-0.3,-8.4,-48,0.6,0.6,96,'#e8c888']]),MAT.vox); arms.scale.setScalar(0.125*1.6); g.add(arms);
+      const hang=[[6,0,'#ffe14d'],[-6,0,'#ff8fb8'],[0,6,'#9fdcff'],[0,-6,'#ffffff']]; for(const q of hang){ const s=new T.Mesh(geo('w2mobStar'+q[2],()=>[[-4,-1,-1,8,2,2,q[2]],[-1,-4,-1,2,8,2,q[2]],[-2.6,-2.6,-0.8,5.2,5.2,1.6,q[2]],[-0.1,0,-0.1,0.2,8,0.2,'#e8c888']]),MAT.vox); s.scale.setScalar(0.125*1.6); s.position.set(q[0],-2.6,q[1]); g.add(s); }
+      critters.push({tick(dt,time){ g.rotation.y=time*0.25; }}); }
+    /* Major Windup's fort: a curtain wall of building bricks behind the arena, towers at its ends, and pennants */
+    if(S.L.fortX0!==undefined){ const a=S.L.fortX0, b=S.L.fortX1+1, cs=['#c8443a','#3a6ac8','#e0b030','#44a852'], z=-17;
+      for(let x=a;x<b;x+=2) for(let j=0;j<5;j++){ const c=cs[((x/2|0)+j)%4]; far.push([x,2+j*1.6,z,2,1.6,3,c],[x+0.3,3.6+j*1.6,z+1,0.5,0.2,0.5,c],[x+1.2,3.6+j*1.6,z+1,0.5,0.2,0.5,c]); }
+      for(let x=a;x<b;x+=4) far.push([x+0.3,10,z,1.4,1.2,3,'#fff2d6'],[x+0.6,11.2,z+0.6,0.8,0.4,0.8,'#fff2d6']);
+      for(const tx of [a-2,b-4]){ for(let j=0;j<9;j++) far.push([tx,2+j*1.6,z-2,6,1.6,6,j%2?'#d9d0c4':'#f2e6d0']); far.push([tx-0.5,16.4,z-2.5,7,1,7,'#e8443a']);
+        for(let k=0;k<3;k++) far.push([tx+k*2.4-0.2,17.4,z-0.3,1.4,1.2,1.4,'#e8443a']); far.push([tx+2.8,17.4,z+1,0.3,6,0.3,'#8a5a2b'],[tx+3.1,21.4,z+1,3,1.8,0.2,'#ffc928'],[tx+3.1,21.8,z+1.05,1.2,1,0.2,'#e8443a']);
+        S.glowFar.push([tx+2.5,9,z+4.05,1,1.6,0.1,'#ffd27a']); lamps.push({x:tx+3,y:9,z:z+5,col:0xffd27a,power:1.3,reach:9}); }
+      const g=a+(b-a)/2; far.push([g-4,2,z+3.05,8,6,0.2,'#5a3a24'],[g-4.4,8,z+3.05,8.8,0.8,0.25,'#ffc928']); for(let k=0;k<4;k++) far.push([g-3.4+k*2,2,z+3.3,0.4,6,0.2,'#2c2447']);
+      for(let x=a+2;x<b-2;x+=1.6){ const u=(x-a)/(b-a), y=12.5-Math.sin(u*Math.PI)*1.2; far.push([x,y,z+1.2,1.1,0.9,0.2,cs[Math.round(x*0.625)%4]],[x+0.3,y-0.6,z+1.2,0.5,0.6,0.2,cs[Math.round(x*0.625)%4]]); } }
+    /* the ball pit: coloured balls in every gap of the floor */
+    if(TH.liquid.kind==='balls'){ const t=S.L.tiles; for(let x=-6;x<W+6;x++){ if(x>=0&&x<W&&t[W+x]!==AIR) continue; for(let k=0;k<5;k++){ const c=pick(R,['#ff5fa2','#ffe14d','#5fb0ff','#4cc35a','#ff8a2a','#ffffff']), bx=x*8+R()*7, bz=-(R()*7-1)*8, s=2.6+R();
+          S.near.push([bx-s/2,L.liquidY*8-1.6+R()*1.6,bz,s,s,s,c]); } } }
+  },
+  /* on the play-mat: alphabet blocks, teddies, ring stackers, a dolls' house, crayons and their box, marbles, balls,
+     toy drums, tin soldiers on parade, and at night, mushroom night-lights */
+  decor(S,D,R){
+    const r=R(), y=D.ty*8, lit=!!TH.lit;
+    if(D.wet) return;
+    if(r<0.05&&D.free(5)&&D.open) put(S.near,w2dBlockStack(R),D.jx(),y,D.zb(2.6,5));
+    else if(r<0.085&&D.free(3)&&D.open) put(S.near,w2dTeddy(pick(R,['#c98d52','#e8b884','#f0e0c8'])),D.jx(),y,D.zb(2.6,5));
+    else if(r<0.11&&D.free(2)) put(S.near,w2dRings(),D.jx(),y,D.zb(1.8,5));
+    else if(r<0.13&&D.free(4)&&D.open){ const x=D.jx(), z=D.zb(3.6,5); put(S.near,w2dDollHouse(),x,y,z); if(lit){ put(S.glow,w2dDollGlow(),x,y,z); lamps.push({x:x/8,y:D.ty+0.6,z:z/8+0.8,col:0xffd27a,power:1.2,reach:6}); } }
+    else if(r<0.17) put(S.near,w2dTrainToy(),D.jx(),y,D.zb(1.6,4.6));
+    else if(r<0.2) put(S.near,w2dCrayonBox(R),D.jx(),y,D.zb(1.4,4.8));
+    else if(r<0.26) put(S.near,w2dBlock(R,4+R()*2),D.jx(),y,D.zb(1.4,5));
+    else if(r<0.31) put(S.near,w2dCrayon(pick(R,w2Prime)),D.jx(),y,D.zb(1.2,5));
+    else if(r<0.35) put(S.near,w2dMarbles(R),D.jx(),y,D.zb(1.2,5));
+    else if(r<0.38) put(S.near,w2dBall(R),D.jx(),y,D.zb(1.4,5));
+    else if(r<0.4&&D.free(2)) put(S.near,w2dDrum(),D.jx(),y,D.zb(1.4,5));
+    else if(r<0.42) put(S.near,w2dTrainToy(),D.jx(),y,D.zb(1.4,5));
+    else if(r<0.47&&lit){ const x=D.jx(), z=D.zb(1.4,4); put(S.near,w2dNightLight(),x,y,z); put(S.glow,w2dNightGlow(),x,y,z); lamps.push({x:x/8,y:D.ty+0.6,z:z/8,col:0xffc890,power:1.1,reach:5}); }
+    const f=R();
+    if(f<0.1) put(S.near,w2dMarbles(R),D.jx(),y,D.zf());
+    else if(f<0.16) put(S.near,w2dCrayon(pick(R,w2Prime)),D.jx(),y,D.zf());
+  }
+};
+
+/* ---------- the levels ---------- */
+/* 2-1: the playroom floor, in the afternoon sun. Up a stair of alphabet blocks, the first Springle (a jack-in-the-box
+   that throws you high), a hill with a cracked plug in its top and a tunnel under it, a tin hut with a cracked wall
+   for Tumble, and the first toy train across the ball pit. */
+function w2l1(){
+  const B=LevelBuilder(232,'toybox');
+  B.ground(0,57).ground(62,120).ground(135,168).ground(173,231);
+  B.coins(7,3,3).row(11,5,'?M?').enemy('toyboxTommy',18,2,{beat:2.5});
+  /* a stair of blocks, and the first twinkle in plain sight over it */
+  B.stairs(23,3).ground(26,34,5).stairs(35,3,-1).row(28,9,'B?B').coins(26,6,2).twinkle(32,8);
+  B.enemy('copycat',42);
+  /* the first Springle, and a ruler high above it */
+  B.sign(45,'A Springle! It cannot be squashed. Land on it and up you go.');
+  B.enemy('springle',51).coinCol(51,5,5).row(48,12,'=====').coins(48,13,2).twinkle(51,13);
+  B.arc(56,4,7);
+  B.row(66,5,'B?B?B').enemy('toyboxTommy',72,2,{beat:3});
+  /* a hill with a cracked plug in its top: pound through it to the tunnel, and out by the ruler at the far end */
+  B.sign(76,'Cracked blocks break under a ground pound. Jump, then press {down}.');
+  B.stairs(79,4).ground(83,101,6).clear(85,2,99,4).cracked(86,5).clear(98,5,99,5).row(98,5,'==').fill(99,2,99,3,HARD).stairs(102,4,-1);
+  B.coins(87,2,7).twinkle(96,2).row(89,10,'?B?').enemy('stack',93,6).coins(84,7,2);
+  /* a tin hut with a cracked wall: a stash for whoever can roll through it */
+  B.fill(108,2,111,4,HARD).clear(109,2,110,3).cracked(108,2,108,3).coinBox(109,2,110,3);
+  B.checkpoint(114);
+  /* the first toy train, across the ball pit */
+  B.sign(117,'A toy train! Step aboard and off it goes.');
+  B.cart(121,2,3,[[11,0]],4.5).coins(124,6,7);
+  B.enemy('toyboxMouse',142).row(146,5,'?B?');
+  /* a ruler seven up with a life above it: only a double jump gets there */
+  B.enemy('boing',153).row(160,8,'===').coins(160,9,3).row(161,12,'L');
+  B.arc(167,4,7);
+  B.enemy('copycat',178).row(182,5,'?M?').enemy('toyboxTommy',188,2,{beat:3});
+  B.stairs(194,5).coins(199,8,3);
+  B.goal(208);
+  return B.L;
+}
+
+/* 2-2: the marble run, later in the afternoon. Hatches let marbles out to roll down at you; belts carry everything
+   along, over the ball pit and under it; a mimic sits among the blocks; a toy drum throws a pounding hero sky-high. */
+function w2l2(){
+  const B=LevelBuilder(240,'toybox');
+  B.ground(0,61).ground(78,159).ground(165,239);
+  B.coins(6,3,3).row(10,5,'?M?').enemy('stack',17);
+  /* the first marble hill: they come out of the hatch at the top and bounce down the steps */
+  B.sign(21,'Marbles roll out of the hatch. Jump them, or bounce on top.');
+  B.stairs(25,4).ground(29,41,6).chute(41,6,3.2,-1).stairs(42,3,-1).coins(31,8,3).twinkle(35,9);
+  /* belts: one to ride, two over the ball pit, and a nook under them */
+  B.sign(48,'Belts carry whatever stands on them.');
+  B.conveyor(51,59,1,1).enemy('fizzle',56);
+  B.conveyor(64,68,3,-1).conveyor(72,76,4,1).coins(64,5,5).coins(72,6,5).row(69,1,'HH').twinkle(70,2);
+  B.row(83,5,'?B?').enemy('mimic',89).row(93,5,'B?B');
+  B.enemy('drone',99,5,{ry:2});
+  /* a ruler seven up with a life above it */
+  B.row(104,8,'===').coins(104,9,3).row(105,12,'L');
+  B.checkpoint(112);
+  /* a toy drum in the floor: hop on it and it bounces you; pound it and it throws you to the top of the room */
+  B.sign(118,'Pound a drum to go sky-high.');
+  B.bounce(122,122,1).coinCol(122,4,8).twinkle(122,13).enemy('toyboxTommy',128,2,{beat:3});
+  /* the marble stair: three terraces with a hatch at the top */
+  B.ground(134,139,4).ground(140,145,6).ground(146,153,8).chute(153,8,3.4,-1).stairs(154,6,-1).coins(141,8,3).coins(147,10,4);
+  B.arc(159,4,6);
+  /* a belt running against you, with a Spikit coming down it */
+  B.conveyor(170,180,1,-1).enemy('spikit',179).coins(171,5,8);
+  B.row(184,5,'B?B?B').enemy('copycat',188).enemy('boing',194);
+  B.stairs(199,5);
+  B.goal(210);
+  return B.L;
+}
+
+/* 2-3: up the bookshelf at sunset. Book piles with nothing below but the floor a long way down; card bridges that
+   fall once stood on; a spring up a tall book, a toy cannon across a gap, a trampoline to bounce up the last pile, and
+   down a pipe, a cubby with a twinkle and a tall pillar for Blorp. */
+function w2l3(){
+  const B=LevelBuilder(230,'toybox',24);
+  B.room(0,199).room(204,229,0,23,true);
+  B.start(3,6);
+  B.ground(0,24,6).ground(31,52,6).ground(53,72,12).ground(81,100,12).ground(110,128,16).ground(134,146,14).ground(150,151,10).ground(155,199,16);
+  B.coins(7,7,3).row(10,10,'?M?').enemy('stack',17,6);
+  /* the first card bridge */
+  B.sign(21,'Card bridges fall soon after you step on them. Keep going!',6);
+  B.row(25,5,'KKKKKK').coins(25,7,6);
+  B.enemy('toyboxTommy',36,6,{beat:2}).row(39,10,'B?B').twinkle(44,11);
+  /* a spring up the side of a tall book */
+  B.spring(49,6).coinCol(49,9,4);
+  B.enemy('copycat',61,12).row(64,16,'?M?');
+  B.row(73,11,'KKKKKKKK').coins(73,13,8);
+  B.checkpoint(85,12).enemy('toyboxMouse',95,12);
+  /* the toy cannon */
+  B.sign(97,'A toy cannon! Hop in and it fires you off.',12);
+  B.pod(100,12,32,23).coins(104,18,4);
+  B.enemy('toyboxTommy',117,16,{beat:3}).row(121,20,'B?B');
+  B.row(129,15,'KKKKK');
+  /* down a pipe to the cubby */
+  B.warp(139,2,'w2r',false,14).enemy('drone',144,17,{ry:1.5});
+  /* a trampoline on a lone book: hop on and bounce high to the next pile; pound it for the twinkle above */
+  B.bounce(150,151,9).coinCol(150,13,3).twinkle(150,21).arc(151,17,5);
+  B.warp(160,3,'w2b',true,16).enemy('toyboxTommy',167,16,{beat:3}).enemy('copycat',172,16);
+  B.goal(180,16);
+  /* the cubby down the pipe: a twinkle on a heap of coins, and a tall book against the wall with a life on top */
+  B.fill(200,0,203,23,GROUND).ground(204,229).fill(204,2,204,23,HARD).fill(229,2,229,23,HARD);
+  B.warp(206,2,'w2r',true).coinBox(210,2,214,3).twinkle(212,4).row(211,8,'?B?').warp(220,2,'w2b');
+  B.fill(226,2,228,15,HARD).coins(226,16,3).row(227,19,'L');
+  return B.L;
+}
+
+/* 2-4: the wooden railway, by lamplight. Toy trains that climb, dip and climb again across the ball pit, a belt
+   through the toy works, a low tunnel under a platform for Tumble, and down a pipe, a closet with a little line of its own. */
+function w2l4(){
+  const B=LevelBuilder(266,'toybox');
+  B.room(0,235).room(240,265,0,15,true);
+  B.ground(0,30).ground(50,70,7).ground(71,110).ground(131,170).ground(186,200,8).ground(201,235);
+  B.coins(6,3,3).row(10,5,'?M?').enemy('toyboxTommy',17,2,{beat:3}).enemy('toyboxMouse',26);
+  /* a train that climbs to the platform */
+  B.cart(31,2,3,[[5,0],[5,5],[6,0]],4.5).coins(37,8,3);
+  B.enemy('fizzle',56,7).row(59,11,'B?B').twinkle(66,9);
+  B.stairs(71,5,-1);
+  /* the toy works: a belt against you, a Whizzer at the end of it, and a Springle to bounce over the lot */
+  B.conveyor(80,94,1,-1).coins(81,4,6).enemy('toyboxMouse',93).enemy('springle',100).row(97,13,'===').coins(97,14,3);
+  /* a train that goes over a hump: jump from the top of it for the twinkle */
+  B.cart(111,2,3,[[4,0],[4,4],[5,0],[4,-4]],4.5).twinkle(122,9).coins(115,8,2);
+  B.checkpoint(134);
+  B.enemy('drone',142,5,{ry:2}).enemy('toyboxTommy',150,4,{beat:2});
+  /* a platform with a tunnel one tile high under it */
+  B.ground(144,154,4).clear(144,2,154,2).coins(145,2,9).row(148,8,'?M?');
+  B.warp(158,2,'w2c').warp(166,3,'w2d',true).enemy('toyboxMouse',163);
+  /* the last train climbs to the high platform */
+  B.cart(171,2,3,[[3,0],[6,6],[3,0]],4.2).coins(176,10,4);
+  B.enemy('stack',193,8).stairs(201,6,-1);
+  B.enemy('toyboxTommy',209,2,{beat:2});
+  B.goal(216);
+  /* the closet: a little railway of its own over a ball pit, with the twinkle above the middle */
+  B.fill(236,2,239,15,GROUND).ground(240,247).ground(258,265).fill(240,2,240,15,HARD).fill(265,2,265,15,HARD);
+  B.warp(242,2,'w2c',true).cart(248,2,3,[[7,0]],3.5).twinkle(252,6).coins(249,8,3).warp(261,2,'w2d');
+  return B.L;
+}
+
+/* 2-5: Fort Windup, under the night-light. A short march past everything the toybox has shown: a drum in the ball
+   pit, a ruler for Pip across a gap, a marble hatch over a belt, a sentry box with a cracked roof, a toy cannon to a
+   high twinkle; then down the pipe into the fort, where Major Windup is waiting. */
+function w2l5(){
+  const B=LevelBuilder(186,'toybox');
+  B.room(0,141).room(146,185);
+  B.ground(0,25).ground(30,31).ground(36,141);
+  B.set('fortX0',146).set('fortX1',185);
+  B.coins(6,3,3).row(9,5,'?M?').enemy('toyboxTommy',15,2,{beat:2}).enemy('toyboxTommy',20,2,{beat:2});
+  /* a drum on a post in the ball pit, and the first twinkle above it */
+  B.bounce(30,31,1).coinCol(30,5,3).coinCol(31,5,3).twinkle(30,9).enemy('balloon',27.5,4).enemy('balloon',33.5,4);
+  /* a block hill, and a ruler eleven tiles off it that only a long hang reaches */
+  B.stairs(38,4).ground(42,48,6).stairs(49,4,-1).enemy('copycat',45,6).row(60,6,'HHH').coins(60,7,3).row(61,10,'L');
+  /* marbles onto a belt */
+  B.conveyor(64,73,1,-1).chute(76,2,3.6,-1).coins(65,4,8);
+  B.row(80,5,'?B?').enemy('mimic',84);
+  /* a sentry box: pound the cracked roof to get in, jump up through the ruler to get out */
+  B.stairs(86,4).fill(90,2,94,6,HARD).clear(91,2,93,5).cracked(92,6).row(93,6,'=').stairs(95,4,-1).twinkle(91,2).coins(92,2,2);
+  /* a toy cannon pointing straight up */
+  B.pod(103,2,0,24).twinkle(103,11).coinCol(103,5,4);
+  B.checkpoint(108);
+  B.enemy('toyboxTommy',114,2,{beat:2}).enemy('toyboxMouse',120).enemy('springle',124).row(126,5,'?M?');
+  B.sign(131,'Major Windup! Hop his corks. When he runs down and topples, stomp him!');
+  B.warp(136,2,'w2fort');
+  /* the fort */
+  B.fill(142,2,145,15,GROUND).ground(146,185).fill(146,2,147,15,HARD).fill(182,2,185,15,HARD);
+  B.warp(148,2,'w2fort',true);
+  B.boss(172,152,178,9,'windup');
+  return B.L;
+}
+
+/* ---------- the island on the map ---------- */
+function w2mpCastle(){ const cs=['#e8443a','#3a7ae8','#ffc928','#4cc35a'], b=[[-14,0,-12,28,1.2,24,'#fff2d6']];
+  /* the walls, in coloured bricks with studs on top */
+  for(let i=0;i<5;i++) for(let j=0;j<2;j++){ const c=cs[(i+j)%4]; b.push([-11+i*4.4,1.2+j*3,8,4.4,3,2.4,c],[-11+i*4.4,1.2+j*3,-10.4,4.4,3,2.4,cs[(i+j+1)%4]]); }
+  for(let i=0;i<4;i++) for(let j=0;j<2;j++){ const c=cs[(i+j+2)%4]; b.push([-12.4,1.2+j*3,-8+i*4,2.4,3,4,c],[10,1.2+j*3,-8+i*4,2.4,3,4,c]); }
+  for(let i=0;i<6;i++) b.push([-10.6+i*4,7.2,8.4,1.4,1,1.4,'#fff2d6'],[-10.6+i*4,7.2,-10,1.4,1,1.4,'#fff2d6']);
+  b.push([-2.6,1.2,10.3,5.2,5,0.3,'#5a3a24'],[-2.6,6.2,10.3,5.2,0.8,0.3,'#ffc928']);
+  /* four towers */
+  for(const q of [[-13,-11],[9,-11],[-13,7],[9,7]]){ const c=cs[(q[0]>0?1:0)+(q[1]>0?2:0)]; for(let j=0;j<4;j++) b.push([q[0],1.2+j*3,q[1],4.4,3,4.4,j%2?shade(c,0.88):c]); b.push([q[0]-0.4,13.2,q[1]-0.4,5.2,1.2,5.2,'#fff2d6']);
+    for(const s of [[0,0],[3.4,0],[0,3.4],[3.4,3.4]]) b.push([q[0]+s[0]-0.2,14.4,q[1]+s[1]-0.2,1.2,1,1.2,c]); }
+  /* the keep, an alphabet block on top, and the flagpole */
+  b.push([-6,1.2,-6,12,12,10,'#ffc928'],[-6.3,13.2,-6.3,12.6,1,10.6,'#e8443a']); for(let i=0;i<4;i++) b.push([-5.6+i*3.2,14.2,-1.6,1.6,1.2,1.6,'#e8443a']);
+  b.push([-2,1.2,4.05,4,6,0.3,'#5a3a24'],[-4.6,8,4.05,2,2.4,0.3,'#7ad0ff'],[2.6,8,4.05,2,2.4,0.3,'#7ad0ff'],[-3,14.2,-5,6,6,6,'#fff2d6'],[-1.2,15.4,1.05,0.8,3.6,0.2,'#3a7ae8'],[0.4,15.4,1.05,0.8,3.6,0.2,'#3a7ae8'],[-0.8,17,1.05,1.6,0.6,0.2,'#3a7ae8'],
+    [-0.3,20.2,-2.3,0.6,10,0.6,'#8a5a2b']); return b; }
+function w2mpFlag(){ return [[0,-2.4,-0.2,6,3.6,0.4,'#ff5fa2'],[1.6,-1.4,-0.25,2,1.6,0.5,'#ffe14d']]; }
+function w2mpJack(){ const b='#3a7ae8',y='#ffc928'; return [[-4,0,-4,8,7,8,b],[-4.1,1,-4.1,8.2,1,8.2,y],[-4.1,5,-4.1,8.2,1,8.2,y],[-4,7,-4,8,0.8,8,shade(b,0.8)],[-4,7.8,-4.4,8,6.6,0.8,b],[-1,2.2,4,2,2.4,0.3,'#e8443a']]; }
+function w2mpJackTop(){ const s='#ffe2cc', r='#e8443a', y='#ffc928', k='#8a94ab'; const b=[]; for(let i=0;i<4;i++) b.push([-2,i*1.4,-2,4,0.7,4,k],[-1.4,i*1.4+0.7,-1.4,2.8,0.7,2.8,'#c9d2e2']);
+  b.push([-3.4,5.6,-3.2,6.8,5,6.4,s],[-4,5.2,-3.6,8,1.2,7.2,r],[-2.6,7.6,3.2,1.6,1.8,0.2,INK],[1,7.6,3.2,1.6,1.8,0.2,INK],[-0.8,6.8,3.2,1.6,1.4,0.6,r],[-2,6.1,3.25,4,0.5,0.2,INK],[-3.6,10.6,-3,3.4,2.4,6,y],[0.2,10.6,-3,3.4,2.4,6,'#3a7ae8'],[-0.6,12.6,-0.6,1.2,1.2,1.2,r]); return b; }
+function w2mpTree(c){ return [[-0.6,0,-0.6,1.2,6,1.2,'#c98d52'],[-3,6,-3,6,6,6,c],[-2.4,12,-2.4,4.8,0.8,4.8,shade(c,1.15)],[-3.2,8,2.9,1.4,1.4,0.3,shade(c,1.2)]]; }
+defWorld({name:'Toybox Tumble',theme:'toybox',levels:[w2l1,w2l2,w2l3,w2l4,w2l5],
+  map:{
+    /* terraces like a stack of blocks: cream and pale wood by turns, with a bright mat here and there */
+    ground:(h,p)=>[p<0.24?['#55b65e','#4fad58']:p<0.36?['#7fb8f0','#74aee8']:p<0.44?['#ffb8d4','#f8aecc']:(h%2?['#f2d0a0','#e8c594']:['#e2b47a','#d8aa70']),h%2?['#e8443a','#d63a32']:['#3a7ae8','#3470d8']],
+    pond:['#ffb0d0','#ff5fa2','#d0407e'],
+    scatter(M,c){ const r=c.r;
+      if(r<0.08&&c.clear(1.6)) M.put(M.land,w2dBlockStack(c.R),c.x,c.y,c.z,0.55);
+      else if(r<0.17&&c.clear(1.8)) M.put(M.flora,w2mpTree(pick(c.R,['#4cc35a','#62c46a','#ff8fb8'])),c.x,c.y,c.z,0.55,0.3);
+      else if(r<0.23) M.put(M.land,w2dSoldier(),c.x,c.y,c.z,0.8);
+      else if(r<0.29) M.put(M.land,w2dBall(c.R),c.x,c.y,c.z,0.6);
+      else if(r<0.34) M.put(M.land,w2dRings(),c.x,c.y,c.z,0.6);
+      else if(r<0.4) M.put(M.land,w2dBlock(c.R,6),c.x,c.y,c.z,0.6);
+      else if(r<0.44) M.put(M.land,w2dCrayon(pick(c.R,w2Prime)),c.x,c.y,c.z,0.8);
+      else if(r<0.47&&c.clear(1.4)) M.put(M.land,w2dTeddy(),c.x,c.y,c.z,0.5);
+      if(r>0.93) M.mote({kind:1,x:c.x,y:c.y+0.5+c.r2*0.6,z:c.z,col:pick(c.R,['#ff5fa2','#ffe14d','#7fd0ff']),size:0.05,span:0.8,rate:0.25+c.r2*0.2}); },
+    /* a castle of building blocks with a flag on its keep, and a jack-in-the-box bobbing beside the gate */
+    landmark(M,x,y,z){ M.put(M.land,w2mpCastle(),x,y,z-0.1,1.25);
+      M.bob(M.part(w2mpFlag(),x,y+30.2*1.25*S8,z-0.1-2*1.25*S8,1.25),0.02,2.6,0.25);
+      M.put(M.land,w2mpJack(),x+1.15,y,z+1.05,0.55); M.bob(M.part(w2mpJackTop(),x+1.15,y+7.8*0.55*S8,z+1.05,0.55),0.06,1.7,0.15);
+      M.lamp(x,y+1.6,z+1.2,0xffd27a,1.2,6); }
+  }});
+/* ================= World 4: Papercraft Peaks ================= */
+/* A world cut and folded out of paper: pop-up mountains on hinges, origami trees and animals, paper lanterns, pencils
+   standing in for pillars and rulers laid across for bridges, and ink in every pit (deep, blue-black and final). The
+   ground is coloured card on a stack of paper; the sun is drawn on. It is the first world to show the letter balance
+   (scales), desk fans whose draught carries everyone a little and a glider a long way, sticky tape, scissors (saws),
+   paper spiders (Skitters) and swinging ledges; it brings back crumbling bridges, flocks of paper planes, cranes that
+   swoop, rubber stamps that drop, and lanterns to bounce on. Its own monsters are the Hopper, an origami frog that
+   crouches before it leaps, and Crumple, the paper dragon, who waits at the top of the fifth level. */
+
+/* ---------- the tune ---------- */
+/* @song */
+/* D lydian, in three: a waltz on a desk. A plucked paper string carries a tune that keeps landing on the sharp fourth
+   (G#, the note that makes lydian sound like a pop-up book opening), a music box picks out the chords above it, a
+   breathy reed fills the off-beats of the waltz, and the drums are a wood block, a rim and a shaker of paper clips. */
+SONGS.paper=(()=>{
+  const a='A4 - D5 - F#5 E5  G#5 - - - E5 .  F#5 - A5 - F#5 D5  E5 - - - B4 .  D5 - F#5 - B5 A5  F#5 - D5 - B4 .  G#4 - B4 - E5 G#5  A5 - - - . . ';
+  const a2='A4 - D5 - F#5 E5  G#5 - - - E5 .  F#5 - A5 - F#5 D5  E5 - - - B4 .  D5 - F#5 - B5 A5  F#5 - D5 - B4 .  B5 - G#5 - E5 C#5  E5 - - - A4 . ';
+  const b='C#6 - - B5 A5 -  F#5 - - - C#5 .  D6 - - C#6 B5 -  F#5 - - - D5 .  E5 F#5 G#5 - B5 -  E6 - D6 - B5 G#5  A5 - C#6 - E6 -  D6 - B5 - G#5 E5 ';
+  const chA='D E D E Bm Bm E A ', chB='F#m F#m Bm Bm E E A E7 ';
+  const ch=chA+chA+chB+chA;
+  const d='kr . n w nr r ', d2='kr . n w nr r kr r n w n n ';
+  return song({key:'D lydian',bpm:144,bpb:3,ec:0.5,fb:0.32},
+    [{w:'triangle',v:0.15,h:2,g:0.75,lp:[8,1.3],e:1,r:0.3,pan:-0.12},a+a2+b+a2],
+    [{w:'square',v:0.02,g:0.3,lp:[7,2.2],e:1,r:0.35,pan:0.38},musArp(ch,6,'1 5 8 3^ 8 5','D4')],
+    [{w:'sawtooth',v:0.014,a:0.04,s:0.6,g:0.55,lp:[3,1.6],r:0.45,pan:0.22},musChord(ch,6,'. . x . x .','F#3')],
+    [{w:'triangle',v:0.25,g:0.75},musArp(ch,6,'1 - . . 5 .','D2')],
+    [{dr:1,v:0.8},(d.repeat(6)+d2).repeat(4)]);
+})();
+/* @endsong */
+
+/* ---------- models: the lane ---------- */
+const w4Card=['#e8574a','#f59a3c','#f6cf4a','#6cc47a','#3fb8b0','#5a8fe0','#9a7ae0','#f58fb3'];
+/* an origami tree: pleated tiers, each folded down the middle so one half catches the light */
+function w4dTree(R,c){ const d=shade(c,0.76), b=[[-1,0,-1,2,4,2,'#a8784e']]; const n=3+((R()*2)|0);
+  for(let k=0;k<n;k++){ const w=12-k*(9/n), y=3.4+k*3.6; b.push([-w/2,y,-w*0.35,w/2,3.6,w*0.7,c],[0,y,-w*0.35,w/2,3.6,w*0.7,d],[-w/2-0.4,y,-w*0.35-0.2,w+0.8,0.5,w*0.7+0.4,shade(c,0.62)]); }
+  const t=3.4+n*3.6; b.push([-0.8,t,-0.8,0.8,1.8,1.6,c],[0,t,-0.8,0.8,1.8,1.6,d]); return b; }
+/* a pencil stood on its end, sharpened to the sky */
+function w4dPencil(c,R){ const h=22+((R?R():0.5)*14|0), l=shade(c,1.2), dk=shade(c,0.75);
+  return [[-1.6,0,-1.6,3.2,2,3.2,'#f58fb3'],[-1.7,2,-1.7,3.4,1.6,3.4,'#c9ccd6'],[-1.7,2.6,-1.7,3.4,0.3,3.4,'#9aa0b0'],[-1.5,3.6,-1.5,3,h,3,c],[-1.5,3.6,1.45,1,h,0.15,l],[0.5,3.6,1.45,1,h,0.15,dk],
+    [-1.2,3.6+h,-1.2,2.4,1.6,2.4,'#f2d2a0'],[-0.7,5.2+h,-0.7,1.4,1.4,1.4,'#f2d2a0'],[-0.35,6.6+h,-0.35,0.7,1.1,0.7,'#3a3a4a']]; }
+/* a crayon lying down */
+function w4dCrayon(c){ const d=shade(c,0.7); return [[-4,0,-0.9,7,1.8,1.8,c],[-3,0,-0.95,1,1.85,1.9,d],[1.4,0,-0.95,1,1.85,1.9,d],[3,0.3,-0.6,1.2,1.2,1.2,c],[4.2,0.6,-0.3,0.8,0.6,0.6,d]]; }
+/* a pop-up house: white walls, a roof of coloured card folded over the ridge, windows drawn on */
+function w4dHouse(c){ const w='#fbf8f1', d=shade(c,0.78), k='#2c2447'; return [[-6,0,-4,12,8,8,w],[-6,0,4,12,0.5,0.15,'#d8cdb5'],
+  [-7,8,-4.6,7,1.3,9.2,c],[0,8,-4.6,7,1.3,9.2,d],[-6,9.3,-4.4,6,1.3,8.8,c],[0,9.3,-4.4,6,1.3,8.8,d],[-4.6,10.6,-4.2,4.6,1.3,8.4,c],[0,10.6,-4.2,4.6,1.3,8.4,d],
+  [-3.2,11.9,-4,3.2,1.3,8,c],[0,11.9,-4,3.2,1.3,8,d],[-1.6,13.2,-3.8,1.6,1,7.6,c],[0,13.2,-3.8,1.6,1,7.6,d],
+  [-1.4,0,4,2.8,5,0.2,shade(c,0.85)],[-1.6,5,4.05,3.2,0.3,0.15,k],[0.7,2.4,4.25,0.5,0.5,0.1,k],
+  [-5,3.2,4,2.6,2.6,0.2,'#bcd8ff'],[-5,3.2,4.2,2.6,0.25,0.1,k],[-3.85,3.2,4.2,0.25,2.6,0.1,k],[2.4,3.2,4,2.6,2.6,0.2,'#bcd8ff'],[2.4,3.2,4.2,2.6,0.25,0.1,k],[3.55,3.2,4.2,0.25,2.6,0.1,k],
+  [3,10,-1,1.6,4.6,1.6,'#e8e2d2']]; }
+/* a paper lantern on a bent wire post */
+function w4dLantern(c){ const k='#2c2447', d=shade(c,0.8); return [[-1.2,0,-1.2,2.4,0.8,2.4,'#7a6a5a'],[-0.4,0.8,-0.4,0.8,9.6,0.8,'#7a6a5a'],[-0.4,10.4,-0.4,3.8,0.6,0.8,'#7a6a5a'],[2.6,9,-0.15,0.3,1.4,0.3,k],
+  [1.4,8.4,-1.1,2.8,0.5,2.2,k],[1,5.2,-1.5,3.6,3.2,3,c],[0.8,6.2,-1.6,4,0.35,3.2,d],[0.8,7.4,-1.6,4,0.35,3.2,d],[1.4,4.7,-1.1,2.8,0.5,2.2,k],[2.6,3.2,-0.2,0.4,1.5,0.4,'#e8574a']]; }
+/* a pinwheel flower on a straw */
+function w4dFlower(c){ const l=shade(c,1.18), d=shade(c,0.8); return [[-0.3,0,-0.3,0.6,5.4,0.6,'#6cc47a'],[0.3,1.6,-0.3,1.4,0.5,0.6,'#6cc47a'],
+  [0.4,6.2,-0.2,2.4,1,0.3,c],[-0.6,7.2,-0.2,1,2.4,0.3,l],[-2.8,5.8,-0.2,2.4,1,0.3,d],[-0.4,3.6,-0.2,1,2.4,0.3,l],[-0.5,5.9,0.1,1,1,0.4,'#fff3a0']]; }
+/* strips of paper grass, cut and curled */
+function w4dGrass(R,c){ const b=[]; for(let i=0;i<4;i++){ const x=-2+i*1.2+R()*0.4, h=1.6+R()*1.8; b.push([x,0,-0.2+R()*0.6,0.5,h,0.2,i%2?c:shade(c,1.15)],[x+0.3,h-0.2,-0.2,0.6,0.4,0.2,shade(c,0.85)]); } return b; }
+/* an origami fox, sitting very straight */
+function w4dFox(){ const o='#f59a3c',d='#c96e1c',w='#fbf8f1',k='#2c2447'; return [[-2,0,-1.6,4,4,3.2,o],[0,0,-1.6,2,4,3.2,d],[-1,0,1.6,2,3,0.3,w],[-1.8,4,-1.2,3.6,2.4,2.4,o],[0,4,-1.2,1.8,2.4,2.4,d],
+  [-1.8,6.4,-0.4,1.1,1.8,0.8,o],[0.7,6.4,-0.4,1.1,1.8,0.8,d],[-0.6,4.2,1.2,1.2,1,1.4,w],[-0.25,4.9,2.6,0.5,0.4,0.15,k],[-1.3,5.4,1.25,0.4,0.5,0.1,k],[0.9,5.4,1.25,0.4,0.5,0.1,k],
+  [2,0.4,-1.2,3,1.6,2,o],[4.4,1.4,-0.8,1.4,1.4,1.4,w]]; }
+/* an origami rabbit */
+function w4dRabbit(){ const c='#fbf8f1',d='#e2dccf',p='#f58fb3',k='#2c2447'; return [[-1.8,0,-1.4,3.6,3,2.8,c],[0,0,-1.4,1.8,3,2.8,d],[-1.4,3,-1,2.8,2,2,c],[-1.2,5,-0.3,0.8,3,0.6,c],[0.5,5,-0.3,0.8,3,0.6,d],
+  [-1,5.6,0.3,0.4,1.8,0.1,p],[0.7,5.6,0.3,0.4,1.8,0.1,p],[-0.9,3.8,1,0.4,0.4,0.1,k],[0.5,3.8,1,0.4,0.4,0.1,k],[-0.3,3.3,1,0.5,0.4,0.15,p],[1.8,0.6,-0.6,1.2,1.2,1.2,c]]; }
+/* a stack of books */
+function w4dBooks(R){ const b=[]; let y=0; const n=2+((R()*3)|0); for(let i=0;i<n;i++){ const w=7-R()*2, h=1.2+R()*0.8, x=-w/2+(R()-0.5)*1.2, c=pick(R,w4Card);
+    b.push([x,y,-2.4,w,h,4.8,c],[x+0.4,y+0.15,2.4,w-0.6,h-0.3,0.12,'#fbf8f1'],[x,y+h*0.4,2.45,0.5,h*0.2,0.1,shade(c,0.7)]); y+=h; } return b; }
+function w4dTack(c){ return [[-0.15,0,-0.15,0.3,1.3,0.3,'#c9ccd6'],[-1.2,1.3,-1.2,2.4,0.8,2.4,c],[-0.6,2.1,-0.6,1.2,0.8,1.2,shade(c,1.25)]]; }
+function w4dEraser(){ return [[-2,0,-1.2,4,1.6,2.4,'#ff9fb4'],[-0.6,0,-1.3,2.6,1.7,2.6,'#3a6ad0'],[-0.6,0.7,-1.35,2.6,0.25,2.7,'#fbf8f1']]; }
+function w4dClip(){ const c='#c9ccd6'; return [[-2,0,-0.6,4,0.3,0.3,c],[-2,0,0.6,4,0.3,0.3,c],[-2,0,-0.6,0.3,0.3,1.5,c],[1.7,0,-0.6,0.3,0.3,1.5,c],[-1.2,0.05,-0.2,2.6,0.3,0.3,c]]; }
+function w4dWad(){ return [[-1.4,0,-1.2,2.8,2.2,2.4,'#f4f1ea'],[-1,1.6,-0.8,2,1,1.8,'#e2dccf'],[-1.7,0.4,-0.5,0.6,1.2,1.2,'#dcd6c8'],[-1.2,1,1.2,2,0.15,0.15,'#9ab4e8']]; }
+/* a stand-up card cut-out of a cloud, on its little easel */
+function w4dCutCloud(){ const w='#fbf8f1',d='#dfe6f0'; return [[-4,2,0,8,2.4,0.4,w],[-2.6,4.4,0,3,1.8,0.4,w],[0.2,4.4,0,2.6,1.2,0.4,w],[-4,2,0.05,8,0.3,0.4,d],[-0.3,0,-2,0.6,3,2,'#c9b88a']]; }
+
+/* ---------- models: creatures ---------- */
+/* a crane for the Swoops (it perches, folded, and comes down on long paper wings) */
+function w4mCrane(){ const c='#ff9ab8',d='#d96a90',l='#ffd0de',k='#2c2447'; return [[-1.6,1,-3,3.2,2.4,5,c],[0,1,-3,1.6,2.4,5,d],[-1,3.4,-2.4,2,0.8,3.8,l],
+  [-0.5,2.6,1.6,1,1.4,1.2,c],[-0.45,3.8,2.4,0.9,1.6,1,c],[-0.45,5.2,3,0.9,1,1.6,c],[-0.6,5.6,4.2,1.2,1.2,1.8,c],[-0.25,5.8,5.8,0.5,0.5,1.6,'#ffc928'],
+  [0.6,6.1,4.7,0.12,0.5,0.5,k],[-0.72,6.1,4.7,0.12,0.5,0.5,k],[-0.5,2.6,-4.6,1,1.4,1.8,c],[-0.4,3.8,-5.6,0.8,1.6,1.2,d],[-0.3,5.2,-6.2,0.6,1.2,0.8,d],[-0.8,0,-0.6,0.4,1,0.4,'#c9a24a'],[0.4,0,-0.6,0.4,1,0.4,'#c9a24a']]; }
+function w4mCraneWing(sx){ const c='#ff9ab8',l='#ffd0de',d='#d96a90'; const r=[[0,-0.3,-2.4,3.6,0.35,4.4,c],[3.6,-0.1,-1.6,2.6,0.3,3,l],[6.2,0.1,-0.8,1.6,0.3,1.6,c],[0.4,0.05,-0.2,5.4,0.1,0.4,d]];
+  return sx>0?r:mirrored(r); }
+/* a paper plane, for the flocks: nose to the left, wings in a shallow V, eyes on the nose */
+function w4mPlane(c){ const l=shade(c,1.2), d=shade(c,0.74), k='#2c2447', b=[[-5.6,0,-0.4,11.6,1.4,0.8,d]];
+  [[-5.6,2.8,0.8],[-2.8,2.8,1.9],[0,2.8,3],[2.8,3.2,4.1]].forEach((q,i)=>b.push([q[0],1.4,-q[2],q[1],0.4,q[2],l],[q[0],1.4,0,q[1],0.4,q[2],i%2?c:shade(c,1.06)]));
+  b.push([-4.6,0.5,0.45,0.9,0.6,0.12,k],[-4.6,0.5,-0.57,0.9,0.6,0.12,k],[5,1.8,-0.2,1,1.6,0.4,d]); return b; }
+/* a pair of scissors, for the saws: they spin about their screw */
+function w4mScissors(){ const s='#d9dee8',sd='#9aa3b8',r='#e8453c',b=[];
+  for(let i=0.6;i<4.6;i+=0.8){ b.push([i-0.6,i-0.6,-0.45,1.3,1.3,0.9,i>3.5?sd:s],[-i-0.7,i-0.6,-0.5,1.3,1.3,0.9,i>3.5?sd:s]); }
+  for(const sx of [-1,1]){ b.push([sx*1.2-0.5,-1.7,-0.4,1,1,0.8,r]); const cx=sx*3, cy=-3.4; b.push([cx-1.6,cy-1.6,-0.5,3.2,0.8,1,r],[cx-1.6,cy+0.8,-0.5,3.2,0.8,1,r],[cx-1.6,cy-0.8,-0.5,0.8,1.6,1,r],[cx+0.8,cy-0.8,-0.5,0.8,1.6,1,r]); }
+  b.push([-0.7,-0.7,-0.75,1.4,1.4,1.5,'#8a94ab'],[-0.3,-0.3,-0.85,0.6,0.6,1.7,'#fbf8f1']); return b; }
+/* a paper spider, for the Skitters: folded black card, every fold on its back a point */
+function w4mSpider(){ const c='#3a3550',d='#24203a',w='#fbf8f1',r='#e8453c',k='#2c2447', b=[[-3,0.8,-2.6,6,2.6,5.2,c],[0,0.8,-2.6,3,2.6,5.2,d],[-2.4,3.4,-2,4.8,0.6,4,c],
+    [1.5,1.1,2.6,1.3,1.4,0.4,w],[2,1.3,3,0.6,0.8,0.12,k],[-2.8,1.1,2.6,1.3,1.4,0.4,w],[-2.3,1.3,3,0.6,0.8,0.12,k],[-0.9,0.9,2.6,1.8,0.35,0.3,r]];
+  for(const x of [-2.6,-0.6,1.4]) for(const z of [-1.6,0.4]) b.push([x,4,z,1.2,1,1.2,w],[x+0.3,5,z+0.3,0.6,0.9,0.6,r]);
+  for(const s of [-1,1]) for(const z of [-2.2,-0.8,0.6,2]) b.push([s<0?-4.2:3,1.6,z,1.2,0.5,0.5,d],[s<0?-4.6:3.8,0,z,0.6,1.8,0.5,d]); return b; }
+/* a screwed-up ball of writing paper, for the Gloops */
+function w4mWad(){ const w='#f4f1ea',g='#e2dccf',s='#cfc8b8',l='#9ab4e8',k='#2c2447'; return [[-3.4,0,-3,6.8,4.6,6,w],[-2.6,4.4,-2.4,5,1.8,4.8,g],[-1.4,6.2,-1.4,2.6,0.8,2.4,w],[-3.9,1.2,-1.6,1,2.6,3.4,s],[2.9,0.8,-2,1,3,3.6,g],
+  [-3.4,0.9,3,6.8,0.2,0.1,l],[-3.4,4,3,6.8,0.2,0.1,l],[-2.6,5.4,2.4,5,0.2,0.1,l],[-1,0.2,3.05,0.3,4.2,0.1,'#f58fb3'],[1.8,1.4,2.95,1.2,2.4,0.2,g],
+  [-2.4,2.2,3.05,1.6,1.6,0.2,WHITE],[-1.8,2.4,3.2,0.8,1,0.15,k],[0.4,2.2,3.05,1.6,1.6,0.2,WHITE],[0.8,2.4,3.2,0.8,1,0.15,k],[-1,1.2,3.1,2,0.3,0.15,k]]; }
+/* a cloud cut out of card, for the Puffs */
+function w4mCloudPuff(){ const w='#fbf8f1',d='#dfe6f0',k='#2c2447'; return [[-3.6,1.2,-1,7.2,3,2,w],[-2.6,4.2,-1,3,1.8,2,w],[0.2,4.2,-1,2.6,1.2,2,w],[-3.4,1,-0.9,6.8,0.3,1.8,d],[-3.7,1.4,1.02,7.4,0.15,0.1,d],
+  [-1.6,2.6,1.05,0.6,0.9,0.1,k],[0.9,2.6,1.05,0.6,0.9,0.1,k],[-0.6,1.9,1.05,1.2,0.3,0.1,k],[-2.8,2,1.05,0.8,0.4,0.1,'#f58fb3'],[2,2,1.05,0.8,0.4,0.1,'#f58fb3']]; }
+/* the Hopper: an origami frog, and a fold-up rubber stamp; a paper lantern for the balloons */
+function w4mHopper(){ const g='#6cc47a',d='#3f9a58',l='#a6e6a8',k='#2c2447'; return [[-3,0,-2.6,6,2.4,5.2,g],[0,0,-2.6,3,2.4,5.2,d],[-2.4,2.4,-2,4.8,1.4,4,l],[-1.6,3.8,-1.2,3.2,0.8,2.4,g],
+  [-2.6,3.4,1.2,1.6,1.6,1.4,WHITE],[1,3.4,1.2,1.6,1.6,1.4,WHITE],[-2.1,3.8,2.55,0.8,0.9,0.15,k],[1.5,3.8,2.55,0.8,0.9,0.15,k],[-1.4,1.2,2.6,2.8,0.3,0.15,k],
+  [-4,0,-2.4,1.2,1.8,3,d],[2.8,0,-2.4,1.2,1.8,3,d],[-4.4,0,-0.2,1,0.8,1.8,d],[3.4,0,-0.2,1,0.8,1.8,d],[-2.2,0,2.2,1,0.8,1,d],[1.2,0,2.2,1,0.8,1,d]]; }
+function w4mStamp(){ const w='#c98a52',wl='#e0a870',wd='#9a6232',r='#e8453c',k='#2c2447'; return [[-8,0,-5,16,2.2,10,r],[-7.4,-0.4,-4.4,14.8,0.4,8.8,'#7a1f2a'],[-8,2.2,-5,16,7,10,w],[-8,9.2,-5,16,0.8,10,wl],[-8,2.2,5,16,0.4,0.2,wd],
+  [-2.2,10,-2.2,4.4,3,4.4,wd],[-3.4,13,-3.4,6.8,3,6.8,w],[-2.4,15.8,-2.4,4.8,0.6,4.8,wl],
+  [-5.5,4.8,5,3.6,2.8,0.3,WHITE],[1.9,4.8,5,3.6,2.8,0.3,WHITE],[-4.4,5.2,5.3,1.6,1.6,0.15,k],[2.8,5.2,5.3,1.6,1.6,0.15,k],[-6,7.8,5,4.4,0.9,0.5,wd],[1.6,7.8,5,4.4,0.9,0.5,wd],[-2,3,5.1,4,0.6,0.2,k],
+  [-1.2,0.5,5,2.4,1.2,0.2,'#7a1f2a'],[-4.6,0.7,5,1.4,0.8,0.2,'#7a1f2a'],[3.2,0.7,5,1.4,0.8,0.2,'#7a1f2a']]; }
+function w4mLantern(c){ const d=shade(c,0.8), k='#2c2447'; return [[-3,1.8,-3,6,5.8,6,c],[-2.4,1.2,-2.4,4.8,7,4.8,c],[-3.2,2.8,-3.2,6.4,0.4,6.4,d],[-3.2,4.6,-3.2,6.4,0.4,6.4,d],[-3.2,6.4,-3.2,6.4,0.4,6.4,d],
+  [-2,0.6,-2,4,0.8,4,k],[-2,8.2,-2,4,0.8,4,k],[-0.3,9,-0.3,0.6,1,0.6,k],[-0.25,-2.2,-0.25,0.5,2.8,0.5,'#e8453c'],[-0.7,-3,-0.7,1.4,1,1.4,'#e8453c'],
+  [-1.5,4,3.05,0.8,1,0.15,k],[0.7,4,3.05,0.8,1,0.15,k],[-0.6,3.2,3.05,1.2,0.3,0.15,k]]; }
+
+/* ---------- monsters of the world's own ---------- */
+/* Hopper: an origami frog. It sits; when the hero is near and on its level it crouches (the tell), then leaps at him in
+   a long low hop. It will not hop where there is no ground to land on. A stomp flattens it. */
+defEnemy('paperHopper',{w:0.9,h:0.8,stomp:true, init(e){ e.vx=0; e.wait=0.6+Math.random()*0.6; e.crouch=0; e.face=-1; },
+  mesh:()=>G1('w4hop',w4mHopper),
+  tick(e,dt){ const p=player;
+    if(e.onGround){ e.vx=0;
+      if(e.crouch>0){ e.crouch-=dt; if(e.crouch<=0){ e.vy=10.5; e.vx=e.face*3.6; e.onGround=false; if(onScreen(e)){ soundAt(e.x); sfx.boing(1,e.x|0,'hay'); } } }
+      else { e.wait-=dt; if(e.wait<=0){ e.wait=1.1+Math.random()*0.5; const s=p.x<e.x?-1:1;
+        if(!p.dead&&Math.abs(p.x-e.x)<8&&Math.abs(p.y-e.y)<3){ e.face=s; const ax=Math.floor(e.x+s*2.4), ay=Math.floor(e.y-0.5); if(solidAt(ax,ay)||semiAt(ax,ay)) e.crouch=0.45; } } } }
+    const vx=e.vx; walk(e,dt); if(!e.onGround&&vx&&e.vx===-vx) e.vx=0; },
+  anim(e,m,dt,time){ const c=e.crouch>0?0.72:e.onGround?1:1.15+clamp(e.vy,-8,8)*0.01; m.scale.set(1/Math.sqrt(c),c,1/Math.sqrt(c)); m.rotation.y=e.face*0.6; m.rotation.z=e.onGround?0:-e.face*clamp(e.vy*0.04,-0.4,0.4); }});
+/* a rubber stamp: a Clonk in another body (it drops when the hero walks under, and climbs back; its top is safe) */
+defEnemy('paperStamp',Object.assign({},ETYPES.clonk,{mesh:()=>G1('w4stamp',w4mStamp)}));
+/* a paper lantern: a balloon in another body (one bounce, it folds away, and is back three seconds later) */
+const w4LanternCols=['#e8574a','#f6cf4a','#f58fb3','#5a8fe0','#f59a3c'];
+defEnemy('paperLantern',Object.assign({},ETYPES.balloon,{init(e,d){ e.ox=d.x; e.oy=d.y; e.pop=0; e.col=d.col||w4LanternCols[Math.floor(d.x)%5]; },
+  mesh:e=>G1('w4lan'+e.col,()=>w4mLantern(e.col))}));
+
+/* ---------- Crumple, the paper dragon ---------- */
+function w4mDragon(){ const c='#e8453c',l='#ff7a62',d='#a82a2e',y='#ffc928',k='#2c2447',cr='#ffe3b0',w=WHITE; return [
+  [-4.2,0.8,-1.8,7.4,2.6,3.6,c],[-4.2,2.1,-1.8,7.4,1.3,3.6,l],[-3.6,3.4,-1.2,6.2,0.8,2.4,c],[-4.2,0.8,1.8,7.4,0.9,0.1,cr],[-4.2,0.8,-1.9,7.4,0.9,0.1,cr],
+  [2.6,2.6,-0.9,1.6,2,1.8,c],[3.6,4,-0.8,1.4,1.8,1.6,l],[4.4,5,-1.3,3.2,2,2.6,c],[4.6,7,-1.1,2.6,0.6,2.2,l],[7.6,5.1,-1,1.8,1.3,2,l],[7.6,4.5,-0.9,1.8,0.6,1.8,d],[9.2,5.8,-0.5,0.4,0.4,1,k],
+  [8.6,4.4,0.5,0.4,0.5,0.3,w],[8.6,4.4,-0.8,0.4,0.5,0.3,w],[5,7.6,-1,0.7,1.6,0.6,y],[5,7.6,0.4,0.7,1.6,0.6,y],[4.6,8.8,-1.1,0.6,0.6,0.6,y],[4.6,8.8,0.5,0.6,0.6,0.6,y],
+  [5.6,5.9,1.3,1.2,1,0.15,w],[6.2,6,1.42,0.6,0.8,0.12,k],[5.6,5.9,-1.45,1.2,1,0.15,w],[6.2,6,-1.57,0.6,0.8,0.12,k],[5.4,7,1.2,1.7,0.35,0.15,k],[5.4,7,-1.35,1.7,0.35,0.15,k],
+  [-6.2,1.6,-0.7,2.2,1.4,1.4,c],[-8.2,2.4,-0.6,2.2,1.2,1.2,l],[-9.9,3.2,-0.5,1.9,1,1,d],[-10.8,3.4,-0.15,1.2,2,0.3,y],
+  [-3.4,0,-1.6,1.3,1,1,d],[1.2,0,-1.6,1.3,1,1,d],[-3.4,0,0.6,1.3,1,1,d],[1.2,0,0.6,1.3,1,1,d],
+  [-2.8,4.2,-0.3,0.9,0.9,0.6,y],[-0.8,4.2,-0.3,0.9,0.9,0.6,y],[1.2,4,-0.3,0.9,0.9,0.6,y]]; }
+function w4mDragonWing(){ const c='#e8453c',l='#ff7a62',y='#ffc928'; return [[-2,0,-0.15,5,1.2,0.3,c],[-3,1.2,-0.15,5,1.2,0.3,l],[-4,2.4,-0.15,4.6,1.2,0.3,c],[-5,3.6,-0.15,3.8,1.2,0.3,l],[-6,4.8,-0.15,2.6,1.2,0.3,c],[-6.8,6,-0.15,1.4,1,0.3,y]]; }
+/* unfolded: a creased red sheet lying on the floor with his head on top, sighing */
+function w4mDragonFlat(){ const c='#e8453c',l='#ff7a62',d='#a82a2e',y='#ffc928',k='#2c2447', b=[[-9,0,-5,18,0.6,10,c],[-9,0.6,-5,2.4,0.9,2.4,l],[6.6,0.6,2.6,2.4,0.9,2.4,l]];
+  for(let i=0;i<7;i++) b.push([-8+i*2.4,0.6,-4.6+i*1.3,1.4,0.12,1.2,d],[-8+i*2.4,0.6,3.4-i*1.3,1.4,0.12,1.2,l]);
+  b.push([-3,0.6,1.6,6,2.4,3,c],[-3,3,1.8,6,0.5,2.6,l],[-2.6,0.6,4.6,5.2,1.4,0.3,l],[-2.2,1.9,4.65,1.4,0.3,0.12,k],[0.8,1.9,4.65,1.4,0.3,0.12,k],[-0.4,1,4.65,0.8,0.5,0.12,k],
+    [-3.6,0.6,1.8,1.4,0.6,2.4,y],[2.2,0.6,1.8,1.4,0.6,2.4,y],[-9,0.6,-0.4,3,0.6,0.8,d],[-11.2,0.6,-0.2,2.2,0.4,0.6,y]); return b; }
+function w4mBall(){ return [[-2,-2,-2,4,4,4,'#f4f1ea'],[-1.4,-2.5,-1.4,2.8,5,2.8,'#e2dccf'],[-2.5,-1.3,-1.2,5,2.6,2.4,'#ece7dc'],[-1.8,0.4,2,2.6,0.25,0.15,'#9ab4e8'],[-1.8,-0.8,2,2.6,0.25,0.15,'#9ab4e8']]; }
+/* Crumple hovers high and spits screwed-up paper in arcs. Then a rustle and a rear (the tell) and he swoops the length
+   of the arena: low swoops (the first of each round) are jumped, high ones are stood under. After the last swoop of a
+   round he drops to the floor and comes unfolded, flat and sighing, with stars round his head: that is the moment to
+   stomp him. Stomped, or left too long, he folds himself up again, crosser, and a round has one swoop more. */
+defBoss('crumple','Crumple','Crumple has been folded back into a neat square and filed in the bottom drawer. The peaks stand up straight again.',{fly:true,
+  init(e,d){ bossInit(e,d); e.w=2.4; e.h=1.5; e.st='hover'; e.stT=2.2; e.y=8.9; e.spit=1.4; e.left=2; e.low=0; e.sx=0; e.ex=0; e.sy=0; e.u=0; e.dur=1; e.face=-1; e.vy=0; e.spiky=true; },
+  mesh(){ const g=new T.Group(), fly=new T.Group(), k=2.2, body=vmesh('w4drag',w4mDragon), wl=vmesh('w4dwing',w4mDragonWing), wr=vmesh('w4dwing',w4mDragonWing), flat=vmesh('w4dflat',w4mDragonFlat);
+    for(const q of [body,wl,wr,flat]) q.scale.setScalar(k);
+    wl.position.set(0,3.9*S8*k,1.2*S8*k); wr.position.set(0,3.9*S8*k,-1.2*S8*k); fly.add(body,wl,wr); flat.visible=false; g.add(fly,flat);
+    Object.assign(g.userData,{fly,wl,wr,flat}); return g; },
+  box:e=>e.st==='flat'?[e.y,0.9]:[e.y+0.15,1.4],
+  tick(e,dt){ const p=player, rage=(e.hp0-e.hp)/e.hp0, top=8.9, lo=e.x0+1.2, hi=e.x1-1.2;
+    e.inv=Math.max(0,e.inv-dt); e.stT-=dt; e.spiky=e.st!=='flat'; e.w=e.st==='flat'?3.2:2.4;
+    if(e.st==='walk'){ e.st='hover'; e.stT=1.6; }
+    if(e.st==='hover'){ const tx=clamp(p.x+(p.x>(e.x0+e.x1)/2?-4:4),lo,hi); e.x+=clamp(tx-e.x,-1,1)*(2.2+rage*1.4)*dt; e.y+=(top-e.y)*Math.min(1,dt*3); e.face=p.x<e.x?-1:1;
+      e.spit-=dt;
+      if(e.spit<=0&&!p.dead){ e.spit=1.8-rage*0.5; const T=1.15, sy=e.y+0.5, vx=clamp((p.x-e.x)/T,-8,8), vy=(p.y+0.4-sy+0.5*15*T*T)/T;
+        throwAt(e.x+e.face*1.3,sy,vx,vy,w4mBall,'w4ball',{g:15,r:0.38,col:'#f4f1ea',scale:1.5}); soundAt(e.x); sfx.spit(); }
+      if(e.stT<=0){ if(e.left>0){ e.st='tell'; e.stT=0.8; e.low=(e.n++)%2===0?1:0; soundAt(e.x); sfx.caw(); } else { e.st='drop'; e.vy=0; soundAt(e.x); sfx.slide(); } } }
+    else if(e.st==='tell'){ e.y+=(top+0.7-e.y)*Math.min(1,dt*5);
+      if(e.stT<=0){ e.st='swoop'; e.u=0; e.sx=e.x; e.sy=e.y; e.ex=e.x-e.x0>e.x1-e.x?lo:hi; e.dur=Math.abs(e.ex-e.sx)/(10+rage*3)+0.5; e.face=e.ex>e.sx?1:-1; soundAt(e.x); sfx.glide(); } }
+    else if(e.st==='swoop'){ e.u=Math.min(1,e.u+dt/e.dur); const u=e.u, hy=e.low?2.05:4.2, a=0.2;
+      e.x=lerp(e.sx,e.ex,u); e.y=u<a?lerp(e.sy,hy,Math.sin(u/a*1.5708)):u>1-a?lerp(hy,top,1-Math.cos((u-1+a)/a*1.5708)):hy;
+      if(u>=1){ e.left--; e.st='hover'; e.stT=e.left>0?1.1:0.6; e.spit=0.7; } }
+    else if(e.st==='drop'){ e.vy-=34*dt; e.y+=e.vy*dt;
+      if(e.y<=2){ e.y=2; e.vy=0; e.st='flat'; e.stT=Math.max(2.1,2.9-rage*0.9); shake(0.25); soundAt(e.x); sfx.thud(); puff(e.x,e.y+0.3,WHITE,8,0.2,0.7); burst(e.x,e.y+0.4,'#ff7a62',8,4,0.14,0.5); } }
+    else if(e.st==='flat'){ if(e.stT<=0){ e.st='fold'; e.stT=0.9; soundAt(e.x); sfx.crumble(); } }
+    else if(e.st==='fold'){ if(e.stT<0.6) e.y+=(top-e.y)*Math.min(1,dt*3); if(e.stT<=0){ e.st='hover'; e.stT=1.2; e.left=rage>0.3?3:2; e.spit=0.9; } } },
+  hurt(e){ if(e.st==='flat'){ e.st='fold'; e.stT=1.0; soundAt(e.x); sfx.crumble(); } },
+  anim(e,m,dt,time){ const u=m.userData, flat=e.st==='flat'||(e.st==='fold'&&e.stT>0.6);
+    u.fly.visible=!flat; u.flat.visible=flat; m.position.y=e.y;
+    if(flat){ u.flat.scale.y=2.2*(1+Math.sin(time*2.2)*0.14); if(e.st==='flat') bossStars(e,time); }
+    else { const want=e.face>0?0:Math.PI; let a=want-u.fly.rotation.y; a-=Math.round(a/6.2832)*6.2832; u.fly.rotation.y+=a*Math.min(1,dt*8);
+      const fs=e.st==='swoop'?16:e.st==='tell'?22:6, f=0.35+Math.sin(time*fs)*0.55; u.wl.rotation.x=f; u.wr.rotation.x=-f;
+      u.fly.rotation.z=e.st==='swoop'?(e.u<0.2?-0.3:e.u>0.8?0.25:0):e.st==='tell'?0.25:0;
+      if(e.st==='hover') m.position.y=e.y+Math.sin(time*2.4)*0.15;
+      if(e.st==='tell') m.position.x=e.x+Math.sin(time*50)*0.06;
+      if(e.st==='swoop'&&Math.random()<dt*20) spawnPart(e.x-e.face*1.4,e.y+0.6,0.2,pick(Math.random,['#fbf8f1','#ff7a62','#ffe3b0']),-e.face*2,0.5,0,0.5,0.1,6); }
+    bossBlink(e,m,time); }});
+
+/* ---------- looks: ruler ledges and eraser bounce blocks ---------- */
+SEMI_LOOKS.paperRuler=function(g,part){ const c='#f2c94c',l='#fbe38a',d='#b98a1e',k='#4a3a1a';
+  PX(g,c,0,0,16,16); PX(g,l,0,0,16,1);
+  if(part===0){ for(let x=0;x<16;x+=2) PX(g,k,x,0,1,x%8===0?4:2); PX(g,d,0,15,16,1); return; }
+  PX(g,d,0,7,16,1); for(let x=1;x<16;x+=2) PX(g,k,x,1,1,x%4===1?3:2);
+  if(part===2){ PX(g,INK,6,3,1,2); PX(g,INK,9,3,1,2); } };
+SEMI_UNDER.paperRuler='#b98a1e';
+BOUNCE_LOOKS.paperEraser=function(g,part,c){
+  if(part===0){ PX(g,c[0],0,0,16,16); PX(g,c[1],0,0,16,2); PX(g,c[1],0,0,2,16); PX(g,c[2],0,14,16,2); PX(g,c[2],14,0,2,16); PX(g,'#ffffff',4,4,3,1); return; }
+  PX(g,c[0],0,0,16,7); PX(g,c[1],0,0,16,1); PX(g,'#3a6ad0',0,7,16,9); PX(g,'#6a94ee',0,7,16,1); PX(g,'#fbf8f1',0,10,16,2); PX(g,'#22489a',0,15,16,1);
+  PX(g,INK,5,3,1,2); PX(g,INK,10,3,1,2); };
+
+/* ---------- the far view ---------- */
+/* a pop-up mountain: a flat card cut-out folded down its middle, standing on a hinge-tab */
+function w4Peak(list,cx,base,z,w,h,col,snow,R){ const n=7+((R()*3)|0), d=shade(col,0.8);
+  for(let k=0;k<n;k++){ const ww=w*(1-k/n)+0.5, y=base+k*h/n, hh=h/n+0.02, top=snow&&k>=n-2-(k===n-3&&R()<0.5?1:0);
+    list.push([cx-ww/2,y,z,ww/2,hh,0.7,top?snow:col],[cx,y,z,ww/2,hh,0.7,top?shade(snow,0.88):d]); }
+  list.push([cx-w*0.5,base-24,z,w*0.5,24,0.7,col],[cx,base-24,z,w*0.5,24,0.7,d],[cx-0.3,base,z-4,0.6,h*0.55,4,shade(col,0.6)]); }
+/* a pencil the size of a tower, far off */
+function w4FarPencil(list,x,base,z,h,col){ const l=shade(col,1.18), d=shade(col,0.75);
+  list.push([x-1.2,base,z,0.8,h,2.4,l],[x-0.4,base,z,0.8,h,2.4,col],[x+0.4,base,z,0.8,h,2.4,d],[x-1.2,base-1,z,2.4,1.2,2.4,'#c9ccd6'],
+    [x-1,base+h,z+0.2,2,1.2,2,'#f2d2a0'],[x-0.6,base+h+1.2,z+0.6,1.2,1.2,1.2,'#f2d2a0'],[x-0.3,base+h+2.4,z+0.9,0.6,0.9,0.6,'#3a3a4a']); }
+/* a cut-out star on a thread, for the night */
+function w4StarCut(list,glow,x,y,z,s,col){ list.push([x-0.03,y+s,z,0.06,40,0.06,'#8a8aa8']); glow.push([x-s,y-s*0.3,z,s*2,s*0.6,0.2,col],[x-s*0.3,y-s,z,s*0.6,s*2,0.2,col],[x-s*0.6,y-s*0.6,z+0.05,s*1.2,s*1.2,0.2,shade(col,1.1)]); }
+
+THEMES.paper={ music:'paper', air:'birds',
+  sky:['#8fc4f0','#d8ecfb','#fdf6e6'], skyMid:0.52, glowCol:0xfff1c8, sunGlow:0.6, cloud:0.18, cloudCol:'#ffffff', cloudShade:'#dfe6f0', cloudY:0.74, spokes:0.25,
+  fog:0xf4efe2, fogNear:20, fogFar:150,
+  hemiSky:0xffffff, hemiGround:0xe8dcc6, hemiI:0.66, sunI:0.72, sunCol:0xfff4e0, sunDir:[-0.45,0.76,0.5],
+  top:'#7ccf86', topS:['#86d790','#72c47c','#8edb96','#f6f0e2'], dirt:'#f1e6cf', dirtS:['#e6d8bc','#f8f0de','#dccca8'], cap:'#7ccf86', capL:'#b0eab4', capD:'#4f9e62',
+  brick:['#f08a5d','#b8553a','#ffc2a0'], hard:['#ece5d4','#fffaf0','#b8ad96'], pipe:['#5a8fe0','#b0ccff','#3a62b0','#1f3570'],
+  semi:'paperRuler', plat:['#f6cf4a','#b98a1e'], dust:'#fbf8f1', back:-6, fringe:['#7ccf86','#a6e6a8','#fbf8f1','#5fbf72'],
+  liquid:{kind:'ink',a:'#232c66',b:'#5a6ac8',op:0.95,far:70,glint:'#9aaaf0',flow:0.35},
+  bounce:{kind:'paperEraser',cols:['#ff9fb4','#ffd0da','#d0607a']}, bounceCol:'#ffd0da',
+  sticky:['#efe3b4','#fff8da','#c9b878'], stickyCol:'#fff6d6', crack:['#ece6d8','#fffaf0','#b8ad96'], scale:['#e8c25a','#9a7a2a'],
+  stackCols:['#f58fb3','#f6cf4a','#6cc4a0'], kiteCols:['#fbf8f1','#f6cf4a','#9ad0ff','#f58fb3','#a6e6a8'], rollerCol:'#f4f1ea',
+  disc:['#ffd84a','#ffb02e','#2c2447'], bloom:0.8, hi:0.12, rays:0.25, grade:{shadow:[0.97,0.96,1.04],high:[1.04,1.02,0.97]},
+  skins:{swoop:w4mCrane,swoopWL:()=>w4mCraneWing(-1),swoopWR:()=>w4mCraneWing(1),kite:w4mPlane,saw:w4mScissors,skitter:w4mSpider,gloop:w4mWad,puff:w4mCloudPuff},
+  peaks:['#6cc47a','#4fae9a','#8ac06a','#3fb8b0'], peaksFar:['#9ab8e8','#a8c4ee','#b8d0f2'], snow:'#fbf8f1', scraps:['#fbf8f1','#f6cf4a','#f58fb3','#9ad0ff','#a6e6a8'],
+  looks:[null,
+    /* coloured card, in the warm of the afternoon */
+    {sky:['#f2866a','#ffc48a','#fff0c8'],fog:0xffe2c0,sunCol:0xffd9b0,hemiSky:0xfff0e0,hemiGround:0xf0d0b0,glowCol:0xffb070,sunDir:[-0.6,0.55,0.5],disc:['#ffb02e','#ff7a3c','#2c2447'],cloudCol:'#fff0dc',cloudShade:'#f6b08a',
+      top:'#f58fb3', topS:['#f79cbc','#ea80a6','#fbb0c8','#fff0c8'], cap:'#f58fb3', capL:'#ffc8dc', capD:'#c25a84', fringe:['#f58fb3','#ffc8dc','#fbf8f1','#e8708f'],
+      peaks:['#e8574a','#f59a3c','#9a7ae0','#f6cf4a'], peaksFar:['#f2a6a0','#f6b890','#d0b0f0'], grade:{shadow:[1.0,0.95,1.02],high:[1.06,1.01,0.94]}},
+    /* newsprint: grey sky, sepia paper, the ground printed with dots */
+    {sky:['#8e949c','#c8c8c0','#ebe4d2'],fog:0xdcd6c6,sunCol:0xf4ecd8,hemiSky:0xf2eee2,hemiGround:0xcfc8b6,hemiI:0.7,sunI:0.62,glowCol:0xf0e6cc,sunGlow:0.4,disc:['#ece4d0','#cfc6b0','#3a3a3a'],cloud:0.28,cloudCol:'#f2eee4',cloudShade:'#bcb6aa',
+      top:'#d8d4c6', topS:['#c8c4b6','#e6e2d4','#a8a498','#ece8da'], cap:'#d8d4c6', capL:'#f2efe4', capD:'#8a867a', dirt:'#ece6d4', dirtS:['#dcd6c4','#f4eee0','#c8c2b0'], fringe:['#d8d4c6','#f2efe4','#a8a498','#ece8da'],
+      peaks:['#b8b4a8','#9a968c','#cfcabe','#a8a296'], peaksFar:['#c4c0b6','#d0ccc2'], snow:'#f4f0e4', scraps:['#f4f0e4','#d8d4c6','#a8a498','#ece6d4','#3a3a3a'], air:'wind', news:1,
+      sat:0.62, grade:{shadow:[1.0,0.97,0.92],high:[1.06,1.02,0.94]}},
+    /* blueprint: everything drawn in white on blue paper */
+    {sky:['#1d3f80','#2f5fae','#5a86d0'],fog:0x3a68b4,fogNear:16,fogFar:130,sunCol:0xe6f0ff,hemiSky:0xd6e6ff,hemiGround:0x6a8ac0,hemiI:0.7,sunI:0.62,glowCol:0xbcd4ff,sunGlow:0.5,disc:['#dfe9ff','#bcd4ff','#1d3f80'],cloud:0,
+      top:'#3a6cc0', topS:['#4678ca','#2f5fae','#5a8ad6','#3266b8'], cap:'#3a6cc0', capL:'#dfe9ff', capD:'#1d3f80', dirt:'#2a54a0', dirtS:['#3060ac','#24498c','#5a86d0'], fringe:['#dfe9ff','#bcd4ff','#3a6cc0','#ffffff'],
+      hard:['#dfe9ff','#ffffff','#8aa8e0'], peaks:['#2f5fae','#3a6cc0','#2a54a0'], peaksFar:['#4a78c4','#5a86d0'], snow:'#ffffff', scraps:['#ffffff','#dfe9ff','#bcd4ff'], air:'hum', blue:1,
+      kiteCols:['#ffffff','#dfe9ff','#f6cf4a','#ffffff','#bcd4ff'], grade:{shadow:[0.94,0.97,1.1],high:[1.02,1.03,1.04]}},
+    /* night, with stars cut out of gold paper and hung on threads, and the lanterns lit */
+    {sky:['#1b1840','#3a2f72','#7a5aa0'],fog:0x3a3470,sunCol:0xc8b8ff,hemiSky:0xd8ccff,hemiGround:0x6a5a98,hemiI:0.5,sunI:0.48,glowCol:0xffe0a0,sunGlow:0.4,disc:['#fff2c2','#ffe9a0','#8a6a3a'],cloud:0,stars:0,
+      top:'#6a5ab8', topS:['#7464c2','#5e50aa','#8a7ad0','#fff2c2'], cap:'#6a5ab8', capL:'#a898e8', capD:'#3e3480', dirt:'#d8ccea', dirtS:['#c8bce0','#e4dcf2','#b8acd4'], fringe:['#6a5ab8','#a898e8','#fff2c2','#8a7ad0'],
+      peaks:['#3e3480','#4a3f8a','#2c2a66'], peaksFar:['#2c2a66','#38327a'], snow:'#fff2c2', scraps:['#ffe9a0','#fff2c2','#f6cf4a'], air:'crickets', lit:true,
+      liquid:{kind:'ink',a:'#0f1230',b:'#3a3a80',op:0.96,far:70,glint:'#ffe9a0',flow:0.35}, grade:{shadow:[0.92,0.94,1.12],high:[1.08,1.02,0.96]}}],
+  /* the far view: three ranks of pop-up mountains on hinges, giant pencils, rulers laid from peak to peak, card clouds
+     hung on threads, cranes and paper planes on the move, scraps of paper on the wind; at night, cut-out stars */
+  scenery(S,R){
+    const W=S.W, far=S.far, lit=!!TH.lit, pk=TH.peaks, pf=TH.peaksFar, sn=TH.snow;
+    /* the farthest range, pale */
+    for(let x=-80;x<W+80;x+=26+R()*22) w4Peak(far,x,-3,-92-R()*10,26+R()*18,16+R()*12,pick(R,pf),sn,R);
+    /* the middle range, with rulers bridging some of the gaps */
+    let last=null;
+    for(let x=-60;x<W+60;x+=22+R()*20){ const z=-56-R()*10, w=18+R()*14, h=12+R()*9; w4Peak(far,x,-2,z,w,h,pick(R,pk),sn,R);
+      if(last&&R()<0.4){ const y=Math.min(h,last.h)*0.55-2, x0=last.x, x1=x; far.push([x0,y,z+1,x1-x0,0.7,1.6,'#f2c94c'],[x0,y+0.7,z+1,x1-x0,0.12,1.6,'#fbe38a']); for(let t=x0+1;t<x1;t+=1) far.push([t,y+0.2,z+2.62,0.1,(t|0)%5?0.25:0.45,0.05,'#4a3a1a']); }
+      last={x,h}; }
+    /* near range and big pencils */
+    for(let x=-40;x<W+40;x+=30+R()*30){ const z=-30-R()*8; w4Peak(far,x,-2,z,14+R()*10,9+R()*6,pick(R,pk),sn,R); }
+    for(let x=10+R()*30;x<W;x+=60+R()*50) w4FarPencil(far,x,-2,-44-R()*12,9+R()*6,pick(R,w4Card));
+    /* newsprint: lines of print on the far ranges; blueprint: a grid drawn over the sky */
+    if(TH.news) for(let x=-40;x<W+40;x+=18+R()*16){ const z=-48-R()*30, y=1+R()*5; for(let i=0;i<4;i++) far.push([x,y+i*0.9,z+1,6+R()*4,0.35,0.1,'#5a5a5a']); far.push([x,y+4,z+1,8,0.9,0.1,'#2a2a2a']); }
+    if(TH.blue){ for(let y=-2;y<34;y+=4) S.glowFar.push([-60,y,-104,W+120,0.12,0.1,'#4a7acc']); for(let x=-60;x<W+60;x+=4) S.glowFar.push([x,-2,-104,0.12,36,0.1,'#4a7acc']); }
+    /* card clouds hung on threads */
+    if(!TH.blue) for(let x=-30;x<W+30;x+=16+R()*18){ const z=-26-R()*40, y=10+R()*7, w=5+R()*5, h=1.4+R()*1, c=TH.news?'#f2eee4':lit?'#5a4f9a':'#ffffff';
+      far.push([x,y,z,w,h,0.4,c],[x+w*0.15,y+h,z,w*0.4,h*0.8,0.4,c],[x+w*0.5,y+h,z,w*0.3,h*0.45,0.4,c],[x+0.3,y-0.25,z-0.1,w-0.6,0.3,0.4,shade(c,0.86)]);
+      far.push([x+w*0.35,y+h*1.8,z,0.06,40,0.06,'#9a9aa8']); }
+    skyDisc(TH.disc,null,14.5);
+    if(lit){ for(let x=-20;x<W+20;x+=5+R()*7){ const z=-20-R()*60, y=8+R()*10; w4StarCut(far,S.glowFar,x,y,z,0.5+R()*0.8,pick(R,['#ffe9a0','#fff2c2','#f6cf4a'])); }
+      for(let x=4;x<W;x+=9+R()*9) w4StarCut(S.far,S.glow,x,9+R()*4,-3.5-R()*3,0.22+R()*0.15,'#ffe9a0'); }
+    /* scraps of paper on the wind, near and far */
+    S.addWeather('confetti',{n:70,cols:TH.scraps,size:[0.2,0.14],vel:[-0.5,-0.7,0]}); S.addWeather('confetti',{n:10,z:6,cols:TH.scraps,size:[0.3,0.2],box:[46,18,4],vel:[-0.6,-0.6,0]});
+    if(!lit&&!TH.blue) for(let x=12;x<W;x+=16+R()*16) S.addShaft(x,5+R()*3,-3.5-R()*2,2+R()*2,9,'#fff4dc',-0.42);
+    /* cranes flapping across the sky, and paper planes looping in the middle distance */
+    for(let i=0;i<Math.ceil(W/70)+1;i++){ const g=new T.Group(), b=new T.Mesh(geo('w4craneB',w4mCrane),MAT.vox), wl=new T.Mesh(geo('w4craneL',()=>w4mCraneWing(-1)),MAT.vox), wr=new T.Mesh(geo('w4craneR',()=>w4mCraneWing(1)),MAT.vox);
+      wl.position.set(-2*S8,3.4*S8,-0.4*S8); wr.position.set(2*S8,3.4*S8,-0.4*S8); g.add(b,wl,wr); g.rotation.y=Math.PI/2; g.scale.setScalar(2.4);
+      const z=-16-R()*22, y0=10+R()*5, sp=1.4+R()*1.2, x0=R()*(W+80), ph=R()*9; world.add(g);
+      critters.push({tick(dt,time){ const x=((x0+time*sp)%(W+80))-40; g.position.set(x,y0+Math.sin(time*0.8+ph)*0.8,z); const f=Math.sin(time*4.5+ph)*0.75; wl.rotation.z=f; wr.rotation.z=-f; }}); }
+    for(let i=0;i<Math.ceil(W/50);i++){ const c=pick(R,TH.kiteCols), m=new T.Mesh(geo('w4plane'+c,()=>w4mPlane(c)),MAT.vox), x0=R()*W, y0=7+R()*5, z=-6-R()*8, ph=R()*9, sp=0.35+R()*0.25, r=4+R()*3;
+      m.scale.setScalar(1.4); world.add(m);
+      critters.push({tick(dt,time){ const a=time*sp+ph; m.position.set(x0+Math.cos(a)*r,y0+Math.sin(a*2)*1.2,z); m.rotation.y=Math.sin(a)>0?0:Math.PI; m.rotation.z=Math.cos(a*2)*0.25; }}); }
+  },
+  /* on the card: origami trees and animals, pencils, pop-up houses, lanterns that light up at night, pinwheels, paper
+     grass, and the clutter of a desk (books, tacks, erasers, clips, screwed-up paper) */
+  decor(S,D,R){
+    const r=R(), y=D.ty*8, lit=!!TH.lit;
+    if(D.wet) return;
+    if(r<0.08&&D.free(6)&&D.open) put(S.flora,w4dTree(R,pick(R,TH.blue?['#dfe9ff','#bcd4ff']:TH.news?['#c8c4b6','#a8a498']:['#6cc47a','#4fae9a','#8ac06a','#3fb8b0'])),D.jx(),y,D.zb(2.6,5),0.25);
+    else if(r<0.12&&D.free(6)&&D.open) put(S.near,w4dPencil(pick(R,w4Card),R),D.jx(),y,D.zb(3.4,5.2));
+    else if(r<0.16&&D.free(3)){ const x=D.jx(), z=D.zb(1.6,4.4), c=pick(R,w4LanternCols); put(S.near,w4dLantern(c),x,y,z); if(lit){ S.glow.push([x+1.1,y+5.4,z+1.55,3.2,2.8,0.12,'#ffe9a0']); lamps.push({x:x/8+0.35,y:D.ty+0.8,z:z/8+0.3,col:0xffd27a,power:1.3,reach:7}); } }
+    else if(r<0.18&&D.free(5)&&D.open){ const x=D.jx(), z=D.zb(4,4.8); put(S.near,w4dHouse(pick(R,w4Card)),x,y,z); if(lit){ S.glow.push([-5+x,3.2+y,z+4.25,2.6,2.6,0.1,'#ffd27a'],[2.4+x,3.2+y,z+4.25,2.6,2.6,0.1,'#ffd27a']); lamps.push({x:x/8,y:D.ty+0.6,z:z/8+0.8,col:0xffc060,power:1.3,reach:7}); } }
+    else if(r<0.22&&D.free(2)) put(S.near,R()<0.5?w4dFox():w4dRabbit(),D.jx(),y,D.zb(1.4,4.6));
+    else if(r<0.25&&D.free(3)&&D.open) put(S.near,w4dCutCloud(),D.jx(),y,D.zb(2,4.6));
+    else if(r<0.36) put(S.flora,w4dFlower(pick(R,w4Card)),D.jx(),y,D.zb(1.2,5.4),1.2);
+    else if(r<0.42) put(S.near,w4dBooks(R),D.jx(),y,D.zb(1.3,5));
+    else if(r<0.46) put(S.near,w4dCrayon(pick(R,w4Card)),D.jx(),y,D.zb(1.2,5));
+    else if(r<0.5) put(S.near,w4dWad(),D.jx(),y,D.zb(1.2,5.2));
+    else if(r<0.62) put(S.flora,w4dGrass(R,TH.cap),D.jx(),y,D.zb(1.2,5.4),1);
+    const f=R(), zf=D.zf();
+    if(f<0.1) put(S.near,w4dTack(pick(R,w4Card)),D.jx(),y,zf);
+    else if(f<0.16) put(S.near,w4dEraser(),D.jx(),y,zf);
+    else if(f<0.21) put(S.near,w4dClip(),D.jx(),y,zf);
+    else if(f<0.36) put(S.flora,w4dGrass(R,TH.cap),D.jx(),y,zf,1);
+  }
+};
+
+/* ---------- the levels ---------- */
+/* 4-1: Pop-Up Foothills, on a white page in the morning. The letter balance, sticky tape, paper lanterns and the first
+   swing over the ink; a crumbling paper bridge after the flag post; a pipe down to a filing room. */
+function w4l1(){
+  const B=LevelBuilder(250,'paper');
+  B.room(0,219).room(224,249,0,15,true).start(6,2);
+  B.ground(0,70).ground(80,95).ground(110,150).ground(163,219);
+  /* for Blorp: a pencil of a pillar behind the start, with nothing to kick off */
+  B.fill(0,2,1,12,HARD).coins(0,13,2).coinCol(0,14,1);
+  B.coins(9,3,3).row(13,5,'?M?').enemy('gloop',18);
+  /* the letter balance: one pan down, the other up, and up again to the shelf; the first twinkle hangs between them */
+  B.sign(21,'A letter balance! Stand on one pan and it sinks as the other rises. Jump across to climb.');
+  B.scales(24,4,29,4,3,2).ground(33,52,8).twinkle(27,9).coins(24,7,3).coins(29,9,3);
+  B.row(38,12,'?B?').enemy('paperHopper',44,8).enemy('swoop',49,13,{span:8});
+  /* sticky tape: two strips to kick up between, a ruler at the top, and the second twinkle above it */
+  B.sign(55,'Sticky tape! Slow to walk on, but slide down it and you hardly slip. Kick up between the strips.');
+  B.sticky(57,5,57,12).sticky(61,5,61,12).row(58,12,'===').twinkle(59,14).coinCol(59,5,5);
+  B.enemy('gloop',66);
+  /* lanterns over the ink */
+  B.sign(68,'Paper lanterns fold away when you bounce on them. Use them to cross.');
+  B.enemy('paperLantern',73,2.8).enemy('paperLantern',76.5,3).arc(72,6,7);
+  B.enemy('paperHopper',86);
+  /* the first swing */
+  B.sign(91,'A paper swing! Hop on as it comes near, ride it across, and jump off at the far end.');
+  B.plat(100,3,3,'s',6,1.2).coins(100,6,3);
+  B.checkpoint(113);
+  B.row(118,5,'B?B?B').enemy('gloop',122).enemy('stack',128);
+  /* for Tumble: a card box with a cracked door, and coins inside */
+  B.fill(134,2,140,5,HARD).clear(135,2,139,3).cracked(134,2,134,3).coinBox(135,2,139,3);
+  B.row(144,6,'?').enemy('paperHopper',147);
+  /* a bridge of thin paper: it gives way behind you */
+  B.row(151,1,'KKKKKKKKKKKK').coins(152,3,10).enemy('puff',157,6,{rx:3});
+  /* a pipe down to the filing room, and out again */
+  B.warp(168,2,'w1a').enemy('gloop',173).warp(178,3,'w1b',true);
+  B.row(182,5,'BFB').enemy('paperHopper',186);
+  B.stairs(190,6).fill(196,2,196,7,HARD);
+  B.goal(202);
+  /* the filing room: a letter balance up to a shelf, and the third twinkle on it */
+  B.fill(220,2,223,15,GROUND).ground(224,249).fill(224,2,224,15,HARD).fill(249,2,249,15,HARD);
+  B.warp(226,2,'w1a',true).warp(245,2,'w1b').coinBox(229,2,233,3);
+  B.scales(234,4,238,4,3,2).row(241,8,'===').twinkle(242,10).coins(241,9,3).coinCol(236,7,3);
+  return B.L;
+}
+
+/* 4-2: The Cutting Room, on coloured card in the afternoon. Scissors on their tracks, paper spiders round their blocks,
+   rubber stamps over sticky tape, and a cracked floor with a cellar under it. */
+function w4l2(){
+  const B=LevelBuilder(232,'paper');
+  B.ground(0,48).ground(53,100).ground(106,160).ground(175,231);
+  B.coins(5,3,3).row(9,5,'?N?').enemy('gloop',14);
+  /* scissors: one along the floor, one up and down */
+  B.sign(17,'Scissors! They snip to and fro along their track. Keep clear of the blades.');
+  B.enemy('saw',22,2.1,{rx:6,sp:1.1}).coins(22,5,6);
+  B.enemy('saw',33,6,{ry:-3.8,sp:1.3});
+  B.row(37,5,'B?B').twinkle(38,9);
+  /* the first paper spider */
+  B.sign(41,'A paper spider creeps right round its block. Its back is all points: never land on it.');
+  B.row(44,5,'HHH').enemy('skitter',45,6);
+  /* stamps */
+  B.enemy('paperStamp',58,7).enemy('paperStamp',63,7).coins(57,11,2).coins(62,11,2);
+  /* for Pogo: a ruler seven up, and a life above it */
+  B.row(70,8,'===').coins(70,9,3).row(71,12,'L');
+  B.enemy('paperHopper',76).row(80,5,'?B?B?');
+  /* up onto a desk with sticky tape across it, and a stamp over the tape */
+  B.fill(86,2,87,4,HARD).ground(88,100,7).sticky(92,6,96,6).enemy('paperStamp',94,11).coins(91,8,7);
+  B.checkpoint(110);
+  /* a cracked floor: pound through to the cellar, where the third twinkle is; out by the shaft at the far end */
+  B.sign(113,'Cracked paper! Pound it from above with {down} to break through.');
+  B.stairs(116,4).ground(120,140,6).clear(124,2,136,4).cracked(126,5,127,5).clear(135,5,136,5).fill(136,2,136,3,HARD).twinkle(130,2).coins(128,2,5).enemy('gloop',132,6);
+  B.stairs(141,4,-1);
+  /* for Pip (and Pogo): a ruler far out from the end of the desk */
+  B.row(153,8,'===').coins(153,9,3);
+  B.enemy('paperHopper',148).row(150,5,'?');
+  /* a ruler bridge over the ink, with scissors snipping across it; the second twinkle is in their path */
+  B.row(161,3,'==============').coins(162,4,3).coins(170,4,3);
+  B.enemy('saw',164,7,{rx:8,sp:0.9}).twinkle(168,7);
+  B.enemy('swoop',186,10,{span:9}).row(180,5,'?M?');
+  B.row(190,6,'HH').enemy('skitter',190,7).enemy('gloop',196);
+  B.stairs(198,6).fill(204,2,204,7,HARD);
+  B.goal(210);
+  return B.L;
+}
+
+/* 4-3: Desk-Fan Drafts, on newsprint. A tall level: fans to ride up the cliffs, a flock of paper planes, the candyfloss
+   and a draught too gentle for anyone but a glider, then fans set in the ink to cross it by. */
+function w4l3(){
+  const B=LevelBuilder(252,'paper',22);
+  B.room(0,221).room(226,251,0,21,true);
+  B.ground(0,40).ground(34,48,9).ground(65,78,9).ground(75,95,15).ground(96,150).ground(169,221);
+  B.coins(5,3,3).row(9,5,'?F?').enemy('gloop',14);
+  /* for Pogo: a ruler seven up */
+  B.row(22,8,'===').coins(22,9,3);
+  /* the first fan */
+  B.sign(27,'A desk fan! Its draught lifts anyone a little, and a glider a long way. With candyfloss, hold {jump} to glide.');
+  B.wind(31,2,32,10,0,125).coinCol(31,4,6);
+  B.enemy('gloop',40,9).row(38,13,'?B?');
+  /* paper planes across the gap */
+  B.sign(45,'Paper planes! Land on one for a bounce, and on the next, and the next.',9);
+  B.flock(47,66,11,1.6,-1,0.5);
+  /* a second fan, up the cliff to the top of the page */
+  B.wind(72,9,73,15,0,125).coinCol(72,11,4);
+  B.twinkle(84,19).row(79,19,'?M?').enemy('swoop',91,19,{span:8}).enemy('paperHopper',88,15);
+  /* for gliders only: a ruler far out from the cliff, with coins and a life */
+  B.row(108,14,'===').coins(108,15,3).row(109,18,'L');
+  B.enemy('gloop',100).enemy('paperHopper',104);
+  /* a draught too gentle to lift anyone but a glider: the second twinkle floats at the top of it */
+  B.sign(112,'Some fans only stir the air. Glide into them.');
+  B.wind(116,2,118,15,0,60).twinkle(117,15,'fluff').coinCol(117,6,4);
+  B.checkpoint(124);
+  /* for Blorp: a pencil standing on nothing, coins on top */
+  B.fill(130,5,130,17,HARD).coinCol(130,18,3);
+  /* a wall, and a fan beside it */
+  B.wind(137,2,138,12,0,125).coinCol(137,4,6).fill(140,2,141,10,HARD).enemy('paperHopper',146);
+  /* fans set in the ink, to hop across by */
+  B.fill(156,0,157,1,HARD).wind(156,2,157,8,0,125).fill(162,0,163,1,HARD).wind(162,2,163,8,0,125).coins(156,9,2).coins(162,9,2);
+  B.warp(176,2,'w3a').enemy('paperStamp',181,8).warp(186,3,'w3b',true);
+  B.row(189,5,'?B?');
+  B.stairs(192,6).fill(198,2,198,7,HARD);
+  B.goal(204);
+  /* the fan room: a fan up to a high ruler, and the third twinkle on it */
+  B.fill(222,2,225,21,GROUND).ground(226,251).fill(226,2,226,21,HARD).fill(251,2,251,21,HARD);
+  B.warp(228,2,'w3a',true).warp(247,2,'w3b').coinBox(238,2,243,3);
+  B.wind(233,2,234,13,0,125).coinCol(233,4,8).row(236,12,'===').twinkle(237,14).coins(236,13,3);
+  return B.L;
+}
+
+/* 4-4: Blueprint Bridges. Over the ink almost all the way: ruler bridges with scissors on them, letter balances hung
+   over the pit, two swings one after the other, and a crumbling bridge under a paper cloud. */
+function w4l4(){
+  const B=LevelBuilder(248,'paper');
+  B.room(0,217).room(222,247,0,15,true);
+  B.ground(0,30).ground(45,60).ground(74,94).ground(118,150).ground(167,217);
+  B.coins(4,3,3).row(8,5,'?M?').enemy('paperHopper',14).enemy('puff',22,6,{rx:3});
+  /* a ruler bridge, scissors running along it, and the first twinkle in plain sight above */
+  B.row(31,1,'==============').enemy('saw',33,2.1,{rx:9,sp:0.8}).twinkle(38,5).coins(33,4,3);
+  B.row(49,5,'B?B').enemy('gloop',54);
+  /* a letter balance hung over the ink */
+  B.scales(62,3,68,3,3,1.5).ground(74,94,5).coins(62,5,3).coins(68,7,3);
+  B.enemy('paperStamp',82,10).enemy('paperHopper',89,5);
+  /* two swings: Pip's coins far out between them, and the second twinkle above */
+  B.plat(99,3,3,'s',6,1.2).plat(109,3,3,'s',6,1.2,1.6).coins(102,4,3).twinkle(106,9);
+  B.checkpoint(122);
+  B.row(126,5,'B?B').enemy('gloop',129);
+  B.row(133,6,'HH').enemy('skitter',133,7);
+  /* for Tumble: a card box with a cracked door on its far side */
+  B.fill(140,2,146,5,HARD).clear(141,2,145,3).cracked(146,2,146,3).coinBox(141,2,145,3).row(142,9,'?');
+  /* a long crumbling bridge, a paper cloud to bounce off above it */
+  B.row(151,1,'KKKKKKKKKKKKKKKK').coins(152,3,14).enemy('puff',159,6,{rx:4});
+  B.warp(172,2,'w4a').enemy('paperHopper',177).warp(182,3,'w4b',true);
+  B.row(185,5,'?O?');
+  B.stairs(188,6).fill(194,2,194,7,HARD);
+  B.goal(200);
+  /* the drawing office: kick up between two strips of tape for the third twinkle */
+  B.fill(218,2,221,15,GROUND).ground(222,247).fill(222,2,222,15,HARD).fill(247,2,247,15,HARD);
+  B.warp(224,2,'w4a',true).warp(243,2,'w4b').coinBox(237,2,240,3);
+  B.sticky(229,5,229,12).sticky(233,5,233,12).row(230,12,'===').twinkle(231,14).coinCol(231,5,5);
+  return B.L;
+}
+
+/* 4-5: Crumple's Crease, at night under cut-out stars. A last walk over everything the peaks have shown, then a pipe
+   down into the paper dragon's den. */
+function w4l5(){
+  const B=LevelBuilder(194,'paper');
+  B.ground(0,30).ground(41,60).ground(75,193);
+  B.coins(5,3,3).row(9,5,'?M?').enemy('paperHopper',15).enemy('gloop',22);
+  B.enemy('paperLantern',33,2.8).enemy('paperLantern',37,3).arc(32,6,6);
+  /* the first twinkle, in plain sight over a ruler */
+  B.row(46,5,'===').twinkle(47,8).enemy('paperHopper',53).enemy('saw',57,5,{ry:-2.9,sp:1.2});
+  /* for Pogo: a ruler seven up */
+  B.row(42,8,'==').coins(42,9,2);
+  B.plat(65,3,3,'s',6,1.2).coins(65,6,3);
+  B.checkpoint(80);
+  /* a letter balance to the shelf; the second twinkle hangs over the risen pan */
+  B.scales(86,4,91,4,3,2).ground(95,110,8).twinkle(92,10).enemy('swoop',106,12,{span:8});
+  B.enemy('paperStamp',118,7).enemy('saw',124,2.1,{rx:4,sp:1});
+  /* a cracked floor, and the third twinkle in the cellar */
+  B.stairs(127,3).ground(130,142,5).clear(131,2,140,3).cracked(133,4,134,4).clear(139,4,140,4).fill(140,2,140,2,HARD).twinkle(136,2).coins(132,2,4);
+  B.stairs(143,3,-1);
+  /* for Tumble: a cracked wall with coins behind */
+  B.cracked(147,2,147,3).fill(147,4,152,4,HARD).fill(152,2,152,3,HARD).coinBox(148,2,151,3);
+  B.sign(154,'Crumple\'s den. Jump his low swoops, stay under his high ones, and stomp him when he lies flat.');
+  B.warp(155,2,'w5in');
+  /* the den: walls to the top, the pipe out at the left, the dragon in the middle */
+  B.fill(158,2,159,15,HARD).fill(191,2,192,15,HARD).warp(160,2,'w5in',true);
+  B.boss(178,163,189,9,'crumple');
+  return B.L;
+}
+
+/* ---------- the island on the map ---------- */
+/* a giant origami crane on a stack of books, and its wings */
+function w4mpBooks(){ const b=[]; const cs=['#e8574a','#5a8fe0','#f6cf4a','#6cc47a']; for(let i=0;i<4;i++){ const w=20-i*2.4, d=16-i*1.6, y=i*2.2; b.push([-w/2,y,-d/2,w,2.2,d,cs[i]],[-w/2+0.5,y+0.3,d/2,w-1,1.6,0.15,'#fbf8f1']); } return b; }
+function w4mpCrane(){ const c='#fbf8f1',d='#e2dccf',p='#f58fb3',k='#2c2447', b=[];
+  /* body: a diamond of folded paper */
+  for(let i=0;i<5;i++){ const w=12-Math.abs(i-2)*3.2, h=1.6; b.push([-w/2,i*h,-3,w/2,h,6,c],[0,i*h,-3,w/2,h,6,d]); }
+  /* the neck rising to the right, the head bent over; the tail rising to the left */
+  for(let i=0;i<8;i++) b.push([4+i*0.9,4+i*1.8,-0.8,1.6,1.9,1.6,i%2?c:d],[-5.6-i*0.9,4+i*1.8,-0.8,1.6,1.9,1.6,i%2?d:c]);
+  b.push([10.4,18.4,-0.9,3.6,1.6,1.8,c],[13.6,17.8,-0.5,2.2,1,1,p],[11.4,19,0.92,0.6,0.6,0.1,k],[-13.6,18.4,-0.6,2,3,1.2,d]);
+  /* the wings: folded plates stepping up and out to either side, in a V */
+  for(let i=0;i<7;i++){ const w=11-i*1.3, y=5+i*1.7, o=2.4+i*1.5; b.push([-w/2,y,o,w,1.2,1.6,i%2?d:c],[-w/2,y,-o-1.6,w,1.2,1.6,i%2?c:d]); }
+  b.push([-1,17,12.4,2,1,1.4,p],[-1,17,-13.8,2,1,1.4,p]);
+  return b; }
+defWorld({name:'Papercraft Peaks',theme:'paper',levels:[w4l1,w4l2,w4l3,w4l4,w4l5],
+  map:{
+    /* flat sheets of cream paper, green card on the low ground, folded coloured card on the heights */
+    ground:(h,p)=>[h>=4?(p<0.5?['#f6cf4a','#f2c23a']:['#f58fb3','#ef80a8']):p<0.25?['#fbf8f1','#f1ead8']:['#7ccf86','#72c47c'],['#f1e6cf','#e2d4b8']],
+    pond:['#4a5aa8','#2c3566','#1d2452'],
+    scatter(M,c){ const r=c.r;
+      if(r<0.1&&c.clear(2.2)) M.put(M.flora,w4dTree(c.R,pick(c.R,['#6cc47a','#4fae9a','#3fb8b0','#8ac06a'])),c.x,c.y,c.z,0.6,0.2);
+      else if(r<0.15&&c.clear(2.6)) M.put(M.land,w4dPencil(pick(c.R,w4Card),c.R),c.x,c.y,c.z,0.55);
+      else if(r<0.19&&c.clear(1.6)){ M.put(M.land,w4dHouse(pick(c.R,w4Card)),c.x,c.y,c.z,0.45); if(c.r2<0.3) M.lamp(c.x,c.y+0.5,c.z+0.4,0xffd27a,0.9,4); }
+      else if(r<0.23){ M.put(M.land,w4dLantern(pick(c.R,w4LanternCols)),c.x,c.y,c.z,0.6); M.glow.push([c.x+0.1,c.y+0.42,c.z-0.05,0.2,0.18,0.18,'#ffe9a0']); }
+      else if(r<0.36) M.put(M.flora,w4dFlower(pick(c.R,w4Card)),c.x,c.y,c.z,0.75,1);
+      else if(r<0.42) M.put(M.land,w4dBooks(c.R),c.x,c.y,c.z,0.5);
+      else if(r<0.46) M.put(M.land,r<0.44?w4dFox():w4dRabbit(),c.x,c.y,c.z,0.7);
+      if(r>0.92) M.mote({kind:1,x:c.x,y:c.y+0.5+c.r2*0.6,z:c.z,col:pick(c.R,['#fbf8f1','#f6cf4a','#f58fb3']),size:0.05,span:0.8,rate:0.2+c.r2*0.2}); },
+    /* the crane, bobbing a little on its books */
+    landmark(M,x,y,z){ M.put(M.land,w4mpBooks(),x,y,z,1); const cr=M.part(w4mpCrane(),x,y+8.8*S8+0.15,z,1.5);
+      M.bob(cr,0.1,0.7,0.04); M.lamp(x,y+1.4,z+1.6,0xfff1c8,1.1,6); }
+  }});
 /* ================= World 1: Blossom Bluffs ================= */
 /* A garden on a hillside in spring: cherry trees shedding petals, red gates, stone lanterns, a river far below. The
    world that teaches the moves, old and new: drums to bounce on, a fountain to ride, the sunbloom and its dash. A fall
@@ -3912,7 +5435,7 @@ function mpPagoda(){ const w='#f4e9dc',r='#c93d3d',d='#8a2630',k='#5f372b', b=[[
   for(let i=0;i<4;i++){ const s=14-i*2.6, y=1.2+i*6.2; b.push([-s/2,y,-s/2,s,4.2,s,w],[-s/2-2,y+4.2,-s/2-2,s+4,1,s+4,r],[-s/2-1,y+5.2,-s/2-1,s+2,1,s+2,d],[-1,y+0.6,s/2,2,2.6,0.2,k]); }
   b.push([-0.4,26,-0.4,0.8,5,0.8,'#ffc928'],[-1,28,-1,2,0.6,2,'#ffc928']); return b; }
 function mpPagodaGlow(){ const b=[]; for(let i=0;i<4;i++){ const s=14-i*2.6, y=1.2+i*6.2; b.push([-s/2+1,y+1.2,s/2+0.05,1.6,2,0.15,'#ffe9a0'],[s/2-2.6,y+1.2,s/2+0.05,1.6,2,0.15,'#ffe9a0']); } return b; }
-defWorld({name:'Blossom Bluffs',theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2],
+const wTestWorld=({name:'Blossom Bluffs',theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2],
   map:{
     /* lawn, with drifts of fallen petals on the terrace */
     ground:(h,p)=>[h>=4&&p<0.4?['#ffc7df','#ffb8d6']:p<0.25?['#a2e88a','#98de80']:['#7fd66a','#74cc60'],['#b9845a','#a97650']],
@@ -3930,8 +5453,10 @@ defWorld({name:'Blossom Bluffs',theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2]
     landmark(M,x,y,z){ M.put(M.land,mpPagoda(),x,y,z,1); M.put(M.glow,mpPagodaGlow(),x,y,z,1); M.lamp(x,y+1.2,z+1.6,0xffd27a,1.5,7); }
   }});
 
-/* stand-ins, so the tools have twelve worlds to work with while the real ones are written */
-for(let i=2;i<=12;i++) defWorld({name:'Test World '+i,theme:'bluffs',levels:[wTl2,wTl2,wTl2,wTl2,wTl2]});
+/* TEMPORARY: while the real worlds are being written, this file loads last and puts a stand-in wherever one is missing,
+   so that every world sits at its own place on the map. */
+{ const WANT=['prairie','toybox','bay','paper','suds','beanstalk','canyon','glacier','scrap','museum','pillow','roost'], have=WORLDS.slice(); WORLDS.length=0;
+  WANT.forEach((t,i)=>{ const w=have.find(q=>q.theme===t); WORLDS.push(w||{name:'Test World '+(i+1),theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2]}); }); }
 /* ================= the world map: the island, the route and the rules of walking ================= */
 finishWorlds();
 /* Nothing in this file draws. The island is a grid of voxel columns, MAP_W cells west to east and MAP_D north to south,
