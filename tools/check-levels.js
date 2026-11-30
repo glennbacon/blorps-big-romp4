@@ -41,7 +41,7 @@ function harness(){
   bumpBlock=function(tx,ty,above){ if(knocks&&!above) knocks.push([tx,ty]); return bump0(tx,ty,above); };
 
   function snap(){
-    const p=Object.assign({},player); p.riding=player.riding?plats.indexOf(player.riding):-1; p.warp=player.warp?Object.assign({},player.warp):null; p.pod=player.pod?Object.assign({},player.pod):null;
+    const p=Object.assign({},player); p.riding=player.riding?plats.indexOf(player.riding):-1; p.cartOn=player.cartOn?plats.indexOf(player.cartOn):-1; p.warp=player.warp?Object.assign({},player.warp):null; p.pod=player.pod?Object.assign({},player.pod):null;
     if(!lastTiles||!same(lastTiles,tiles)) lastTiles=tiles.slice();
     const cr=new Map(); for(const [k,c] of crumbles) cr.set(k,Object.assign({},c));
     return {p,inp:Object.assign({},input),g:Object.assign({},G,{twinkles:G.twinkles.slice()}),tiles:lastTiles,multi:new Map(multi),cr,th:new Set(togHold),sw:swOn,room:L.rooms.indexOf(room),
@@ -51,7 +51,7 @@ function harness(){
       cam:[camX,camY,camLead,focusY],seed,time:simT};
   }
   function restore(s){
-    Object.assign(player,s.p); player.riding=s.p.riding>=0?plats[s.p.riding]:null; player.warp=s.p.warp?Object.assign({},s.p.warp):null; player.pod=s.p.pod?Object.assign({},s.p.pod):null;
+    Object.assign(player,s.p); player.riding=s.p.riding>=0?plats[s.p.riding]:null; player.cartOn=s.p.cartOn>=0?plats[s.p.cartOn]:null; player.warp=s.p.warp?Object.assign({},s.p.warp):null; player.pod=s.p.pod?Object.assign({},s.p.pod):null;
     Object.assign(input,s.inp); Object.assign(G,s.g); G.twinkles=s.g.twinkles.slice();
     tiles.set(s.tiles); lastTiles=s.tiles;
     multi.clear(); for(const [k,v] of s.multi) multi.set(k,v);

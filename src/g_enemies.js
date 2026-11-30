@@ -64,7 +64,8 @@ function explode(x,y){
   sfx.explode(); shake(0.4); flash(0.22); ring(x,y-0.3,'#ffd23e',3.6,0.4); burst(x,y,'#ff7a1f',14,8,0.2,0.6,true); burst(x,y,'#ffe14d',10,6,0.16,0.5,true); burst(x,y,'#3a2a55',8,5,0.2,0.7);
   for(const o of enemies){ if(!o.active||o.dead||o.gone) continue; const b=hitBox(o); if(!b) continue;
     if(Math.abs(o.x-x)<2.2+o.w/2&&b[0]<y+2.2&&b[0]+b[1]>y-2.2){ if(o.K.boss) damageBoss(o,3); else if(!o.K.heavy){ killEnemy(o,'flip',sgn(o.x-x)); addScore(500,o.x,b[0]+b[1]); } } }
-  for(let ty=Math.floor(y-1.6);ty<=Math.floor(y+1.6);ty++) for(let tx=Math.floor(x-1.6);tx<=Math.floor(x+1.6);tx++) if(tileAt(tx,ty)===BRICK&&!L.contents.get(ty*W+tx)) breakBrick(tx,ty);
+  for(let ty=Math.floor(y-1.6);ty<=Math.floor(y+1.6);ty++) for(let tx=Math.floor(x-1.6);tx<=Math.floor(x+1.6);tx++){ const id=tileAt(tx,ty);
+    if(id===BRICK&&!L.contents.get(ty*W+tx)) breakBrick(tx,ty); else if(id===CRACK) breakBrick(tx,ty,TH.crack||CRACK_COLS); } /* a blast breaks cracked blocks as well as bricks */
   const p=player; if(Math.abs(p.x-x)<1.9&&p.y<y+1.9&&p.y+p.h>y-1.9) hurtPlayer();
 }
 

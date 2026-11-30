@@ -18,7 +18,7 @@ const player={x:3.5,y:2,vx:0,vy:0,w:0.7,h:0.9,form:0,prevForm:0,face:1,onGround:
   walkPh:0,idleT:0,combo:0,riding:null,gHold:28.125,gFall:98.4,airMax:WALK_MAX,springHold:false,growT:0,fireCool:0,skid:false,squash:0,
   swim:false,stroke:0,wall:0,wallSide:0,wallT:0,wallLock:0,pound:0,poundT:0,airJumps:0,glide:false,warp:null,pod:null,launchT:0,dustT:0,flapT:0,
   dash:0,dashDir:1,dashCool:0,dashUsed:false,sticky:false,geyser:false,
-  flut:0,flutUsed:false,roll:0,rollDir:1,rollCool:0,boostT:0,plain:false};
+  flut:0,flutUsed:false,roll:0,rollDir:1,rollCool:0,boostT:0,cartOn:null,plain:false};
 /* is the hero playing this one? `plain` is for the level check, which plays with nobody's special move */
 const heroIs=n=>!player.plain&&G.hero===n;
 const COMBO=[100,200,400,800,1000,2000,4000,8000];
@@ -30,7 +30,7 @@ function resetPlayer(x,y){
   p.walkPh=0; p.idleT=0; p.combo=0; p.riding=null; p.springHold=false; p.growT=0; p.fireCool=0; p.skid=false; p.squash=0; p.gHold=28.125; p.gFall=98.4; p.airMax=WALK_MAX;
   p.swim=false; p.stroke=0; p.wall=0; p.wallSide=0; p.wallT=0; p.wallLock=0; p.pound=0; p.poundT=0; p.airJumps=0; p.glide=false; p.warp=null; p.pod=null; p.launchT=0; p.dustT=0; p.flapT=0;
   p.dash=0; p.dashDir=1; p.dashCool=0; p.dashUsed=false; p.sticky=false; p.geyser=false;
-  p.flut=0; p.flutUsed=false; p.roll=0; p.rollDir=1; p.rollCool=0; p.boostT=0; airReset();
+  p.flut=0; p.flutUsed=false; p.roll=0; p.rollDir=1; p.rollCool=0; p.boostT=0; p.cartOn=null; airReset();
   setSize(); proot.visible=true; proot.rotation.set(0,0.95,0); camLead=1.5; focusY=y; setRoom();
 }
 /* the room Blorp is in; false if it has not changed */
@@ -162,9 +162,11 @@ function doJump(){
   else if(sp<8.67){ p.vy=15.5; p.gHold=26.37; p.gFall=84.4; }
   else { p.vy=19; p.gHold=35.16; p.gFall=126.6; }
   if(p.sticky){ p.vy*=0.74; sfx.squelch(); } /* honey holds on to his feet */
+  /* a cart lends its pace to a jump made from it, so a hop straight up comes down on the cart again */
+  if(p.riding&&p.riding.ax==='r'&&p.riding.dx){ const cv=p.riding.dx/STEP; p.vx=p.vx*cv>=0?(Math.abs(p.vx)>Math.abs(cv)?p.vx:cv):p.vx+cv; p.cartOn=null; }
   p.jumping=true; p.onGround=false; p.coyote=0; p.riding=null; p.springHold=false; p.geyser=false; input.jumpBuf=0;
   /* a jump off a boost pad, or out of a roll, keeps the speed it was made at */
-  p.airMax=sp>RUN_MAX+0.5?sp:sp>WALK_MAX+0.2?RUN_MAX:WALK_MAX; sfx.jump(p.form>0); dust(p.x,p.y,2,0);
+  p.airMax=Math.max(Math.abs(p.vx),sp>RUN_MAX+0.5?sp:sp>WALK_MAX+0.2?RUN_MAX:WALK_MAX); sfx.jump(p.form>0); dust(p.x,p.y,2,0);
 }
 /* Kick off a wall: up and away, with a moment during which the stick cannot cancel it. Blorp, if he is still pushing
    at the wall, barely leaves it: he comes straight back to it higher up, and so climbs a wall all by itself. */
@@ -450,6 +452,8 @@ function updatePlayer(dt){
     if(p.x+p.w/2>pl.x+0.05&&p.x-p.w/2<pl.x+pl.w-0.05&&prevY>=pl.y-0.16-Math.max(0,pl.dy)&&p.y<=pl.y){ p.y=pl.y; landed=true; p.riding=pl; break; } }
     /* a monster frozen in a block of ice is a ledge too */
     if(!p.riding) for(const pl of ices){ if(p.x+p.w/2>pl.x+0.05&&p.x-p.w/2<pl.x+pl.w-0.05&&prevY>=pl.y-0.16&&p.y<=pl.y){ p.y=pl.y; landed=true; p.riding=pl; break; } } }
+  /* landing on a moving cart: whatever speed he shares with it is the cart's from now on, and only the rest is his */
+  if(p.cartOn!==p.riding){ const c=p.riding; if(c&&c.ax==='r'&&c.dx){ const cv=c.dx/dt; if(p.vx*cv>0) p.vx=Math.abs(p.vx)>Math.abs(cv)?p.vx-cv:0; } p.cartOn=p.riding; }
   if(landed&&!p.riding&&bounceLand()) landed=false;
   if(landed&&p.pound===2&&!p.riding&&poundLand()) landed=false;
   if(landed){
