@@ -574,7 +574,7 @@ function updateWaves(dt){
   if(any){ for(const w of waves) if(w.life<=0) world.remove(w.mesh); waves=waves.filter(w=>w.life>0); }
 }
 const SWING_MAX=0.95; /* how far a swinging ledge leans from straight down, in radians */
-const bubbleMat=seeThrough(voxMat({opacity:0.36,depthWrite:false}));
+const bubbleMat=seeThrough(voxMat({opacity:0.16,emissive:0x1a3a52,depthWrite:false}));
 function spawnPlat(d){
   const pl={x:d.x,y:d.y,w:d.w,ax:d.axis,a0:d.axis==='x'?d.x:d.y,ox:d.x,oy:d.y,range:d.range,sp:d.speed,ph:d.phase||0,t:0,u:0,dx:0,dy:0,trig:0,vy:0,off:false,i:plats.length}, w8=d.w*8, c=d.axis==='f'?[shade(TH.plat[0],0.9),shade(TH.plat[1],0.85)]:TH.plat;
   if(d.axis==='r'){ /* a cart: its rail is laid leg by leg, each a mesh of its own turned to the leg's slope */
@@ -586,6 +586,7 @@ function spawnPlat(d){
     for(const q of [pl.pts[0],pl.pts[pl.pts.length-1]]){ const m=addVox([[-1,-8,-6.4,2,3.4,12.8,'#e8504a'],[-1.3,-4.9,-6.6,2.6,0.6,13.2,'#fff2c2']],S8,MAT.vox,true); m.position.set(q[0]+(q===pl.pts[0]?-0.2:d.w+0.2),q[1],0); }
     pl.total=total; pl.mesh=addVox(mCart(w8,TH.cart),S8,MAT.vox,true); plats.push(pl); movePlat(pl,0); return; }
   if(d.axis==='b'){ pl.span=d.span; pl.lead=d.lead; pl.mesh=addVox(mBubble(),S8,bubbleMat,false); pl.mesh.renderOrder=4;
+    pl.mesh.add(new T.Mesh(geo('bubbleRing',mBubbleRing),MAT.vox));
     if(d.lead){ const sp=vmesh('spout',mSpout); sp.position.set(d.x+1,Math.floor(d.y-0.01),0); world.add(sp); }
     plats.push(pl); movePlat(pl,0); return; }
   if(d.axis==='k'){ pl.mate=d.mate; pl.mesh=addVox(mScalePan(w8,TH.scale),S8,MAT.vox,true);

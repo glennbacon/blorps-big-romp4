@@ -483,8 +483,12 @@ function mCart(w8,c){ c=c||['#e8504a','#ffd9a0','#3a2a55']; const b=[[0,-4.4,-7,
 /* a stretch of rail `len` tiles long, drawn along +x from its start: two rails on sleepers */
 function mRail(len,c){ c=c||['#8a94ab','#7d4f24']; const b=[], n=Math.max(1,Math.round(len*2));
   b.push([0,-7.2,-5.4,len*8,0.7,1,c[0]],[0,-7.2,4.4,len*8,0.7,1,c[0]]); for(let i=0;i<n;i++) b.push([(i+0.3)*len*8/n,-8,-6.4,1.4,0.8,12.8,c[1]]); return b; }
-/* a bubble to ride: a round, see-through thing two tiles wide whose top is at y 0 */
-function mBubble(){ const a='#5aa8e8',l='#d9f2ff'; return [[1,-13,-6,14,12,12,a],[2.5,-14.5,-4.5,11,15,9,a],[-0.5,-11,-4.5,17,8,9,a],[2.5,-11,-7.5,11,8,15,a],[3,-0.5,-3,10,0.5,6,l],[3,-4.4,6,2.2,2.6,0.2,l],[3,-6,6,1.2,1,0.2,l],[11,-11,6,1,1,0.2,l]]; }
+/* A bubble to ride, two tiles wide, its top at y 0: a faint see-through fill, and over it a ring and a glint or two that
+   are not see-through, which is what makes it read as a bubble against any sky. */
+function mBubble(){ const a='#cfeeff'; return [[2,-14,-3,12,12,6,a],[4,-15.4,-2,8,14.8,4,a],[0.8,-12,-2,14.4,8,4,a]]; }
+function mBubbleRing(){ const w='#f2fbff',b='#a8dcff', q=[[4.5,-1.2,7,1.2,w],[4.5,-16,7,1.2,b],[0,-11.5,1.2,7,w],[14.8,-11.5,1.2,7,b],
+    [2.4,-2.6,2.4,1.4,w],[1,-4.6,1.6,2.2,w],[11.2,-2.6,2.4,1.4,w],[13.4,-4.6,1.6,2.2,b],[2.4,-14.8,2.4,1.4,b],[1,-13.6,1.6,2.2,b],[11.2,-14.8,2.4,1.4,b],[13.4,-13.6,1.6,2.2,b]];
+  const r=q.map(k=>[k[0],k[1],-1,k[2],k[3],2,k[4]]); r.push([3.6,-6,1.2,2.4,2.6,0.3,WHITE],[3.6,-7.6,1.2,1.2,1,0.3,WHITE],[6.6,-3.8,1.2,1.1,0.9,0.3,WHITE]); return r; }
 /* a scale's pan (its top is y 0) and the wheel its rope runs over */
 function mScalePan(w8,c){ c=c||['#ffc928','#c98a00']; return [[0,-2,-7,w8,2,14,c[0]],[0.6,-3,-6,w8-1.2,1,12,c[1]],[1,-0.2,-6,w8-2,0.3,12,shade(c[0],1.15)],[0,-2,7,w8,0.6,0.2,c[1]]]; }
 function mPulley(){ const c='#8a94ab',d='#5a6a96'; return [[-3,-3,-1,6,6,2,c],[-2,-4,-1,4,8,2,c],[-4,-2,-1,8,4,2,c],[-1,-1,-1.4,2,2,2.8,d]]; }
