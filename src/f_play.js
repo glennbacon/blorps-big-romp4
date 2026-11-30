@@ -211,7 +211,7 @@ function shoot(){
 function throwSnow(){
   const p=player; if(shots.length>=2) return;
   p.fireCool=0.28; const m=vmesh('snowball',mSnowball); m.scale.setScalar(0.62); world.add(m);
-  shots.push({x:p.x+p.face*0.45,y:p.y+p.h*0.62,vx:p.face*10.5+p.vx*0.3,vy:5.5,life:2.5,mesh:m,snow:true}); sfx.snow();
+  shots.push({x:p.x+p.face*0.45,y:p.y+p.h*0.62,vx:p.face*11.5+p.vx*0.3,vy:7.5,life:2.5,mesh:m,snow:true}); sfx.snow();
 }
 /* Tumble rolls up. He needs some speed to do it, and keeps rolling until it runs out, he jumps, or he meets a wall. */
 function startRoll(){
