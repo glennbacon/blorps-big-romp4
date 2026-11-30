@@ -202,6 +202,8 @@ Characters for `row`:
 | `R` | Red block (solid until the switch is hit) | `Y` | Sticky block |
 | `U` | Blue block (solid after) | | |
 
+Only ground, hard block, ice, belts, boost pads, sticky and bouncy blocks may sit in the two rows under the walking surface (rows 0 and 1), with a one-way ledge or a crumbling block allowed in row 1. A red or blue bridge over a pit therefore goes at row 2 or higher. The level check says so if anything else is down there.
+
 Everything the builder can do:
 
 | Call | What it makes |

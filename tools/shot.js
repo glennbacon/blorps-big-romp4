@@ -30,7 +30,10 @@ if(!out||!what){ console.error('usage: node tools/shot.js out.png <level label |
   await page.goto('file://'+path.resolve(__dirname,'..','index.html')+'?q=2');
   await page.waitForTimeout(1200);
   if(!(await page.evaluate('!!window.__romp'))){ console.error('the game did not start'+(errs.length?': '+errs[0]:'')+'. Is three.js reachable? (see THREE_JS)'); await browser.close(); process.exit(1); }
-  const shoot=async file=>{ await page.waitForTimeout(+opt.wait); await page.screenshot({path:file}); console.log('wrote '+file); };
+  /* A hero who cannot be hurt blinks, and half the pictures would miss him: so the blink is switched off for the moment of the picture. */
+  const shoot=async file=>{ if(!/\.png$/.test(file)) file+='.png'; await page.waitForTimeout(+opt.wait);
+    const inv=await page.evaluate('(()=>{ const p=__romp.player, v=p.inv; p.inv=0; return v; })()'); await page.waitForTimeout(70);
+    await page.screenshot({path:file}); await page.evaluate(`__romp.player.inv=${+inv||0}`); console.log('wrote '+file); };
   await page.evaluate(`__romp.hero(${+opt.hero})`);
   if(what==='title') await shoot(out);
   else if(what==='heroes'){ await page.click('#btn-start'); await shoot(out); }
