@@ -8422,183 +8422,1665 @@ defWorld({name:'Scrapheap Shuffle',theme:'scrap',levels:[w9l1,w9l2,w9l3,w9l4,w9l
       for(let i=0;i<3;i++) M.smoke({x:x-7.5*S8,y:y+14.6*S8,z:z+5.5*S8,col:'#b8b0a8',size:0.28,rise:1.6,drift:0.6,rate:0.22,ph:i/3});
       M.lamp(x,y+1,z+1.4,0xffa040,1.4,6); M.lamp(x+10*S8,y+4.2,z,0xff7a2e,1.1,5); }
   }});
-/* ================= World 1: Blossom Bluffs ================= */
-/* A garden on a hillside in spring: cherry trees shedding petals, red gates, stone lanterns, a river far below. The
-   world that teaches the moves, old and new: drums to bounce on, a fountain to ride, the sunbloom and its dash. A fall
-   lands in the river, which can be swum out of. */
+/* ================= World 10: Midnight Museum ================= */
+/* The great museum after closing time. Marble halls with columns and gilt-framed paintings, statues in their niches,
+   suits of armour, vases on pedestals, display cases behind velvet ropes, and moonlight falling through tall windows
+   onto a chequered floor. The magpie has been here too: the planetarium dome is empty, and there is not a star in the
+   sky outside. Every level is dark, lit by brass lamps, lanterns on chains, the moon and whatever glows, and the
+   exhibits do not stay put once the doors are locked.
+   It is the first world to show dark levels, ghosts, Mimics, Rattles, Wisps and Smudge the shadow, and it has three
+   creatures of its own: Sir Clank, a suit of armour who creeps up while the hero's back is turned and freezes with his
+   visor up when caught; the Spitting Image, a grumpy portrait who spits paint; and the Urnie, a vase that is not.
+   Alarm beams on timers and switches guard the armoury, keys open locked galleries, secret rooms hide behind
+   paintings, and the old floorboards give way. In the great hall waits Rex Rattle, the tyrannosaur skeleton. */
 
 /* ---------- the tune ---------- */
 /* @song */
-/* G major, on five notes, in no hurry: a plucked koto carries the tune in the middle of its range over a second koto's
-   ripples, a flute holds long notes a little above, and two drums and a wood block keep time. */
-SONGS.bluffs=(()=>{
-  const h='D4 . E4 G4 A4 - G4 E4  D4 - B3 . D4 - . .  E4 . G4 A4 B4 - A4 G4  A4 - E4 . G4 - . . ';
-  const a=h+'B4 . A4 G4 E4 - G4 A4  B4 - D5 . B4 - . .  A4 . G4 E4 D4 - E4 G4  A4 - - . D4 E4 G4 A4 ';
-  const a2=h+'B4 . D5 E5 D5 - B4 A4  G4 - A4 . B4 - . .  A4 . G4 E4 D4 . E4 .  G4 - - . . D4 E4 G4 ';
-  const b='E5 - - D5 B4 - A4 .  G4 - A4 - B4 - - .  D5 - - B4 A4 - G4 .  E4 - G4 - A4 - - .  E5 - - D5 B4 - D5 .  E5 - G5 - E5 - - .  D5 . B4 . A4 . G4 .  A4 - - - D4 E4 G4 A4 ';
-  const ch='G G Em Em C C D D  G G Em Em C D G G  C C G G Am Am D D7  G G Em Em C D G G';
-  return song({key:'G major',bpm:122,ec:0.75,fb:0.3},
-    [{w:'triangle',v:0.13,h:3,g:0.85,lp:[7,1.6],e:1,r:0.3,pan:-0.15},a+a2+b+a2],
-    [{w:'triangle',v:0.055,h:2,g:0.5,pan:0.3},musArp(ch,8,'1 5 8 5 3^ 5 8 5','G3')],
-    [{w:'sine',v:0.045,vib:14,s:0.9,a:0.1,g:1,r:0.6,pan:0.2},musArp(ch,8,'3 - - - 5 - - -','D4')],
-    [{w:'triangle',v:0.24,g:0.8},musArp(ch,8,'1 . . 5 1 . 5 .','E2')],
-    [{dr:1,v:0.8},'l . r . m . r r  l . r w m . m . '.repeat(15)+'l . r . m . r r  l l m m l m w w']);
+/* "Tiptoe Through the Exhibits". A minor, with the raised seventh (G sharp) for a creak of suspense: a plucked
+   harpsichord carries the tune in short staccato steps, a music-box celesta answers on the off-beats, a soft museum
+   organ holds the chords far back in the room, a pizzicato bass sneaks along underneath, and the drums are a clock's
+   tick and tock with a rim click, a little swung. The middle eight climbs out of the shadows on long notes. */
+SONGS.museum=(()=>{
+  const h='A4 . C5 . E5 . D5 C5  B4 . . A4 G#4 - A4 .  D5 . F5 . A5 . G5 F5  E5 - - . G#4 . B4 . ';
+  const a=h+'C5 . B4 . A4 . E5 .  F5 . E5 . D5 . C5 .  B4 . D5 . F5 - E5 D5  E5 - - - . . . . ';
+  const a2=h+'C5 . E5 . A5 . G#5 .  A5 . F5 . C5 . A4 .  B4 . G#4 . E4 . B4 .  A4 - - - . . . . ';
+  const b='C6 - - A5 F5 - A5 .  C6 - A5 - G5 - F5 .  E5 - - G5 C6 - G5 .  E5 - D5 - C5 - - .  D5 - F5 - A5 - D6 -  C6 - A5 - F5 - D5 .  E5 - G#5 - B5 - D6 -  B5 - G#5 - E5 - . . ';
+  const ch='Am Am Dm E Am F Dm E  Am Am Dm E Am F E Am  F F C C Dm Dm E7 E7  Am Am Dm E Am F E Am';
+  const d='kT . t . nT . t . ', d2='kT . t . nT . t r ';
+  const drums=(d+d2).repeat(8)+'xkT . t . nT . t . '+d2+(d+d2).repeat(3)+(d+d2).repeat(3)+d+'k . m m l . l . ';
+  return song({key:'A minor',bpm:116,sw:0.12,ec:0.75,fb:0.36},
+    [{w:'square',v:0.055,lp:[5,1.1],g:0.55,e:1,r:0.35,pan:-0.12},a+a2+b+a2],
+    [{w:'triangle',v:0.04,h:4,g:0.4,e:1,r:0.5,pan:0.35},musArp(ch,8,'. 5 . 8 . 3^ . 5','A3')],
+    [{w:'sine',v:0.032,a:0.12,s:0.9,g:1,h:2,vib:5,r:0.75,pan:0.2},musChord(ch,8,'x - - - - - - -','A3')],
+    [{w:'triangle',v:0.22,g:0.32,lp:[3,0.8]},musArp(ch,8,'1 . 5 . 8 . 5 .','E2')],
+    [{dr:1,v:0.7},drums]);
+})();
+/* @endsong */
+
+/* ---------- colours ---------- */
+const w10G='#d4a640', w10GD='#9a7224', w10GL='#f6d98a', w10M='#e8e1d1', w10MD='#bdb39e', w10ML='#f8f4ea', w10Iron='#1e1c2a';
+const w10Bone='#efe6cf', w10Bone2='#d9cdb0', w10Bone3='#b3a684', w10Sock='#2a2238';
+
+/* ---------- models: decor (in eighths of a tile) ---------- */
+/* a brass standard lamp; its shade is a light of its own */
+function w10dLampStand(){ return [[-1.8,0,-1.8,3.6,0.6,3.6,w10GD],[-1.2,0.6,-1.2,2.4,0.4,2.4,w10G],[-0.35,1,-0.35,0.7,10,0.7,w10G],[-0.6,5,-0.6,1.2,0.5,1.2,w10GD],[-0.8,11,-0.8,1.6,0.6,1.6,w10GD]]; }
+function w10dLampShade(c){ return [[-2.4,11.6,-2.4,4.8,2.4,4.8,c],[-1.8,14,-1.8,3.6,0.6,3.6,mixc(c,'#ffffff',0.4)]]; }
+/* a marble bust on a plinth: a hero in a laurel wreath, a lady with her hair up, or a gentleman with whiskers */
+function w10dBust(R){ const m=w10M,d=w10MD,l=w10ML, k=(R()*3)|0, b=[[-2.4,0,-2.4,4.8,0.8,4.8,d],[-1.8,0.8,-1.8,3.6,5.6,3.6,m],[-2.3,6.4,-2.3,4.6,0.6,4.6,d],[-0.6,2.4,1.85,1.2,2,0.1,w10G],
+    [-2.6,7,-1.3,5.2,1.6,2.6,m],[-1.6,8.6,-1.1,3.2,1,2.2,l],[-0.6,9.4,-0.5,1.2,1,1,m],[-1.4,10.2,-1.3,2.8,3,2.6,m],[-0.3,10.9,1.3,0.6,0.9,0.5,l],[-0.9,11.9,1.3,0.5,0.3,0.1,d],[0.4,11.9,1.3,0.5,0.3,0.1,d]];
+  if(k===0) b.push([-1.6,12.4,-1.5,3.2,0.6,3,'#8fb86a'],[-1.8,12,-0.6,0.4,0.8,1.2,'#8fb86a'],[1.4,12,-0.6,0.4,0.8,1.2,'#8fb86a']);
+  else if(k===1) b.push([-1.3,13.2,-1.2,2.6,0.8,2.4,l],[-0.8,14,-0.8,1.6,1.2,1.6,m]);
+  else b.push([-1.6,10.2,1.1,3.2,0.6,0.4,l],[-1.7,10.8,-1.2,0.4,1.6,2.2,l],[1.3,10.8,-1.2,0.4,1.6,2.2,l],[-1.4,13.2,-1.3,2.8,0.4,2.6,l]);
+  return b; }
+/* an amphora on a pedestal, with a painted band and two handles */
+function w10dVase(c){ const d=shade(c,0.7), l=mixc(c,'#ffffff',0.3), k='#2a1c14'; return [[-1.6,0,-1.6,3.2,3.4,3.2,w10MD],[-1.9,3.4,-1.9,3.8,0.4,3.8,w10M],
+  [-0.9,3.8,-0.9,1.8,0.6,1.8,d],[-1.6,4.4,-1.6,3.2,1.2,3.2,c],[-2,5.6,-2,4,2,4,c],[-2.05,6.1,-2.05,4.1,0.7,4.1,k],[-1.5,6.25,2.06,0.6,0.4,0.05,l],[0.2,6.25,2.06,0.6,0.4,0.05,l],
+  [-1.6,7.6,-1.6,3.2,0.8,3.2,c],[-0.8,8.4,-0.8,1.6,1.6,1.6,d],[-1.2,10,-1.2,2.4,0.5,2.4,c],[-2.6,7.2,-0.3,0.5,2.6,0.6,d],[2.1,7.2,-0.3,0.5,2.6,0.6,d],[-2.6,9.4,-0.3,1.2,0.4,0.6,d],[1.4,9.4,-0.3,1.2,0.4,0.6,d]]; }
+/* a display case on a wooden stand; what is inside it glows */
+function w10dCase(){ const w='#5a3520',g='#9fc4d8',gl='#cfe6f2'; return [[-4,0,-2.6,8,3.6,5.2,w],[-4.2,3.6,-2.8,8.4,0.4,5.6,'#3e2414'],[-3.8,4,-2.4,0.3,4,0.3,gl],[3.5,4,-2.4,0.3,4,0.3,gl],[-3.8,4,2.1,0.3,4,0.3,gl],[3.5,4,2.1,0.3,4,0.3,gl],
+  [-3.8,8,-2.4,7.6,0.3,4.8,gl],[-3.6,4.4,2.3,7.2,3.5,0.05,g],[-3.4,4,-0.6,2,0.5,1.6,'#c9b48a'],[1.2,4,-0.8,2.2,0.5,1.8,'#c9b48a'],[-0.5,0.8,2.65,1,0.6,0.1,w10G]]; }
+function w10dCaseGem(c){ return [[-2.8,4.5,-0.4,0.8,0.8,0.8,c],[1.8,4.5,-0.4,1,1.2,1,mixc(c,'#ffffff',0.4)],[-2.6,5.3,-0.2,0.4,0.4,0.4,mixc(c,'#ffffff',0.6)]]; }
+/* velvet ropes on brass posts */
+function w10dRopes(){ const p=[], r='#b0203a', rd='#7a1028';
+  for(const x of [-7,0,7]) p.push([x-0.5,0,-0.5,1,0.4,1,w10GD],[x-0.3,0.4,-0.3,0.6,3.4,0.6,w10G],[x-0.5,3.8,-0.5,1,0.7,1,w10GL]);
+  for(const s of [-1,1]){ const a=s<0?-6.7:0.3; p.push([a,3,-0.25,1.6,0.5,0.5,r],[a+1.5,2.4,-0.25,3.4,0.5,0.5,rd],[a+4.8,3,-0.25,1.6,0.5,0.5,r]); }
+  return p; }
+function w10dBench(){ const w='#5a3520',l='#7a4c2e',v='#8a1830'; return [[-5,2.2,-1.6,10,0.6,3.2,l],[-4.8,2.8,-1.4,9.6,0.5,2.8,v],[-4.6,0,-1.4,0.8,2.2,0.8,w],[3.8,0,-1.4,0.8,2.2,0.8,w],[-4.6,0,0.6,0.8,2.2,0.8,w],[3.8,0,0.6,0.8,2.2,0.8,w]]; }
+/* a potted palm, for the flora list */
+function w10dPalm(R){ const g='#3f8a4a',gl='#5aa85e',p='#b0603a', b=[[-1.8,0,-1.8,3.6,3,3.6,p],[-2,3,-2,4,0.6,4,shade(p,1.2)],[-0.3,3.6,-0.3,0.6,5,0.6,'#6e4a2e']];
+  for(let i=0;i<6;i++){ const a=i/6*6.283+R(), dx=Math.cos(a), dz=Math.sin(a); b.push([dx*1.8-1,8.2,dz*1.8-1,2,0.5,2,gl],[dx*3.4-0.9,7.4,dz*3.4-0.9,1.8,0.5,1.8,g],[dx*4.6-0.7,6.2,dz*4.6-0.7,1.4,0.5,1.4,g]); }
+  return b; }
+/* a little raptor's skeleton on a base */
+function w10dRaptor(){ const b=w10Bone,d=w10Bone2, k=[[-6,0,-2,12,1,4,'#4a3424'],[-5.6,1,-1.6,11.2,0.3,3.2,'#6e4c34'],[-0.2,1.3,-0.8,0.6,4,0.6,w10GD]];
+  k.push([-2,5,-0.5,4,1,1,b],[2,5.6,-0.5,1,1.4,1,b],[2.6,7,-0.6,2.6,1.4,1.2,b],[5.2,7.2,-0.5,1.2,0.8,1,d],[3.4,7.8,-0.65,0.5,0.4,1.3,w10Sock]);
+  for(let i=0;i<4;i++) k.push([-2-1.2*(i+1),5.2-0.3*i,-0.4,1,0.8,0.8,i%2?b:d]);
+  for(let i=0;i<3;i++) k.push([-1.4+i*1.1,3.4,-0.8,0.35,1.6,0.35,b],[-1.4+i*1.1,3.4,0.45,0.35,1.6,0.35,b]);
+  k.push([-1.2,1.3,-0.9,0.6,3.8,0.5,d],[0.4,1.3,0.4,0.6,3.8,0.5,d],[-1.6,1.3,-0.9,1.6,0.4,0.5,b],[0,1.3,0.4,1.6,0.4,0.5,b],[3,5.2,-0.8,1.4,0.4,0.4,d]);
+  return k; }
+/* a suit of armour on a stand: Sir Clank's cousins, who keep still */
+function w10dArmour(){ const dull={'#d8304a':'#5a5a6e','#ffe14d':'#141220','#aab4c4':'#8a92a2','#dce4ef':'#b0b8c6'}; return [[-3,0,-2.2,6,0.8,4.4,'#4a3424']].concat(w10mKnight().map(q=>[q[0],q[1]+0.8,q[2],q[3],q[4],q[5],dull[q[6]]||q[6]]),w10mVisor().map(q=>[q[0],q[1]+12.2,q[2]+1.7,q[3],q[4],q[5],q[6]])); }
+/* a globe on a stand, and a brass telescope on three legs, for the planetarium */
+function w10dGlobe(){ const o='#2e5a9a',g='#5aa86a'; return [[-1.6,0,-1.6,3.2,0.6,3.2,'#5a3520'],[-0.3,0.6,-0.3,0.6,4,0.6,w10G],[-2.6,4.6,-2.6,5.2,5.2,5.2,o],[-1.6,6.4,2.62,2.4,2,0.1,g],[0.4,5.4,2.62,1.6,1.4,0.1,g],[-2.6,8,-1.2,1.2,1,0.1,g],[-3,4.4,-0.2,0.4,5.6,0.4,w10G],[2.6,4.4,-0.2,0.4,5.6,0.4,w10G],[-3,9.8,-0.2,6,0.4,0.4,w10G]]; }
+function w10dScope(){ const b=w10G,d=w10GD; return [[-2.6,0,-0.3,0.5,6,0.5,'#5a3520'],[2.1,0,-0.3,0.5,6,0.5,'#5a3520'],[-0.25,0,-2.4,0.5,6,0.5,'#5a3520'],[-1,6,-1,2,0.8,2,d],[-3,6.8,-0.7,7,1.4,1.4,b],[3.6,7.6,-0.9,1.4,1.8,1.8,d],[-3.8,6.6,-0.5,1,1,1,d]]; }
+/* a mummy's case standing up, in gold and lapis */
+function w10dMummy(){ const g='#d4a640',b='#2e4a9a',f='#f0c890'; return [[-2.2,0,-1.4,4.4,1,2.8,'#4a3424'],[-2,1,-1.2,4,9,2.4,g],[-1.8,10,-1.1,3.6,2.4,2.2,b],[-1.2,9,1.2,2.4,2.6,0.3,f],[-0.8,10,1.5,0.5,0.4,0.1,INK],[0.3,10,1.5,0.5,0.4,0.1,INK],[-2.1,7,1.2,4.2,0.6,0.2,b],[-2.1,5,1.2,4.2,0.6,0.2,b],[-2.1,3,1.2,4.2,0.6,0.2,b],[-0.3,8,1.3,0.6,2,0.2,'#8a1830']]; }
+/* a little brass label on a post, small enough for the lip in front of the lane */
+function w10dLabel(){ return [[-0.2,0,-0.2,0.4,1.4,0.4,w10GD],[-0.9,1.4,-0.3,1.8,0.9,0.4,w10G],[-0.7,1.6,0.1,1.4,0.5,0.05,'#2a1c14']]; }
+/* a brass lantern on a chain, hung `len` eighths below where it is put; its panes are lights */
+function w10Chain(len){ const b=[]; for(let y=0,i=0;y<len;y+=3,i++) b.push([i%2?-0.3:-0.4,-Math.min(len,y+3),-0.3,i%2?0.6:0.8,Math.min(3,len-y),0.6,i%2?w10GD:w10G]); return b; }
+function w10LanternBody(){ return [[-1.8,-0.8,-1.8,3.6,0.8,3.6,w10GD],[-1.4,0,-1.4,2.8,0.6,2.8,w10G],[-0.4,0.6,-0.4,0.8,0.8,0.8,w10GD],[-1.8,-5.6,-1.8,3.6,0.6,3.6,w10GD],[-1.7,-5,-1.7,0.4,4.2,0.4,w10G],[1.3,-5,-1.7,0.4,4.2,0.4,w10G],[-1.7,-5,1.3,0.4,4.2,0.4,w10G],[1.3,-5,1.3,0.4,4.2,0.4,w10G],[-0.6,-6.4,-0.6,1.2,0.8,1.2,w10G]]; }
+function w10LanternGlow(){ return [[-1.3,-5,-1.3,2.6,4.2,2.6,'#ffd88a'],[-0.6,-4.2,-0.6,1.2,2.4,1.2,'#fff4d0']]; }
+/* a painting that is a door: a gilt frame standing behind a pipe, and a moonlit archway painted in it */
+function w10DoorFrame(h){ const g=w10G,d=w10GD, b=[[-15,0,-1,30,2,1.6,d],[-15,h-2,-1,30,2,1.6,d],[-15,0,-1,2,h,1.6,g],[13,0,-1,2,h,1.6,g],[-16,h-2.6,-1.2,32,1.2,2,g],[-2,h-1.6,0,4,2.4,0.8,w10GL],[-13,2,-1,26,h-4,0.3,'#1a1430']];
+  return b; }
+function w10DoorPaint(h){ return [[-11,2,-0.6,22,h-6,0.1,'#141430'],[-8,2,-0.5,16,h-9,0.1,'#1e2650'],[-6,h-7,-0.5,12,2,0.1,'#1e2650'],[-4,h-5,-0.5,8,1,0.1,'#1e2650'],[-5,2,-0.4,10,h-10,0.1,'#2e3a72'],[-3,h-8,-0.4,6,1,0.1,'#2e3a72'],[-2,4,-0.3,4,0.6,0.1,'#6a78b8'],[-1.6,6,-0.3,3.2,0.6,0.1,'#6a78b8'],[-0.5,h-12,-0.3,1,1,0.1,'#e8e0b0']]; }
+
+/* ---------- models: creatures (in eighths) ---------- */
+/* Sir Clank: a suit of armour with a red plume, and his visor, hinged at its top edge */
+function w10mKnight(){ const s='#aab4c4',l='#dce4ef',d='#6c7690',p='#d8304a',g='#e0b040'; return [[-2.5,0,-1.3,1.9,0.8,2.9,d],[0.6,0,-1.3,1.9,0.8,2.9,d],[-2.2,0.8,-0.9,1.4,3.5,1.8,s],[0.8,0.8,-0.9,1.4,3.5,1.8,s],[-2.35,2.3,0.9,1.7,0.9,0.3,l],[0.65,2.3,0.9,1.7,0.9,0.3,l],
+  [-2.8,4.2,-1.6,5.6,1.4,3.2,d],[-2.9,5.4,-1.7,5.8,0.4,3.4,g],[-2.8,5.8,-1.6,5.6,3.2,3.2,s],[-1.4,6.4,1.6,2.8,2.2,0.3,l],[-0.2,6.2,1.9,0.4,2.8,0.1,g],
+  [-4.2,7.8,-1.5,1.8,1.3,3,l],[2.4,7.8,-1.5,1.8,1.3,3,l],[-4,4.8,-0.8,1.3,3,1.6,s],[2.7,4.8,-0.8,1.3,3,1.6,s],[-4.1,3.9,-0.8,1.5,0.9,1.6,d],[2.6,3.9,-0.8,1.5,0.9,1.6,d],
+  [-1.9,9,-1.7,3.8,3.2,3.4,s],[-1.9,9,-1.7,3.8,0.5,3.4,d],[-1.4,9.6,1.6,2.8,2.2,0.1,'#141220'],[-1.1,10.5,1.7,0.8,0.6,0.1,'#ffe14d'],[0.3,10.5,1.7,0.8,0.6,0.1,'#ffe14d'],
+  [-0.3,12.2,-1.5,0.6,0.6,3,g],[-0.6,12.6,-2,1.2,1.4,2.6,p],[-0.5,13.4,-2.8,1,1,1.6,shade(p,0.8)],
+  [3.6,0,0.1,0.5,14,0.5,'#6e4a2e'],[3.2,11.8,-0.1,1.4,2.4,0.9,l],[3.4,14,0,0.6,1.2,0.6,l]]; }
+function w10mVisor(){ const s='#b8c2d2',d='#6c7690'; return [[-2,-2.6,0,4,2.6,0.6,s],[-1.5,-1.4,0.6,3,0.35,0.1,'#141220'],[-1.5,-0.8,0.6,3,0.35,0.1,'#141220'],[-0.3,-2.6,0.5,0.6,2.6,0.2,d],[-2,-0.2,-0.1,4,0.3,0.8,d]]; }
+/* the Spitting Image: an old gentleman in a gilt frame, very cross, on a cord from the ceiling */
+function w10mPortrait(c){ const g=w10G,d=w10GD,f='#f0c8a0',fd='#d49a78'; return [[-6,0,-0.8,12,1.4,1.6,d],[-6,10.6,-0.8,12,1.4,1.6,d],[-6,0,-0.8,1.4,12,1.6,g],[4.6,0,-0.8,1.4,12,1.6,g],[-1.4,11.4,-0.6,2.8,1.6,1.2,w10GL],
+  [-4.6,1.4,-0.6,9.2,9.2,0.4,c],[-3.6,1.4,-0.2,7.2,2.8,0.3,'#2a2030'],[-1.2,3.6,0,2.4,0.9,0.3,'#f4f0e6'],[-2.2,4.2,-0.1,4.4,4.8,0.4,f],[-2.4,8.6,0,4.8,1.2,0.4,'#e8e8e8'],[-2.6,7,0,0.8,1.8,0.4,'#e8e8e8'],[1.8,7,0,0.8,1.8,0.4,'#e8e8e8'],
+  [-1.7,7.2,0.3,1.3,0.4,0.1,INK],[0.4,7.4,0.3,1.3,0.4,0.1,INK],[-1.5,6.4,0.3,0.7,0.7,0.1,WHITE],[0.6,6.4,0.3,0.7,0.7,0.1,WHITE],[-1.3,6.5,0.4,0.35,0.4,0.05,INK],[0.8,6.5,0.4,0.35,0.4,0.05,INK],[0.5,6.2,0.35,1,1,0.05,w10G],
+  [-0.4,5.4,0.3,0.8,1.2,0.4,fd],[-1.6,4.9,0.3,3.2,0.5,0.2,'#5a4030'],[-0.5,4.4,0.35,1,0.5,0.1,'#5a1020'],
+  [-0.15,13,-0.15,0.3,22,0.3,'#7a1028']]; }
+function w10mPaint(c){ return ()=>[[-1.6,-1.6,-1.6,3.2,3.2,3.2,c],[-1,1.6,-1,2,0.8,2,mixc(c,'#ffffff',0.4)],[-2,-0.8,-0.8,0.6,1.6,1.6,shade(c,0.8)]]; }
+/* the Urnie: a vase that is not, shut and open */
+function w10mUrnShut(){ const c='#3a6aa8',d='#24487a',l='#9fc4ee',k='#f2e8d4'; return [[-2.6,0,-2.6,5.2,0.8,5.2,d],[-3.4,0.8,-3.4,6.8,3.6,6.8,c],[-3.45,2,-3.45,6.9,1.2,6.9,k],[-2.4,4.4,-2.4,4.8,1.2,4.8,c],[-1.6,5.6,-1.6,3.2,1.4,3.2,d],[-2.2,7,-2.2,4.4,0.8,4.4,c],[-4.2,3.6,-0.4,1,2.6,0.8,d],[3.2,3.6,-0.4,1,2.6,0.8,d],[-2.4,2.3,3.5,0.8,0.6,0.05,l],[-0.4,2.3,3.5,0.8,0.6,0.05,l],[1.6,2.3,3.5,0.8,0.6,0.05,l]]; }
+function w10mUrn(){ const b=w10mUrnShut().filter(q=>q[1]<4.4); const c='#3a6aa8'; b.push([-3,4.8,-2.6,6,1.2,5.2,c],[-2.4,6,-2.4,4.8,1.4,4.8,c],[-2.8,7.4,-2.8,5.6,0.8,5.6,'#24487a'],[-2.4,4.1,3.4,4.8,0.9,0.1,'#5a1020'],
+  [-2.2,4.4,3.5,0.7,0.6,0.1,WHITE],[-0.9,4.4,3.5,0.7,0.6,0.1,WHITE],[0.4,4.4,3.5,0.7,0.6,0.1,WHITE],[1.6,4.4,3.5,0.7,0.6,0.1,WHITE],...eye(-2.4,5.8,3.4,1.8,1.6,0.9,1,0.5,0.3),...eye(0.6,5.8,3.4,1.8,1.6,0.9,1,0.4,0.3),
+  [-3.6,0,-1.5,2.4,0.8,3.4,'#ff8f3c'],[1.2,0,-1.5,2.4,0.8,3.4,'#ff8f3c']); return b; }
+/* a Volt in the museum is a desk lamp with a bad wire: brass legs, a body with eyes, and a cream shade */
+function w10mVoltLamp(){ const b='#d4a640',d='#8a6a26',s='#f2e2b0',k='#2c2447'; return [[-2.2,0,-0.8,1.4,1,2.6,d],[0.8,0,-0.8,1.4,1,2.6,d],[-1.4,1,-0.6,0.6,1.2,0.6,b],[0.8,1,-0.6,0.6,1.2,0.6,b],[-2.4,2.2,-2.2,4.8,3.4,4.4,b],[-2.45,3.8,-2.25,4.9,0.4,4.5,d],
+  ...eye(-2.1,2.7,2.2,1.8,1.8,0.9,1,0.6,0.3),...eye(0.3,2.7,2.2,1.8,1.8,0.9,1,0.3,0.3),[-0.4,5.6,-0.4,0.8,1.2,0.8,d],[-3.2,6.8,-2.8,6.4,0.8,5.6,s],[-2.6,7.6,-2.2,5.2,0.8,4.4,s],[-1.8,8.4,-1.6,3.6,0.6,3.2,mixc(s,'#ffffff',0.4)],[-0.3,6.4,-0.3,0.6,0.6,0.6,'#fff3a0']]; }
+
+/* ---------- Rex Rattle (in eighths, shown at twice the size) ---------- */
+function w10rBody(){ const b=w10Bone,d=w10Bone2,e=w10Bone3, k=[[-6,6,-1.4,4,2,2.8,d],[-6.6,7.4,-0.6,1.2,1,1.2,b]];
+  for(let i=0;i<7;i++){ const x=-4.8+i*1.3, y=8.3+i*0.22; k.push([x,y,-0.7,1.1,1.1,1.4,i%2?b:d],[x+0.3,y+1.1,-0.3,0.5,0.6+(i===3?0.3:0),0.6,d]); }
+  k.push([4.4,9.9,-0.6,1,1,1.2,b],[5.2,10.4,-0.6,1,1,1.2,d]);
+  for(let i=0;i<8;i++){ const s=1.1-0.08*i, x=-7.4-1.1*i, y=7.7-0.4*i; k.push([x-s/2,y,-s/2,s,s,s,i%2?d:b]); }
+  for(let i=0;i<5;i++){ const x=-3.2+i*1.15, ln=3.6-Math.abs(i-1.6)*0.3; k.push([x,8.4-ln,-1.5,0.45,ln,0.45,b],[x,8.4-ln,1.05,0.45,ln,0.45,b],[x,8.2-ln,-1.5,0.45,0.45,3,d]); }
+  for(const z of [-1.3,0.8]) k.push([3.2,6.6,z,0.5,1.8,0.5,b],[3.4,6.2,z,1.4,0.5,0.5,d],[4.7,5.8,z,0.35,0.6,0.35,e],[4.7,6.6,z,0.35,0.4,0.35,e]);
+  return k; }
+function w10rLeg(){ const b=w10Bone,d=w10Bone2,e=w10Bone3; return [[-1.2,-3.6,-0.5,2.2,3.8,1,b],[-0.8,-4.4,-0.55,1.4,1,1.1,d],[-0.4,-6.4,-0.45,1,2.2,0.9,b],[-1.1,-7,-0.6,3.4,0.7,1.2,d],[2.2,-7,-0.6,0.9,0.5,0.35,e],[2.2,-7,0.25,0.9,0.5,0.35,e],[-1.6,-7,-0.3,0.6,0.5,0.6,e]]; }
+function w10rSkull(){ const b=w10Bone,d=w10Bone2,t='#fffaf0', k=[[0,0,-1.4,3.2,2.6,2.8,b],[1.6,2.4,-1.5,1.8,0.5,3,d],[0.4,2.6,-1,1.4,0.5,2,d],[3.2,0.3,-1.1,3,1.8,2.2,b],[3.2,2.1,-0.9,2.4,0.3,1.8,d],[6.1,0.4,-1,0.5,1.4,2,d],
+  [1.8,1.2,-1.45,1.1,1,2.9,w10Sock],[5.6,1.4,-1.15,0.5,0.4,2.3,w10Sock],[0.4,0.3,-1.45,1,0.9,2.9,w10Sock]];
+  for(let i=0;i<6;i++) k.push([3.4+i*0.48,-0.3,-1,0.28,0.4,0.28,t],[3.4+i*0.48,-0.3,0.72,0.28,0.4,0.28,t]);
+  return k; }
+function w10rEyes(){ return [[2.05,1.4,-1.55,0.6,0.6,3.1,'#ff4a30']]; }
+function w10rJaw(){ const b=w10Bone,d=w10Bone2,t='#fffaf0', k=[[0.3,-1,-1,5.6,0.8,2,d],[0.3,-0.6,-1.1,1.4,0.6,2.2,b]];
+  for(let i=0;i<5;i++) k.push([2+i*0.7,-0.2,-0.9,0.3,0.4,0.3,t],[2+i*0.7,-0.2,0.6,0.3,0.4,0.3,t]);
+  return k; }
+function w10rHeap(){ const b=w10Bone,d=w10Bone2,e=w10Bone3; return [[-5,0,-2,9,1.2,4,d],[-4,1.2,-1.5,6.5,1,3,b],[-2.5,2.2,-1,3,0.8,2,d],
+  [-3.4,0.8,-1.8,0.45,2.8,0.45,b],[-2.2,0.8,1.3,0.45,3.2,0.45,b],[-1,0.8,-1.8,0.45,2.6,0.45,b],[0.4,0.8,1.3,0.45,2.2,0.45,b],[1.4,1.6,-1.6,0.45,2,0.45,b],
+  [-7,0,1.6,5,0.8,0.8,b],[-6.6,0,1.4,1.2,1.1,1.2,d],[2,0,-2.6,4.4,0.8,0.8,b],[5.6,0,-2.8,1.2,1.1,1.2,d],[3,0,1.8,1,1,1,b],[4.4,0,0.6,0.9,0.9,0.9,d],[-6,0,-2.6,0.9,0.9,0.9,e],[1.4,2.4,0,1,0.8,1,e]]; }
+
+/* ---------- monsters of the museum's own ---------- */
+/* Sir Clank: walks toward the hero, visor down and not to be stomped, only while the hero's back is turned. Caught
+   in the hero's eye he freezes on the spot with his visor up to peek, and then he can be stomped. He minds his step at
+   ledges. */
+defEnemy('museumKnight',{w:0.8,h:1.45,stomp:true,
+  init(e){ e.vx=0; e.caught=true; e.dir=-1; e.legs=0; },
+  mesh(){ const g=new T.Group(), u=g.userData; u.body=vmesh('w10knight',w10mKnight); u.visor=vmesh('w10visor',w10mVisor); u.visor.position.set(0,12.2*S8,1.7*S8); u.body.add(u.visor); g.add(u.body); return g; },
+  spiky:e=>!e.caught,
+  tick(e,dt){ const p=player, dx=p.x-e.x, was=e.caught;
+    e.caught=p.dead||p.face*dx<0||Math.abs(dx)>12||Math.abs(p.y-e.y)>6;
+    if(e.caught) e.vx=0;
+    else { e.dir=dx<0?-1:1; e.vx=e.dir*1.7; if(ledgeAhead(e)||Math.abs(dx)<0.3) e.vx=0; e.legs+=dt*7; }
+    if(was&&!e.caught&&onScreen(e)){ soundAt(e.x); sfx.clonk(); }
+    walk(e,dt); },
+  anim(e,m,dt,time){ const u=m.userData; u.visor.rotation.x+=((e.caught?-1.35:0)-u.visor.rotation.x)*Math.min(1,dt*14);
+    u.body.rotation.y=e.dir*0.55; u.body.rotation.z=e.caught?0:Math.sin(e.legs)*0.07; u.body.position.y=e.caught?0:Math.abs(Math.sin(e.legs))*0.05; }});
+/* The Spitting Image: a portrait hung on a cord. When the hero comes within nine tiles it puffs out its cheeks, and
+   half a second later spits a blob of paint in an arc that lands where he stood. A stomp knocks it off its cord. */
+const w10PaintCols=['#ff6a3d','#3fb8ff','#ffd23e'];
+defEnemy('museumPortrait',{w:1.5,h:1.5,stomp:true,fly:true,
+  init(e){ e.cd=0.8+Math.random()*1.2; e.puff=0; e.c=Math.floor(e.x)%3; e.face=-1; },
+  mesh(e){ const bg=['#2e4a3a','#4a2e3a','#2e3a5a'][Math.floor(e.x)%3]; return G1('w10portrait'+bg,()=>w10mPortrait(bg)); },
+  tick(e,dt){ const p=player, dx=p.x-e.x, dy=p.y+0.4-(e.y+0.5); e.face=dx<0?-1:1; e.cd-=dt;
+    if(e.puff>0){ e.puff-=dt; if(e.puff<=0){ e.puff=0; e.cd=2.3+Math.random()*0.6;
+        const T_=clamp(Math.abs(dx)/5,0.6,1.3), g=20; throwAt(e.x,e.y+0.5,dx/T_,(dy+0.5*g*T_*T_)/T_,w10mPaint(w10PaintCols[e.c]),'w10paint'+e.c,{g,r:0.3,col:w10PaintCols[e.c]});
+        if(onScreen(e)){ soundAt(e.x); sfx.spit(); } } }
+    else if(e.cd<=0&&!p.dead&&Math.abs(dx)<9&&Math.abs(dy)<7){ e.puff=0.55; if(onScreen(e)){ soundAt(e.x); sfx.puff(); } } },
+  anim(e,m,dt,time){ const k=e.puff>0?1+(0.55-e.puff)*0.25:1; m.scale.set(k,k,1); m.rotation.y=e.face*0.25; m.rotation.z=Math.sin(time*1.3+e.x)*0.04+(e.puff>0?Math.sin(time*40)*0.03:0); }});
+/* the Urnie: a Mimic in the shape of a vase. Sits still until the hero is close, then hops after him. */
+defEnemy('museumUrn',{w:0.9,h:0.95,stomp:true,solo:true, init(e){ e.st=0; e.stT=0; },
+  mesh(){ const g=new T.Group(), u=g.userData; u.shut=vmesh('w10urnShut',w10mUrnShut); u.open=vmesh('w10urn',w10mUrn); u.open.visible=false; g.add(u.shut,u.open); return g; },
+  tick(e,dt){ const p=player;
+    if(e.st===0){ walk(e,dt); if(!p.dead&&Math.abs(p.x-e.x)<2.6&&Math.abs(p.y-e.y)<2.5){ e.st=1; e.stT=0.4; if(onScreen(e)){ soundAt(e.x); sfx.chomp(); } } return; }
+    e.stT-=dt;
+    if(e.onGround){ e.vx=0; if(e.stT<=0){ e.vy=11; e.vx=(p.x<e.x?-1:1)*4.4; e.onGround=false; e.stT=0.75; } }
+    const vx=e.vx; walk(e,dt); if(!e.onGround&&e.vx===-vx&&vx) e.vx=0; },
+  anim(e,m,dt,time){ const u=m.userData; u.shut.visible=e.st===0; u.open.visible=e.st!==0; if(e.st){ const k=e.onGround?1-Math.max(0,0.3-e.stT)*0.8:1+clamp(e.vy,-6,8)*0.02; m.scale.set(1/Math.sqrt(k),k,1/Math.sqrt(k)); m.rotation.y=(player.x>e.x?1:-1)*0.5; } }});
+
+/* ---------- the boss ---------- */
+/* Rex Rattle, the tyrannosaur from the great hall. He stamps after the hero (once he is angry, every step he takes,
+   or every other one, sends a shockwave along the floor to be jumped), stops and roars with his head up, then puts
+   his head down and charges for the wall on the hero's side, to be jumped. He hits the wall and falls to pieces: a
+   heap of bones against the wall, and his skull lying on the floor nearer the middle. Only the skull can be hurt, and
+   only from above; it is harmless to touch. Stomp it and he pulls himself together at once; leave it, and he does so
+   anyway, a little quicker every time. */
+defBoss('rex','Rex Rattle','Rex Rattle goes back on his plinth in a hundred pieces, and a jar of twinkles rolls out of his ribs.',{
+  init(e,d){ bossInit(e,d); e.w=3.4; e.h=2.9; e.st='wait'; e.stT=1.4; e.spiky=true; e.dir=-1; e.legs=0; e.step=0.4; e.n=0; e.bx=e.x; e.jaw=0; },
+  mesh(){ const g=new T.Group(), rig=new T.Group(), u=g.userData, k=S8;
+    u.body=vmesh('w10rexBody',w10rBody); u.legA=vmesh('w10rexLeg',w10rLeg); u.legB=vmesh('w10rexLeg',w10rLeg); u.heap=vmesh('w10rexHeap',w10rHeap);
+    u.neck=new T.Group(); u.skull=vmesh('w10rexSkull',w10rSkull); u.jaw=vmesh('w10rexJaw',w10rJaw); u.eyes=vmesh('w10rexEyes',w10rEyes,MAT.glow); u.eyes.castShadow=false;
+    u.legA.position.set(-4*k,7*k,-1.7*k); u.legB.position.set(-4*k,7*k,1.4*k); u.neck.position.set(5.6*k,9.4*k,0); u.jaw.position.set(0.2*k,0.2*k,0);
+    u.neck.add(u.skull,u.jaw,u.eyes); rig.add(u.body,u.legA,u.legB,u.neck,u.heap); u.heap.visible=false; rig.scale.setScalar(2.2); g.add(rig); u.rig=rig; return g; },
+  touch(e){ const p=player, b=hitBox(e), above=p.vy<0&&p.y>b[0]+b[1]*0.4&&!p.swim;
+    if(e.st==='heap'){ if(above||p.star>0||p.dash>0||p.roll){ if(above) stompBounce(b[0]+b[1]); else { p.vx=sgn(p.x-e.x)*5; p.vy=6; p.onGround=false; p.dash=0; } if(e.inv<=0) damageBoss(e,3); } return; }
+    if(p.star>0||p.dash>0){ if(p.dash>0){ p.dash=0; p.vx=-p.dashDir*6; p.vy=7; p.inv=Math.max(p.inv,0.5); } damageBoss(e,3); return; }
+    if(e.inv<0.6) hurtPlayer(); },
+  tick(e,dt){ const p=player, rage=(e.hp0-e.hp)/e.hp0; e.inv=Math.max(0,e.inv-dt); e.stT-=dt;
+    if(e.st==='walk') e.st='wait';
+    e.spiky=e.st!=='heap'; e.h=e.st==='heap'?0.95:e.st==='charge'?2.2:2.9;
+    if(e.st==='wait'){ e.vx=0; e.dir=p.x<e.x?-1:1; if(e.stT<=0){ e.st='stamp'; e.stT=2.4-rage*0.6; e.step=0.35; } }
+    else if(e.st==='stamp'){ e.dir=p.x<e.x?-1:1; e.vx=Math.abs(p.x-e.x)<2.7?0:e.dir*(1.4+rage*1.4); e.legs+=dt*(5+rage*3);
+      e.step-=dt; if(e.step<=0){ e.step=0.8-rage*0.2; e.n++;
+        if(e.onGround){ dust(e.x+e.dir*0.6,e.y,2,e.dir); if(rage>0.2&&(rage>0.45||e.n%2===0)){ shockwave(e.x,e.y); shake(0.15); if(onScreen(e)){ soundAt(e.x); sfx.thud(); } } else if(onScreen(e)){ soundAt(e.x); sfx.clonk(); } } }
+      if(e.stT<=0){ e.st='roar'; e.stT=1-rage*0.25; e.vx=0; e.dir=p.x<e.x?-1:1; soundAt(e.x); sfx.bossRoar(); shake(0.15); } }
+    else if(e.st==='roar'){ e.vx=0; if(e.stT<=0){ e.st='charge'; e.vx=e.dir*(7.5+rage*3); } }
+    else if(e.st==='charge'){ e.vx=e.dir*(7.5+rage*3); e.legs+=dt*15; if(Math.random()<dt*14) dust(e.x-e.dir*1.2,e.y,1,-e.dir); }
+    else if(e.st==='heap'){ e.vx=0; if(e.stT<=0){ e.st='rise'; e.stT=0.6; soundAt(e.x); sfx.rattle(); } }
+    else if(e.st==='rise'){ e.vx=0; e.x+=(e.bx-e.x)*Math.min(1,dt*9); if(e.stT<=0){ e.x=e.bx; e.st='stamp'; e.stT=1.7-rage*0.5; e.step=0.45; } }
+    bossMove(e,dt);
+    if(e.st==='charge'&&e.wall){ e.st='heap'; e.stT=3.3-rage*1.5; e.bx=e.x; e.x=clamp(e.x-e.dir*2.2,e.x0,e.x1); e.vx=0; e.h=0.95;
+      shake(0.45); jolt(0.02); sfx.thud(); soundAt(e.x); sfx.rattle(); burst(e.bx,e.y+1.5,w10Bone,14,6,0.2,0.7); ripple(e.bx,e.y+1,0.02,0.5,0.5); } },
+  hurt(e){ if(e.st==='heap'){ e.st='rise'; e.stT=0.6; } },
+  down(e){ sfx.rattle(); burst(e.x,e.y+1.5,w10Bone,20,8,0.22,1); },
+  anim(e,m,dt,time){ const u=m.userData, heap=e.st==='heap', rise=e.st==='rise', k=S8;
+    u.rig.scale.set(2.2*e.dir,2.2,2.2);
+    u.body.visible=u.legA.visible=u.legB.visible=!heap; u.heap.visible=heap;
+    if(heap){ u.heap.position.set(1,0,0); u.neck.position.set(-3*k,1.25*k,0); u.neck.rotation.z=0.22; u.jaw.rotation.z=-0.3; u.rig.position.y=0; bossStars(e,time); }
+    else { const s=Math.sin(e.legs), q=rise?Math.max(0,e.stT/0.6):0;
+      u.legA.rotation.z=s*(e.st==='charge'?0.55:0.35); u.legB.rotation.z=-s*(e.st==='charge'?0.55:0.35);
+      u.body.rotation.z=e.st==='charge'?-0.1:0; u.rig.position.y=e.st==='stamp'||e.st==='charge'?Math.abs(s)*0.07:0;
+      u.neck.position.set(5.6*k,9.4*k-q*6*k,0); u.body.position.y=-q*0.4;
+      const want=e.st==='roar'?0.42+Math.sin(time*30)*0.04:e.st==='charge'?-0.5:Math.sin(time*2)*0.05;
+      u.neck.rotation.z+=(want-u.neck.rotation.z)*Math.min(1,dt*10); u.jaw.rotation.z+=((e.st==='roar'?-0.7:e.st==='charge'?-0.25:-0.05-Math.max(0,Math.sin(time*3))*0.1)-u.jaw.rotation.z)*Math.min(1,dt*12);
+      if(rise) m.position.x=e.x+Math.sin(time*50)*0.05; }
+    glowAt(e.x+e.dir*(heap?0:1.9),e.y+(heap?0.5:2.8),0.6,0xff5030,0.5,3.5); bossBlink(e,m,time); }});
+
+/* ---------- the far view: a painting on the wall, in tiles ---------- */
+function w10Canvas(far,gf,kind,x,y,w,h,z){ const d=0.05, a=(c,px,py,pw,ph,l)=>far.push([x+px*w,y+py*h,z+d*(l||1),pw*w,ph*h,d,c]);
+  if(kind===0){ a('#7ab0e0',0,0.45,1,0.55); a('#ffe08a',0,0.45,1,0.12,1); a('#ffd860',0.68,0.66,0.14,0.16,2); a('#5a9a4a',0,0,1,0.45); a('#4a8a3e',0.1,0.3,0.45,0.22,2); a('#3e7a34',0.55,0.25,0.4,0.18,2); a('#5a3a20',0.25,0.3,0.04,0.26,3); a('#2e6a2e',0.18,0.5,0.18,0.2,3); }
+  else if(kind===1){ a('#e8a070',0,0.55,1,0.45); a('#f6d090',0,0.48,1,0.12,1); a('#2e6aa0',0,0,1,0.5); a('#4a8ac0',0,0.2,1,0.06,1); a('#4a8ac0',0,0.36,1,0.05,1); a('#6a3a20',0.35,0.36,0.3,0.08,2); a('#f6f0e0',0.46,0.44,0.03,0.36,2); a('#f6f0e0',0.5,0.5,0.16,0.26,2); }
+  else if(kind===2){ a('#2e3a2a',0,0,1,1); a('#2a2030',0.18,0,0.64,0.32,1); a('#f4f0e6',0.42,0.24,0.16,0.1,2); a('#f0c8a0',0.36,0.32,0.28,0.36,1); a('#4a3020',0.33,0.62,0.34,0.14,2); a('#4a3020',0.33,0.4,0.05,0.24,2); a('#4a3020',0.62,0.4,0.05,0.24,2); a(INK,0.42,0.5,0.05,0.05,2); a(INK,0.54,0.5,0.05,0.05,2); a('#b04a4a',0.46,0.38,0.08,0.03,2); }
+  else if(kind===3){ a('#3a6a6a',0,0,1,1); a('#5a8a7a',0,0,1,0.18,1); a('#1a1a22',0.28,0.3,0.36,0.3,1); a('#f6f6f0',0.36,0.3,0.2,0.16,2); a('#1a1a22',0.58,0.5,0.16,0.18,1); a('#1a1a22',0.06,0.36,0.24,0.08,1); a('#2a3a8a',0.3,0.46,0.12,0.06,2); a('#e8b030',0.74,0.55,0.08,0.04,2); a('#5a4030',0.2,0.26,0.6,0.04,1);
+    gf.push([x+0.8*w,y+0.5*h,z+0.12,0.1*w,0.12*h,0.05,'#ffe14d']); }
+  else if(kind===4){ a('#f2eee4',0,0,1,1); a('#d83030',0,0.55,0.4,0.45,1); a('#2a50b0',0.62,0,0.38,0.3,1); a('#f0c820',0.7,0.7,0.3,0.3,1); a('#141414',0.4,0,0.04,1,2); a('#141414',0,0.52,1,0.04,2); a('#141414',0.6,0,0.03,0.52,2); a('#141414',0.6,0.3,0.4,0.03,2); a('#141414',0.66,0.55,0.03,0.45,2); }
+  else if(kind===5){ a('#1a2450',0,0,1,1); a('#2e4a8a',0.05,0.55,0.7,0.12,1); a('#2e4a8a',0.25,0.72,0.6,0.1,1); a('#4a6ab0',0.15,0.6,0.4,0.05,2); a('#3a5a9a',0.4,0.82,0.5,0.06,2); a('#ffe9a0',0.78,0.74,0.13,0.15,2);
+    a('#0e1430',0.1,0.85,0.05,0.06,2); a('#0e1430',0.5,0.6,0.05,0.06,3); a('#0e1430',0.3,0.45,0.05,0.06,2); a('#0e1430',0.65,0.88,0.05,0.06,3); a('#0a1020',0,0,1,0.3,1); a('#141a30',0.6,0.3,0.06,0.5,2); a('#141a30',0.57,0.62,0.12,0.12,2); }
+  else { a('#4a3020',0,0,1,1); a('#6a4428',0,0,1,0.3,1); a('#c8c0b0',0.2,0.28,0.5,0.16,2); a('#d83a2a',0.26,0.42,0.14,0.16,3); a('#7ab040',0.4,0.42,0.12,0.14,3); a('#f09a20',0.52,0.42,0.13,0.15,3); a('#8a3a8a',0.34,0.54,0.12,0.1,3); a('#e8e0c8',0.72,0.28,0.1,0.34,2); }
+}
+
+/* ---------- the theme ---------- */
+THEMES.museum={ music:'museum', air:'hum',
+  sky:['#070b1e','#141c3e','#2a3462'], skyMid:0.5, stars:0, sunGlow:0.55, glowCol:0x9fb4ff, disc:['#e8ecff','#f6f8ff','#7a82a8'], discX:0.55,
+  fog:0x1a1830, fogNear:14, fogFar:110,
+  hemiSky:0xc8d4ff, hemiGround:0x5a4a60, hemiI:0.66, sunI:0.5, sunCol:0xc4d2ff, sunDir:[-0.4,0.8,0.45],
+  top:'#e9e3d6', topS:['#f2ede2','#ddd5c6','#e6dfd0','#d6cebe'], dirt:'#8c8274', dirtS:['#7d7366','#998e80','#71675b'], cap:'#d8d0c0', capL:'#f6f1e7', capD:'#9c927f', stone:true,
+  brick:['#c9a66b','#8a6a3c','#e8cc94'], hard:['#8f97ae','#c4cbdc','#5a6178'], pipe:['#c9a24a','#f2d98a','#8a6a26','#3a2a10'],
+  semi:'slab', semiCols:['#6e4a2e','#9c7048','#4a2e1a'], plat:['#c9a24a','#7a5a20'], dust:'#e8e2d6', back:-5.5,
+  liquid:{kind:'void'}, crack:['#d8d2c4','#f2eee4','#a49c8c'], laser:'#ff3b4b',
+  bounce:{kind:'jelly',cols:['#b0203a','#e8607a','#6a1022']}, bounceCol:'#e8607a',
+  dark:0.5, darkAmb:0x2e2e56, bloom:0.95, hi:0.12, rays:0.25, vig:0.5, sat:1.05, ao:0.85, grade:{shadow:[0.94,0.95,1.1],high:[1.06,1.01,0.94]},
+  skins:{volt:w10mVoltLamp}, wispCol:0xa8e0ff,
+  /* what the scenery reads: the walls, the floor, what fills each bay, and whether there are chandeliers */
+  wall:['#34565a','#2d4c50'], dado:'#4e3626', drape:'#7a1830', floorC:['#ece6d8','#8c8496'], bays:['win','paint','win','niche'], kit:'hall', chand:1, moon:'#9fb4ff',
+  looks:[null,
+    /* the long gallery: crimson damask, warm picture lights, a pinker moon */
+    {wall:['#6e2230','#5e1a28'], dado:'#3a2418', drape:'#2e3a6a', floorC:['#e8dcc8','#5a3a2a'], bays:['paint','win','paint','paint'], kit:'gallery', chand:0,
+      sky:['#0e0a26','#221a46','#3e2c62'], fog:0x221828, hemiSky:0xffe0d0, hemiGround:0x6a4038, darkAmb:0x3a2a48, disc:['#ffe6ee','#fff4f8','#a8788a'], glowCol:0xffb0c8, discX:-0.5,
+      grade:{shadow:[1.0,0.93,1.04],high:[1.07,1.0,0.92]}},
+    /* the planetarium: a dome of night with every star gone, and the orrery still turning */
+    {dome:1, wall:['#222a5a','#1a2048'], dado:'#2a2440', drape:'#3a2a6a', floorC:['#3a3a5a','#24243e'], kit:'dome', chand:0, moon:'#b8a8ff',
+      sky:['#04040c','#0a0a1c','#161632'], fog:0x0c0c22, fogFar:90, hemiSky:0xb0b8ff, hemiGround:0x3a3460, hemiI:0.6, sunCol:0xb8b0ff, darkAmb:0x1e1e48, neb:['#2a1a5a','#1a3a6a'], nebI:0.25,
+      grade:{shadow:[0.92,0.92,1.14],high:[1.02,1.0,1.04]}},
+    /* the armoury: slate walls, banners, and the alarm keeping watch */
+    {wall:['#3c4250','#343a48'], dado:'#2e2a28', drape:'#6a1a1a', floorC:['#c8c4bc','#5a5450'], bays:['banner','win','banner','niche'], kit:'armoury', chand:0,
+      sky:['#081022','#121c38','#1e2a4a'], fog:0x141820, hemiSky:0xd8dcff, hemiGround:0x4a4248, darkAmb:0x302a44, glowCol:0xb0c0ff, discX:-0.7,
+      grade:{shadow:[0.98,0.94,1.06],high:[1.08,1.0,0.94]}},
+    /* the great hall: sandstone and marble, chandeliers, and the brightest moon of all */
+    {wall:['#6e6454','#62584a'], dado:'#4a3424', drape:'#1e3a5a', floorC:['#f2ecdc','#6a6070'], bays:['win','niche','win','paint'], kit:'hall', chand:1, moon:'#c8d4ff',
+      sky:['#0c1436','#1e2c5e','#40508a'], fog:0x202238, hemiSky:0xdce4ff, hemiI:0.72, sunI:0.55, darkAmb:0x34365e, sunGlow:0.8, discX:0.2,
+      grade:{shadow:[0.95,0.96,1.08],high:[1.06,1.02,0.95]}}],
+
+  /* The far view. Close behind the lane, a wall of the museum the length of the level, in bays between marble
+     columns: tall windows with the moon and a garden beyond (moonlight falls through them onto the floor), paintings
+     under brass picture lights, niches with statues, banners and shields in the armoury, and a grandfather clock now
+     and then with its pendulum going. The planetarium has a dome instead, its stars gone, with an orrery turning in
+     it. Lanterns on chains hang where a level asks; a painting stands behind every pipe; the great hall keeps Rex
+     Rattle's empty plinth. */
+  scenery(S,R){
+    const W=S.W, H=S.H, L=S.L, far=S.far, gf=S.glowFar, WALL=TH.wall, top=H+16, cy=H>18?H-2.6:13.4, zW=-10.6, zF=-8.6, base=L.dark===undefined?(TH.dark||0):L.dark;
+    const sol=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&SOLID[L.tiles[y*W+x]]===1;
+    /* the floor between the lane and the wall: big squares of two marbles */
+    for(let x=-40,i=0;x<W+40;x+=1.5,i++) far.push([x,1,-8.6,1.5,1,1.56,TH.floorC[i%2]],[x,1,-7.05,1.5,1,1.56,TH.floorC[(i+1)%2]]);
+    /* the garden outside, seen through the windows: a hedge, dark trees, a far line of hills */
+    if(!TH.dome){ far.push([-60,-4,-26,W+120,6.2,1,'#0c1428']);
+      for(let x=-50;x<W+50;x+=4+R()*5){ const h=4+R()*5, w=2+R()*2; far.push([x,1,-30-R()*6,w,h,w,pick(R,['#0e1a30','#101c36','#0c162a'])],[x+w*0.4,1-2,-29,0.4,3,0.4,'#0a0f1c']); }
+      for(let x=-60;x<W+60;x+=24+R()*20) hill(far,x,6+R()*4,-60-R()*20,28+R()*18,'#0e1530',R,false); }
+    const clocks=[];
+    if(!TH.dome){
+      let i=(R()*4)|0;
+      for(let bx=-36;bx<W+36;bx+=12,i++){ const kind=TH.bays[i%TH.bays.length], cx=bx+6;
+        /* the column at the left of the bay */
+        far.push([bx-1,2,-9.6,2,0.6,2,w10MD],[bx-0.78,2.6,-9.38,1.56,0.3,1.56,w10M],[bx-0.6,2.9,-9.2,1.2,cy-3.7,1.2,w10M],[bx-0.36,2.9,-8.02,0.14,cy-3.7,0.06,w10MD],[bx+0.22,2.9,-8.02,0.14,cy-3.7,0.06,w10MD],[bx-0.05,2.9,-8.02,0.1,cy-3.7,0.06,w10ML],
+          [bx-0.85,cy-0.8,-9.45,1.7,0.35,1.7,w10MD],[bx-1,cy-0.45,-9.6,2,0.45,2,w10M]);
+        /* dado, its rail and skirting, cornice and frieze */
+        far.push([bx,2,-8.78,12,2.2,0.2,TH.dado],[bx,4.2,-8.86,12,0.25,0.34,w10GD],[bx,2,-8.92,12,0.35,0.4,shade(TH.dado,0.7)],[bx,cy,-9,12,0.4,0.5,w10M],[bx,cy+0.4,-9.2,12,0.5,0.7,w10MD],[bx,cy+0.9,-8.9,12,1.2,0.3,shade(WALL[0],0.85)]);
+        for(let k=0;k<6;k++) far.push([bx+0.6+k*2,cy+1.2,-8.62,0.7,0.6,0.05,w10GD]);
+        if(kind==='win'){ const hw=1.6, wy0=5.2, wy1=Math.min(cy-1.6,12.4);
+          far.push([bx,-14,zW,cx-hw-bx,top+14,2,WALL[0]],[cx+hw,-14,zW,bx+12-cx-hw,top+14,2,WALL[0]],[cx-hw,-14,zW,2*hw,wy0+14,2,WALL[0]],[cx-hw,wy1,zW,2*hw,top-wy1,2,WALL[0]],
+            [cx-hw,wy1-0.7,zW,0.6,0.7,2,WALL[0]],[cx+hw-0.6,wy1-0.7,zW,0.6,0.7,2,WALL[0]],[cx-hw,wy1-1.2,zW,0.25,0.5,2,WALL[0]],[cx+hw-0.25,wy1-1.2,zW,0.25,0.5,2,WALL[0]],
+            [cx-hw-0.4,wy0-0.3,-9,2*hw+0.8,0.3,0.7,w10M],[cx-hw-0.25,wy0,-8.75,0.25,wy1-wy0,0.15,w10MD],[cx+hw,wy0,-8.75,0.25,wy1-wy0,0.15,w10MD],
+            [cx-0.08,wy0,-9.9,0.16,wy1-wy0,0.15,w10Iron],[cx-hw,wy0+(wy1-wy0)*0.62,-9.9,2*hw,0.14,0.15,w10Iron],[cx-hw,wy0+(wy1-wy0)*0.31,-9.9,2*hw,0.1,0.15,w10Iron],
+            [cx-hw-1.15,wy0-0.8,-8.5,0.95,wy1-wy0+1.8,0.4,TH.drape],[cx+hw+0.2,wy0-0.8,-8.5,0.95,wy1-wy0+1.8,0.4,TH.drape],[cx-hw-1.3,wy1+0.6,-8.45,2*hw+2.6,0.8,0.5,shade(TH.drape,0.8)],[cx-hw-1.3,wy1+1.4,-8.4,2*hw+2.6,0.2,0.5,w10G]);
+          /* moonlight on the floor, and a shaft of it in the air */
+          gf.push([cx-1.3,2.01,-8.55,2.8,0.02,1.4,'#2e3c74'],[cx-0.6,2.01,-7.15,2.8,0.02,1.4,'#26326a']);
+          S.addShaft(cx+0.7,2,-7.8,2.4,wy1-2.6,TH.moon,0.32);
+          lamps.push({x:cx,y:3.5,z:-7,col:0x9fb4ff,power:0.55,reach:7}); }
+        else {
+          far.push([bx,-14,zW,12,top+14,2,WALL[0]],[bx+1.2,4.9,-8.62,9.6,cy-5.7,0.04,WALL[1]]);
+          if(kind==='paint'){ const pw=4.6+R()*1.6, ph=3.6+R()*1.2, x0=cx-pw/2, y0=6.2, f=0.38;
+            far.push([x0-f,y0-f,-8.6,pw+2*f,f,0.32,w10GD],[x0-f,y0+ph,-8.6,pw+2*f,f,0.32,w10GD],[x0-f,y0,-8.6,f,ph,0.32,w10G],[x0+pw,y0,-8.6,f,ph,0.32,w10G],[x0,y0,-8.6,pw,ph,0.12,'#201810'],
+              [cx-1.1,y0+ph+0.5,-8.55,2.2,0.2,0.45,w10GD],[cx-0.1,y0+ph+0.4,-8.6,0.2,0.4,0.3,w10GD]);
+            gf.push([cx-0.9,y0+ph+0.42,-8.12,1.8,0.1,0.1,'#ffe6a0']);
+            w10Canvas(far,gf,(R()*7)|0,x0,y0,pw,ph,-8.48);
+            lamps.push({x:cx,y:y0+ph*0.5,z:-7.6,col:0xffd890,power:0.75,reach:6});
+            if(R()<0.3) clocks.push(bx+(R()<0.5?2.2:9.8)); }
+          else if(kind==='niche'){ const k=R();
+            far.push([cx-1.9,2,-8.64,3.8,7.4,0.04,shade(WALL[0],0.62)],[cx-1.5,9.4,-8.64,3,0.5,0.04,shade(WALL[0],0.62)],[cx-0.9,9.9,-8.64,1.8,0.4,0.04,shade(WALL[0],0.62)],[cx-2.3,2,-8.66,0.5,7.6,0.24,w10MD],[cx+1.8,2,-8.66,0.5,7.6,0.24,w10MD],[cx-2.4,9.6,-8.7,4.8,0.5,0.3,w10M],[cx-0.35,9.5,-8.5,0.7,0.8,0.15,w10G],
+              [cx-1.1,2,-9.3,2.2,1.6,1.6,w10MD],[cx-1.25,3.6,-9.4,2.5,0.25,1.8,w10M]);
+            if(TH.kit==='armoury'||k<0.25) put(S.near,scaled(w10dArmour(),1.6),cx*8,3.85*8,-8.6*8);
+            else if(k<0.5) put(S.near,scaled(w10dVase(pick(R,['#b0603a','#3a6aa8','#2a2a2a'])),2),cx*8,3.85*8,-8.6*8);
+            else if(k<0.7&&TH.kit!=='gallery') put(S.near,scaled(w10dMummy(),1.9),cx*8,3.85*8,-8.6*8);
+            else { const m=w10M, d=w10ML; far.push([cx-0.35,3.85,-8.85,0.3,1.4,0.4,m],[cx+0.05,3.85,-8.85,0.3,1.4,0.4,m],[cx-0.5,5.25,-8.95,1,1.6,0.6,d],[cx-0.25,6.85,-8.85,0.5,0.3,0.4,m],[cx-0.35,7.15,-8.9,0.7,0.75,0.5,d],
+              [cx-0.85,5.6,-8.85,0.35,1.1,0.35,m],[cx+0.5,6.4,-8.85,0.35,1.5,0.35,m],[cx+0.45,7.9,-8.9,0.6,0.35,0.6,'#8fb86a']); }
+            lamps.push({x:cx,y:6,z:-7.6,col:0xffe0b0,power:0.6,reach:5.5}); gf.push([cx-0.6,9.4,-8.5,1.2,0.12,0.1,'#ffe0a0']); }
+          else if(kind==='banner'){ const cols=[['#8a1a24','#e0b040'],['#1e3a6a','#e8e8f0'],['#2e5a2e','#e0b040']], c=pick(R,cols);
+            for(const s of [-1,1]){ const x=cx+s*2.6-0.9; far.push([x,6.2,-8.55,1.8,cy-6.8,0.08,c[0]],[x+0.25,6.2,-8.5,1.3,0.3,0.06,c[1]],[x+0.6,cy-3.2,-8.5,0.6,0.9,0.06,c[1]],[x-0.1,cy-0.7,-8.6,2,0.2,0.3,w10GD],[x,5.7,-8.55,0.6,0.5,0.08,c[0]],[x+1.2,5.7,-8.55,0.6,0.5,0.08,c[0]]); }
+            far.push([cx-0.9,6.4,-8.5,1.8,2.2,0.2,'#8f97ae'],[cx-0.7,6.6,-8.35,1.4,1.8,0.06,pick(R,['#8a1a24','#1e3a6a'])],[cx-0.1,6.8,-8.3,0.2,1.4,0.04,'#e0b040'],[cx-2.2,8.9,-8.45,4.4,0.14,0.08,'#c4cbdc'],[cx-2.2,7,-8.4,4.4,0.14,0.08,'#c4cbdc']);
+            lamps.push({x:cx,y:7,z:-7.6,col:0xffd0a0,power:0.6,reach:6}); gf.push([cx-0.8,cy-1.2,-8.4,1.6,0.12,0.1,'#ffe0a0']); }
+        }
+        /* a chandelier now and then, hung in front of the wall */
+        if(TH.chand&&R()<0.5){ const yy=cy-1.6; far.push([cx-0.05,yy+0.6,-5.3,0.1,top-yy,0.1,w10GD],[cx-1.3,yy,-5.9,2.6,0.3,1.2,w10G],[cx-0.5,yy-0.5,-5.6,1,0.5,0.6,w10GD],[cx-0.2,yy+0.3,-5.5,0.4,0.4,0.4,w10G]);
+          for(let k=0;k<5;k++) gf.push([cx-1.2+k*0.55,yy+0.3,-5.35,0.15,0.35,0.15,'#ffe6a0']);
+          lamps.push({x:cx,y:yy-0.5,z:-5.3,col:0xffd080,power:1,reach:9}); }
+      }
+    } else {
+      /* the planetarium: a great dome of panels with brass ribs; constellations drawn out on it, but nothing at the stars */
+      far.push([-60,-14,-26,W+120,top+20,2,WALL[1]]);
+      for(let x=-60,i=0;x<W+60;x+=1.6,i++) far.push([x,-14,-12.6,1.62,18.2+Math.sin(i*0.7)*0.02,2,i%2?WALL[0]:WALL[1]]);
+      for(let cx=20+R()*10;cx<W+40;cx+=56+R()*16){ const r=26;
+        for(let k=0;k<14;k++){ const y=4+k*1.6, half=Math.sqrt(Math.max(0,r*r-(y-2)*(y-2)*1.7)); if(half<1) break; far.push([cx-half,y,-24,half*2,1.62,1,k%2?WALL[0]:shade(WALL[0],1.12)]); }
+        for(let k=1;k<14;k+=3){ const y=4+k*1.6, half=Math.sqrt(Math.max(0,r*r-(y-2)*(y-2)*1.7)); if(half<1) break; far.push([cx-half,y-0.08,-22.9,half*2,0.16,0.1,w10GD]); }
+        /* constellations: dim lines between dots that should be stars, but are only dark sockets */
+        for(let c=0;c<7;c++){ let px=cx+(R()-0.5)*40, py=7+R()*14; for(let s=0;s<4;s++){ const nx=px+(R()-0.5)*6, ny=py+(R()-0.5)*4;
+          for(let t=0;t<6;t++){ const u=t/6; gf.push([px+(nx-px)*u-0.05,py+(ny-py)*u-0.05,-22.8,0.1,0.1,0.05,'#3a44a0']); }
+          far.push([nx-0.25,ny-0.25,-22.85,0.5,0.5,0.1,'#05060e']); gf.push([nx-0.38,ny-0.38,-22.9,0.76,0.76,0.04,'#30306a']); px=nx; py=ny; } }
+        /* the star projector in the middle of the floor, with nothing to project */
+        far.push([cx-1.2,2,-14,2.4,4,2.4,'#3a3a4a'],[cx-0.4,6,-13.6,0.8,1.6,0.8,'#2a2a38'],[cx-2.4,7.2,-14.4,1.8,1.8,1.8,'#2e2e40'],[cx+0.6,7.2,-14.4,1.8,1.8,1.8,'#2e2e40'],[cx-0.6,7.6,-14,3.2,1,1,'#4a4a5a']);
+        gf.push([cx-2,8,-12.55,0.3,0.3,0.1,'#6a5ab0'],[cx+1.4,8,-12.55,0.3,0.3,0.1,'#6a5ab0']);
+        /* the orrery, which still turns: a brass sun and planets on arms */
+        const g=new T.Group(); g.position.set(cx+(R()<0.5?-14:14),9,-11); world.add(g);
+        const sun=new T.Mesh(geo('w10orrSun',()=>[[-4,-4,-4,8,8,8,'#ffd860'],[-3,-5,-3,6,10,6,'#ffe9a0'],[-5,-3,-3,10,6,6,'#ffe9a0']]),MAT.glow); g.add(sun);
+        far.push([g.position.x-0.2,2,-11.2,0.4,6.5,0.4,w10GD],[g.position.x-1.2,2,-12.2,2.4,0.4,2.4,w10G]);
+        lamps.push({x:g.position.x,y:9,z:-10,col:0xffd060,power:0.9,reach:9});
+        const arms=[];
+        for(let k=0;k<4;k++){ const a=new T.Group(), rr=2.2+k*1.5, pc=['#c06a3a','#3a8ad0','#d0a060','#8a5ad0'][k];
+          a.add(new T.Mesh(geo('w10orrArm'+k,()=>[[0,-0.3,-0.3,rr*8,0.6,0.6,w10G]]),MAT.vox)); const pl=new T.Mesh(geo('w10orrPl'+k,()=>[[-1.6-k*0.3,-1.6-k*0.3,-1.6-k*0.3,3.2+k*0.6,3.2+k*0.6,3.2+k*0.6,pc]]),MAT.vox); pl.position.x=rr; a.add(pl);
+          if(k===2){ const ring=new T.Mesh(geo('w10orrRing',()=>[[-4,-0.2,-4,8,0.4,8,'#e8d8a0']]),MAT.vox); ring.position.x=rr; ring.rotation.z=0.4; a.add(ring); }
+          a.rotation.x=0.25; g.add(a); arms.push([a,0.5/(k+1)+0.1,R()*6]); }
+        critters.push({tick(dt,time){ for(const q of arms) q[0].rotation.y=time*q[1]+q[2]; sun.rotation.y=time*0.3; }});
+      }
+      /* seats for the audience, in rows */
+      for(let r=0;r<4;r++){ const z=-9.4-r*1.2, b=2+r*0.55; far.push([-40,1,z-1.2,W+80,b-1,1.2,'#1c1830']);
+        for(let x=-30+r*0.65;x<W+30;x+=1.3) far.push([x,b,z-0.8,1,0.45,0.8,'#4a1830'],[x,b+0.45,z-1.05,1,0.75,0.25,'#5e2040']); }
+    }
+    /* grandfather clocks against the wall, pendulums swinging */
+    for(const x of clocks){ far.push([x-0.65,2,-8.4,1.3,4.6,0.8,'#5a3420'],[x-0.8,6.6,-8.5,1.6,1,1,'#6e4428'],[x-0.5,7.6,-8.4,1,0.4,0.6,'#6e4428'],[x-0.45,3,-7.62,0.9,2.4,0.05,'#2a1810']);
+      gf.push([x-0.45,6.75,-7.48,0.9,0.75,0.04,'#f4ecd0']); far.push([x-0.03,7.05,-7.42,0.06,0.3,0.03,INK],[x-0.03,7.08,-7.42,0.25,0.06,0.03,INK]);
+      const m=new T.Mesh(geo('w10pend',()=>[[-0.3,-16,-0.2,0.6,16,0.4,w10GD],[-1.5,-18.5,-0.4,3,3,0.8,w10G]]),MAT.vox); m.position.set(x,5.6,-7.58); world.add(m); const ph=R()*6;
+      critters.push({tick(dt,time){ m.rotation.z=Math.sin(time*2.9+ph)*0.22; }}); }
+    /* a painting stands behind every pipe: the secret doors of the museum */
+    for(const w of L.warps){ const h=Math.max(30,(w.y-2.2)*8+16); put(S.near,w10DoorFrame(h),w.x*8,(w.y-L.pipes.find(p=>p.x+1===w.x&&p.y+p.h===w.y).h)*8+1,-1.5*8); put(S.glow,w10DoorPaint(h),w.x*8,(w.y-L.pipes.find(p=>p.x+1===w.x&&p.y+p.h===w.y).h)*8+1,-1.5*8); }
+    /* lanterns on chains, where the level asks for light */
+    for(const q of L.w10lamps||[]){ const x=q[0]+0.5, y=q[1], tx=Math.floor(x); let tp=Math.floor(y)+1; while(tp<H&&!sol(tx,tp)) tp++; const ty=tp>=H?top:tp;
+      put(S.near,w10Chain(Math.max(2,(ty-y-0.8)*8)),x*8,ty*8,-13); put(S.near,w10LanternBody(),x*8,(y+0.8)*8,-13); put(S.glow,w10LanternGlow(),x*8,(y+0.8)*8,-13);
+      lamps.push({x,y,z:-1.6,col:0xffd27a,power:1.2,reach:9}); }
+    /* the great hall: Rex Rattle's plinth, empty, with its brass plate; and the room is lit for the fight */
+    if(L.boss){ const cx=(L.boss.x0+L.boss.x1)/2; far.push([cx-6,2,-8.4,12,1.4,2.6,w10MD],[cx-6.3,3.4,-8.5,12.6,0.3,2.8,w10M],[cx-1.2,2.5,-5.85,2.4,0.6,0.05,w10GD],[cx-5.2,3.7,-7.6,1.4,0.6,1,w10Bone2],[cx+3.4,3.7,-7.8,1.6,0.4,0.8,w10Bone2]);
+      for(let k=0;k<3;k++){ const x=L.boss.x0+4+k*((L.boss.x1-L.boss.x0-8)/2); lamps.push({x,y:11,z:-4,col:0xffe0b0,power:1.1,reach:11}); gf.push([x-1,12.5,-5.3,2,0.3,0.3,'#ffe6a0']); far.push([x-0.05,12.8,-5.2,0.1,top,0.1,w10GD],[x-1.3,12.2,-5.9,2.6,0.3,1.2,w10G]); }
+      critters.push({tick(){ L.dark=camX>L.boss.x0-10?Math.min(base,0.3):base; }}); }
+    /* dust turning in the moonlight, near and far */
+    S.addWeather('dust',{n:60,cols:['#c8d4ff','#e8ecff','#ffe9c8'],op:0.7});
+    S.addWeather('dust',{n:10,z:6,size:[0.12,0.12],box:[46,18,4],cols:['#e8ecff']});
+  },
+  /* on the marble floor: brass lamps, busts, vases, display cases, velvet ropes, benches, palms and small skeletons;
+     globes and telescopes in the planetarium, suits of armour in the armoury; labels on the lip in front */
+  decor(S,D,R){
+    const r=R(), y=D.ty*8, kit=TH.kit, bs=S.L.boss;
+    if(D.wet||(bs&&D.x>bs.x0-4&&D.x<bs.x1+4&&r>=0.065&&(r<0.21||r>=0.31))) return;
+    if(r<0.065&&D.free(4)&&D.open){ const x=D.jx(), z=D.zb(1.8,3.6); put(S.near,w10dLampStand(),x,y,z); put(S.glow,w10dLampShade(pick(R,['#ffd88a','#ffe6a8','#ffc070'])),x,y,z); lamps.push({x:x/8,y:D.ty+1.6,z:z/8,col:0xffd080,power:1.1,reach:8}); }
+    else if(r<0.12&&D.free(5)&&D.open){ const x=D.jx(), z=D.zb(2.6,4.8);
+      if(kit==='dome') put(S.near,R()<0.5?w10dGlobe():w10dScope(),x,y,z);
+      else if(kit==='armoury') put(S.near,w10dArmour(),x,y,z);
+      else put(S.near,w10dBust(R),x,y,z); }
+    else if(r<0.17&&D.free(3)) put(S.near,w10dVase(pick(R,['#b0603a','#3a6aa8','#2a2a2a','#c8a040','#5a8a6a'])),D.jx(),y,D.zb(2.2,5));
+    else if(r<0.21&&D.free(3)&&D.open){ const x=D.jx(), z=D.zb(2.4,4.6); put(S.near,w10dCase(),x,y,z); put(S.glow,w10dCaseGem(pick(R,['#ff5fa8','#3fd8ee','#ffd23e','#8fff8a'])),x,y,z); }
+    else if(r<0.31) put(S.near,w10dRopes(),D.jx(),y,D.zb(1.3,1.7));
+    else if(r<0.35&&D.free(2)) put(S.near,w10dBench(),D.jx(),y,D.zb(2.6,4.6));
+    else if(r<0.39&&D.free(4)&&D.open&&kit!=='armoury') put(S.flora,w10dPalm(R),D.jx(),y,D.zb(2.6,4.8),0.3);
+    else if(r<0.41&&D.free(3)&&D.open&&kit!=='dome') put(S.near,w10dRaptor(),D.jx(),y,D.zb(3,4.8));
+    if(R()<0.07) put(S.near,w10dLabel(),D.jx(),y,D.zf());
+  }
+};
+/* a brass lantern on a chain, hung over a tile: the scenery reads the list */
+function w10Lamp(B,x,y){ (B.L.w10lamps=B.L.w10lamps||[]).push([x,y]); return B; }
+
+/* 10-1: Closing Time. The lights go out: lamps to steer by and a sunbloom at once, Rattles, the first Mimics (a block
+   that is not, then a vase that is not), Sir Clank, and old floorboards that give way over the cellar. Crumbling
+   steps climb to the second twinkle; a painting by the door to the shop hides a pipe to the storeroom and the third. */
+function w10l1(){
+  const B=LevelBuilder(252,'museum');
+  B.room(0,223).room(228,251,0,15,true).set('dark',0.42).set('lightR',5.2);
+  B.ground(0,41).ground(47,83).ground(93,223);
+  B.coins(5,3,3).sign(8,'Lights out! Stay near the lamps. A sunbloom makes you shine further: try the blocks.').row(12,5,'?O?');
+  B.sign(17,'Rattles the skeleton. A stomp only knocks him down for a moment, so keep going.').enemy('bones',23);
+  B.row(27,5,'B?B').coins(27,8,3);
+  B.sign(30,'Not every block is a block, and not every vase is a vase. A Mimic waits until you come close.').row(33,2,'?').enemy('mimic',35).row(37,2,'?');
+  B.arc(41,3,7);
+  B.row(50,5,'?M?').enemy('bones',54);
+  B.sign(57,'Sir Clank creeps up while your back is turned. Face him and he freezes, visor up. Then stomp!').enemy('museumKnight',63);
+  /* for Tumble: a cracked wall with coins in a cell behind it */
+  B.cracked(68,2,68,3).fill(68,4,72,4,HARD).fill(72,2,72,3,HARD).coinBox(69,2,71,3).row(70,8,'?');
+  B.enemy('museumUrn',78).coins(75,3,2);
+  /* the old floor: two runs of boards that give way, a pillar between them, and the first twinkle on the way over */
+  B.sign(80,'The old floorboards give way underfoot. Keep moving!');
+  B.row(84,1,'KKKK').fill(88,0,88,1,GROUND).row(89,1,'KKKK').twinkle(88,3).coins(85,3,2).coins(90,3,2);
+  B.checkpoint(100);
+  B.row(104,5,'B?B?B').enemy('bones',108).enemy('mimic',113);
+  /* for Blorp: a column hanging from the ceiling, too high to jump to, with coins on its head */
+  B.fill(118,4,118,12,HARD).coinCol(118,13,3);
+  /* a stair of crumbling steps; the second twinkle hangs off the end of the top one */
+  B.row(125,4,'KK').row(128,6,'KK').row(131,8,'KK').row(134,10,'KK').twinkle(137,12).coins(125,5,2).coins(128,7,2).coins(131,9,2);
+  B.row(144,5,'?M?').enemy('museumKnight',150).enemy('bones',157);
+  B.sign(162,'Some paintings are doors. Stand on the pipe in front and press {down}.').warp(165,2,'in');
+  B.enemy('museumUrn',171).warp(174,3,'out',true);
+  B.row(178,2,'?').enemy('museumUrn',180).row(182,2,'?').row(186,5,'B?B');
+  B.stairs(192,6).fill(198,2,198,7,HARD);
+  B.goal(204);
+  /* the storeroom: shelves up to the third twinkle */
+  B.fill(224,2,227,15,GROUND).ground(228,251).fill(228,2,228,15,HARD).fill(251,2,251,15,HARD);
+  B.warp(230,2,'in',true).coinBox(233,2,236,3).row(235,5,'===').row(239,8,'===').row(243,11,'===').coins(239,9,3).twinkle(244,12).row(240,13,'?L?').warp(247,2,'out');
+  w10Lamp(B,44,8); w10Lamp(B,86,7); w10Lamp(B,91,7); w10Lamp(B,132,13); w10Lamp(B,166,8); w10Lamp(B,232,9); w10Lamp(B,246,9);
+  return B.L;
+}
+
+/* 10-2: The Long Gallery. Crimson walls hung with portraits, and the grumpy ones spit paint. The first ghost, a locked
+   gallery and its key, the first Wisp over a sliding ledge, a second run of rotten boards with a Wisp above, and a
+   portrait to stomp for the bounce that reaches the second twinkle. Behind a painting, the restorer's studio keeps
+   the third under lock and key. */
+function w10l2(){
+  const B=LevelBuilder(272,'museum');
+  B.room(0,239).room(244,271,0,15,true).set('dark',0.5).set('lightR',5);
+  B.ground(0,30).ground(36,74).ground(86,150).ground(158,239);
+  B.coins(4,3,3).row(8,5,'?M?');
+  B.sign(13,'The portraits are awake, and the grumpy ones spit paint. Keep moving!').enemy('museumPortrait',20,5.6);
+  B.arc(30,3,7);
+  B.row(40,5,'B?B').enemy('bones',44);
+  B.sign(47,'A ghost drifts after you while your back is turned. Face it, and it stops and hides its eyes.').enemy('ghost',55,4.5);
+  /* the locked gallery: the key is on the shelf */
+  B.row(58,5,'===').key(59,6).sign(62,'A locked gallery! Take the key, then walk into the lock.').locks(68,2,68,5).fill(68,6,68,15,HARD);
+  /* the first Wisp, over a sliding ledge */
+  B.sign(70,'A Wisp lights the dark, but it burns. Only a dash or a star puts one out.');
+  B.plat(76,3,3,'x',6,1.2).enemy('wisp',80.5,8.2,{rx:2.2,ry:1.4}).coins(77,6,7);
+  B.row(89,5,'?O?').enemy('museumPortrait',96,6).enemy('bones',100);
+  /* for Pogo: a shelf seven tiles up, with nothing to climb to it */
+  B.row(105,8,'===').coins(105,9,3);
+  B.checkpoint(113);
+  B.row(119,5,'B?B').twinkle(120,8);
+  B.enemy('ghost',130,6).enemy('museumKnight',138).row(142,5,'?M?');
+  /* rotten boards with a Wisp turning over them */
+  B.row(151,1,'KKKKKKK').enemy('wisp',154,6.6,{rx:2,ry:2}).coins(152,3,5);
+  /* the second twinkle: stomp the portrait, and its bounce goes higher than any jump */
+  B.enemy('museumPortrait',168,4.4).coinCol(168,7,2).twinkle(168,10);
+  B.enemy('bones',176).row(180,5,'B?B?B');
+  B.warp(186,2,'in').enemy('museumUrn',191).warp(194,3,'out',true);
+  B.row(198,2,'?').enemy('museumUrn',200);
+  B.stairs(204,6).fill(210,2,210,7,HARD);
+  B.goal(216);
+  /* the restorer's studio: a key on a shelf, and a locked cabinet with the third twinkle in it */
+  B.fill(240,2,243,15,GROUND).ground(244,271).fill(244,2,244,15,HARD).fill(271,2,271,15,HARD);
+  B.warp(246,2,'in',true).row(250,5,'===').key(251,6).coins(250,8,3);
+  B.fill(256,2,263,6,HARD).clear(257,2,262,5).locks(256,2,256,5).twinkle(261,2).coinBox(257,2,259,3).row(258,9,'?L?').warp(266,2,'out');
+  w10Lamp(B,33,8); w10Lamp(B,64,10); w10Lamp(B,84,10); w10Lamp(B,121,11); w10Lamp(B,168,13); w10Lamp(B,248,9); w10Lamp(B,265,9);
+  return B.L;
+}
+
+/* 10-3: The Empty Planetarium. The dome is dark and every star has gone from it. An orrery of ledges going round a
+   brass sun over the first pit, Volts that are desk lamps with bad wiring, then Smudge, the hero's own shadow, close
+   behind all the way to the far side of the dome. A ledge circling high up reaches the balcony and the second
+   twinkle; Pip can fly on from there. A crack in the floor of the raised stage drops into the projector room. */
+function w10l3(){
+  const B=LevelBuilder(232,'museum',20);
+  B.set('dark',0.62).set('lightR',5);
+  B.ground(0,40).ground(59,159).ground(160,185,6).ground(186,231).stairs(156,4);
+  B.coins(5,3,3).row(8,5,'?O?').sign(12,'Not a star left in the dome. Mind the planets as they go round.');
+  B.enemy('volt',19).row(23,5,'B?B').enemy('bones',30).row(34,5,'?');
+  /* the orrery: a brass sun on a post, two ledges going round it, and the first twinkle over the sun */
+  B.fill(49,0,50,4,HARD).plat(43,4,2,'c',1.5,1.1).plat(54,4,2,'c',1.5,1.1,Math.PI).twinkle(49,9).coins(44,8,2).coins(55,8,2);
+  /* Smudge: the shadow follows every step, a little late, as far as the far side of the dome */
+  B.sign(61,'Smudge! Your own shadow, following every step you take, a little late. Do not stop!').enemy('shade',62,2,{until:118});
+  B.row(67,5,'B?B').enemy('volt',74).fill(80,2,82,4,HARD).coins(80,5,3).enemy('museumUrn',89);
+  B.clear(94,0,97,1).row(94,1,'KKKK').enemy('wisp',104,6.5,{rx:2});
+  /* for Blorp: a column from the roof, too high to jump to */
+  B.fill(110,5,110,15,HARD).coinCol(110,16,3);
+  B.checkpoint(122);
+  /* a ledge going round, high: from the top of its circle, the balcony and the second twinkle */
+  B.plat(129,7,3,'c',3,0.8).row(137,11,'=====').twinkle(140,12).coins(137,12,3);
+  /* for Pip: a ledge across the air from the balcony */
+  B.row(151,11,'===').coins(151,12,3);
+  B.enemy('volt',146).enemy('ghost',150,5);
+  /* the raised stage: the cracked plug in its floor drops into the projector room, and the third twinkle; out by the step and the ledges at the far end */
+  B.clear(164,2,174,4).cracked(166,5).clear(173,5,174,5).row(173,5,'==').fill(174,2,174,3,HARD).twinkle(168,2).coins(169,2,3);
+  B.enemy('bones',179,6).enemy('volt',163,6).stairs(186,4,-1);
+  B.row(193,5,'?M?').enemy('museumKnight',197);
+  B.stairs(200,6).fill(206,2,206,7,HARD);
+  B.goal(212);
+  w10Lamp(B,45,10); w10Lamp(B,54,10); w10Lamp(B,86,9); w10Lamp(B,128,15); w10Lamp(B,141,16); w10Lamp(B,168,10); w10Lamp(B,195,9);
+  return B.L;
+}
+
+/* 10-4: Alarm in the Armoury. Beams on timers, with the first twinkle between two of them; a key for the first
+   gallery; two switches that turn beams off and on in turn, where blue blocks climb to the second twinkle; a row of
+   beams in step guarding the second key; and a vault whose key is kept in the gunsmith's back room behind a painting,
+   with the third twinkle in the vault. */
+function w10l4(){
+  const B=LevelBuilder(282,'museum');
+  B.room(0,249).room(254,281,0,15,true).set('dark',0.55).set('lightR',5);
+  B.ground(0,77).ground(85,249);
+  B.coins(4,3,3).row(8,5,'?M?');
+  B.sign(12,'Alarm beams! Each one flickers before it comes on. Wait for it to go, then go.');
+  B.laser(18,12,'d',10,3,0).twinkle(21,2).laser(24,12,'d',10,3,1.5);
+  B.enemy('museumKnight',32).row(36,5,'B?B');
+  B.sign(39,'A locked gallery. Find the key, then walk into the lock.').row(42,5,'===').key(43,6).locks(50,2,50,5).fill(50,6,50,15,HARD);
+  /* two switches: the first puts out the red beam and lights the blue one (and the blue blocks, which climb to the
+     second twinkle); the second, past the red beam, turns them round again */
+  B.sign(53,'A switch turns some beams off, and others on. Bump it from below.').row(56,5,'X').row(59,8,'UU').twinkle(60,12);
+  B.laser(62,12,'d',10,0,0,{sw:'red'}).row(66,5,'X').laser(70,12,'d',10,0,0,{sw:'blue'}).coins(63,2,2).coins(67,2,2);
+  B.row(78,1,'KKKKKKK').coins(79,3,5);
+  B.checkpoint(90);
+  /* for Tumble: a cracked wall with coins and a life in the cell behind it */
+  B.cracked(96,2,96,4).fill(96,5,102,5,HARD).fill(102,2,102,4,HARD).coins(97,2,5).row(99,4,'L');
+  B.enemy('mimic',106);
+  /* a row of beams in step, and the second key at the end of it */
+  B.laser(110,12,'d',10,2.4,0,{duty:0.45}).laser(114,12,'d',10,2.4,0.8,{duty:0.45}).laser(118,12,'d',10,2.4,1.6,{duty:0.45}).coins(111,2,2).coins(115,2,2);
+  B.fill(122,2,122,3,HARD).key(122,4).locks(128,2,128,5).fill(128,6,128,15,HARD);
+  /* for Pogo: a shelf seven up */
+  B.row(134,8,'===').coins(134,9,2);
+  B.enemy('ghost',140,5).enemy('museumKnight',146);
+  B.warp(150,2,'in').warp(156,3,'out',true);
+  /* the vault: locked, and the way on is over its roof */
+  B.fill(161,2,162,3,HARD).fill(165,2,175,6,HARD).clear(166,2,174,5).locks(165,2,165,5).twinkle(172,2).coins(167,2,4);
+  B.row(181,5,'?O?').laser(189,12,'d',10,3,0).laser(195,12,'d',10,3,1.5).enemy('museumUrn',201).row(199,2,'?');
+  B.stairs(208,6).fill(214,2,214,7,HARD);
+  B.goal(220);
+  /* the gunsmith's back room: the vault's key on a rack */
+  B.fill(250,2,253,15,GROUND).ground(254,281).fill(254,2,254,15,HARD).fill(281,2,281,15,HARD);
+  B.warp(256,2,'in',true).row(261,5,'===').key(262,6).coinBox(266,2,270,3).row(267,6,'?L?').warp(277,2,'out');
+  w10Lamp(B,21,9); w10Lamp(B,44,10); w10Lamp(B,60,14); w10Lamp(B,81,8); w10Lamp(B,116,9); w10Lamp(B,170,10); w10Lamp(B,258,9);
+  return B.L;
+}
+
+/* 10-5: Rex Rattle's Great Hall. A last walk through the galleries: Rattles and a portrait, a jump over the cellar
+   with the first twinkle in it, a ghost and alarm beams, rotten boards, two hanging pillars to kick up between for the second, a
+   column for Blorp, a cell for Tumble, and a painting with the third twinkle behind it. Then through the arch into the
+   great hall, where the tyrannosaur has climbed down off his plinth. */
+function w10l5(){
+  const B=LevelBuilder(228,'museum');
+  B.room(0,195).room(200,227,0,15,true).set('dark',0.5).set('lightR',5.2);
+  B.ground(0,30).ground(35,72).ground(78,195);
+  B.coins(4,3,3).row(8,5,'?M?').enemy('bones',15).enemy('museumPortrait',22,6);
+  B.arc(30,3,6).twinkle(32,6);
+  B.enemy('ghost',44,5).row(48,5,'B?B').laser(56,12,'d',10,2.8,0).laser(60,12,'d',10,2.8,1.4).enemy('museumKnight',67);
+  B.row(73,1,'KKKKK').coins(73,3,5);
+  /* two pillars hung from the roof: kick up between them to the second twinkle */
+  B.fill(83,5,83,14,HARD).fill(87,5,87,14,HARD).coinCol(85,5,5).twinkle(85,12);
+  B.checkpoint(95);
+  B.enemy('bones',101).row(105,5,'?O?');
+  /* for Blorp: a column from the roof */
+  B.fill(113,5,113,14,HARD).coins(113,15,1);
+  /* for Tumble: a cracked wall and a cell with a life */
+  B.cracked(120,2,120,4).fill(120,5,125,5,HARD).fill(125,2,125,4,HARD).coins(121,2,4).row(123,4,'L');
+  B.row(130,2,'?').enemy('museumUrn',132).row(134,2,'?');
+  B.warp(139,2,'in').warp(145,3,'out',true);
+  B.sign(149,'Rex Rattle! Jump his charge. When he hits the wall he falls to bits: stomp his skull!').row(152,5,'?M?');
+  /* the great hall: in through the arch, a wall at the far end, and nothing overhead */
+  B.fill(158,6,159,15,HARD).fill(190,2,195,15,HARD);
+  B.boss(182,161.8,188.2,12,'rex');
+  /* the fossil store behind the painting: shelves of bones up to the third twinkle */
+  B.ground(200,227).fill(200,2,200,15,HARD).fill(227,2,227,15,HARD);
+  B.warp(202,2,'in',true).coinBox(206,2,209,3).row(208,5,'===').row(212,8,'===').row(216,11,'===').twinkle(217,12).coins(212,9,3).row(213,13,'?L?').warp(223,2,'out');
+  w10Lamp(B,32,9); w10Lamp(B,58,8); w10Lamp(B,75,8); w10Lamp(B,86,14); w10Lamp(B,123,9); w10Lamp(B,155,10); w10Lamp(B,205,9); w10Lamp(B,221,9);
+  return B.L;
+}
+
+/* ---------- the island on the map ---------- */
+/* the museum on its great stone step: a portico of columns, a pediment, a green copper dome, and every window lit */
+function w10mpMuseum(){ const m='#efe8da',d='#d6cebc',s='#c4bca8',r='#8f97ae', b=[[-15,0,-12,30,1.4,24,s],[-13.5,1.4,-10.5,27,1.2,21,d],[-8,0,12,16,0.5,2.5,s],[-7,0.5,11,14,0.5,2,d],[-6,1,10.5,12,0.6,1.6,m],
+    [-12,2.6,-9,24,9,15,m],[-12.4,11.6,-9.4,24.8,0.8,15.8,d],[-12,12.4,-9,24,0.6,15,r]];
+  for(let i=0;i<6;i++) b.push([-10.4+i*4,2.6,7.2,1.6,8.6,1.6,'#f8f4ea'],[-10.8+i*4,2.6,6.8,2.4,0.6,2.4,d],[-10.8+i*4,10.6,6.8,2.4,0.6,2.4,d]);
+  b.push([-12,11.2,6.4,24,1.2,3,d],[-11,12.4,6.6,22,1,2.6,m],[-8,13.4,6.6,16,1,2.4,m],[-5,14.4,6.6,10,0.9,2.2,m],[-2.5,15.3,6.6,5,0.7,2,m],[-1.2,12.6,8.9,2.4,1.6,0.4,'#d4a640']);
+  b.push([-6,13,-6,12,2.6,10,m],[-6.4,15.6,-6.4,12.8,0.5,10.8,d],[-5.4,16.1,-5,10.8,1.6,9,'#6fa89a'],[-4.4,17.7,-4,8.8,1.4,7,'#7ab8a8'],[-3.2,19.1,-3,6.4,1.2,5,'#6fa89a'],[-1.8,20.3,-1.8,3.6,0.9,3,'#7ab8a8'],[-0.8,21.2,-0.8,1.6,1.4,1.6,m],[-0.2,22.6,-0.2,0.4,1.8,0.4,'#d4a640']);
+  b.push([-1.4,2.6,5.95,2.8,6,0.3,'#5a3420'],[-11.5,4,5.9,1.2,6,0.3,'#8a1830'],[10.3,4,5.9,1.2,6,0.3,'#8a1830']);
+  return b; }
+function w10mpMuseumGlow(){ const b=[]; for(let i=0;i<5;i++){ const x=-8.6+i*4; if(i===2) continue; b.push([x,4.4,5.95,1.4,2.6,0.1,'#ffe0a0'],[x,8,5.95,1.4,1.4,0.1,'#ffd27a']); }
+  for(let i=0;i<4;i++) b.push([-12.05,4,-7+i*3.4,0.1,3,1.6,'#ffe0a0'],[11.95,4,-7+i*3.4,0.1,3,1.6,'#ffe0a0']);
+  for(let i=0;i<4;i++) b.push([-4.6+i*2.6,13.6,4.05,1.2,1.4,0.1,'#ffd27a']);
+  b.push([-1,3,6.3,2,4.4,0.1,'#ffe9b0']); return b; }
+/* a topiary, a lamp post, and a hedge clipped into a tyrannosaur */
+function w10mpTopiary(R){ const g='#3f8a4a', l='#5aa85e', k=(R()*3)|0;
+  if(k===0) return [[-1.4,0,-1.4,2.8,1.6,2.8,'#8a5a3a'],[-2.6,1.6,-2.6,5.2,3,5.2,g],[-1.8,4.6,-1.8,3.6,2.4,3.6,l],[-1,7,-1,2,1.6,2,g]];
+  if(k===1) return [[-1.4,0,-1.4,2.8,1.6,2.8,'#8a5a3a'],[-0.3,1.6,-0.3,0.6,2,0.6,'#6e4a2e'],[-2.4,3.6,-2.4,4.8,4.4,4.8,g],[-1.8,4.2,2.4,3.6,3,0.3,l]];
+  return [[-3,0,-2,6,2,4,g],[-2.4,2,-1.6,4.8,1.6,3.2,l]]; }
+function w10mpLampPost(){ return [[-0.4,0,-0.4,0.8,10,0.8,'#2a2838'],[-1.2,0,-1.2,2.4,0.8,2.4,'#2a2838'],[-1.4,10,-1.4,2.8,0.5,2.8,'#2a2838']]; }
+function w10mpRexHedge(){ const g='#3f8a4a', l='#5aa85e'; return [[-3,0,-1,1.4,4,1.4,g],[0,0,-1,1.4,4,1.4,g],[-4,4,-1.6,6.4,3.4,3,l],[2,6,-1.2,2.4,2,2.2,g],[3.4,7.4,-1.2,3.6,2.2,2.2,l],[-7,5,-0.8,3.2,1.4,1.4,g],[-9.6,4.6,-0.6,2.8,1,1,g],[2.2,5.4,-0.4,1,1,0.6,g]]; }
+defWorld({name:'Midnight Museum',theme:'museum',levels:[w10l1,w10l2,w10l3,w10l4,w10l5],
+  map:{
+    /* clipped lawns, gravel walks, and the pale stone of the great step on the high ground */
+    ground:(h,p)=>[h>=4&&p<0.55?['#d2cab8','#c8c0ad']:p<0.18?['#d8cdb0','#cec2a4']:p<0.4?['#6cbd62','#62b35a']:['#5aaa56','#52a04e'],['#a89c88','#9a8e7a']],
+    pond:['#7ad0e8','#3a9ad0','#2068a8'],
+    scatter(M,c){ const r=c.r;
+      if(r<0.12&&c.clear(1.6)) M.put(M.flora,w10mpTopiary(c.R),c.x,c.y,c.z,0.6+c.r2*0.2,0.15);
+      else if(r<0.17&&c.clear(1.6)){ M.put(M.land,w10mpLampPost(),c.x,c.y,c.z,0.7); M.glow.push([c.x-0.1,c.y+0.72,c.z-0.1,0.2,0.18,0.2,'#ffe0a0']); if(c.r2<0.5) M.lamp(c.x,c.y+0.8,c.z+0.2,0xffd27a,1,5); }
+      else if(r<0.21&&c.clear(1.8)) M.put(M.land,w10dBust(c.R),c.x,c.y,c.z,0.6);
+      else if(r<0.24) M.put(M.land,w10dBench(),c.x,c.y,c.z,0.6);
+      else if(r<0.26&&c.clear(1.8)) M.put(M.flora,w10mpRexHedge(),c.x,c.y,c.z,0.6,0.1);
+      else if(r<0.4) M.put(M.flora,dFlower(pick(c.R,['#ff8fc7','#ffe14d','#ffffff','#b58cff','#ff6a5a'])),c.x,c.y,c.z,0.7,1);
+      if(r>0.92) M.mote({kind:1,x:c.x,y:c.y+0.5+c.r2*0.6,z:c.z,col:'#fff3c8',size:0.04,span:0.6,rate:0.3+c.r2*0.3}); },
+    landmark(M,x,y,z){ M.put(M.land,w10mpMuseum(),x,y,z,1.2); M.put(M.glow,w10mpMuseumGlow(),x,y,z,1.2); M.lamp(x,y+1.2,z+1.8,0xffd27a,1.6,8); M.lamp(x,y+2.4,z,0xffe0a0,1.1,6); }
+  }});
+/* ================= World 11: Pillow Fort Peaks ================= */
+/* Bedtime, and what comes after. The first three levels are the bed at a giant's scale: mountains of pillows and quilts,
+   bedposts like towers, a lamp and a ticking clock on the bedside table, a mobile of felt planets turning overhead and
+   sheep hopping a fence far off for anyone still counting; dusk, then lamplight, then lights out with only the
+   night-lights to see by. The last two are the dream itself: pastel skies, clouds of stuffing, staircases that go
+   nowhere, and gravity gone soft (the first low-gravity levels of the game). Pillows are bouncy blocks, and there are a
+   lot of them, often in long chains over nothing: the pits are plain darkness under the bed. Also here: counting sheep to
+   hop across (flocks), dream bubbles (bubble lifts), ticking clocks (red and blue blocks on a beat), spilt cocoa (sticky
+   blocks), scales, falling ledges, Wisps, Mimics and Smudge the bad dream. Its own creatures are the Inchsock, the Dust
+   Bunny and the Rouser, an alarm clock that rings and then runs. No boss: 11-5 is the long climb to the edge of the sky. */
+
+/* ---------- the tune ---------- */
+/* @song */
+/* A lullaby waltz in A flat, three in a bar and in no hurry to finish: a music box carries the tune, a harp rocks
+   underneath, a soft choir holds the chords, the bass sways on one and three, and the drums are a bedside clock, tick
+   and tock, with a shaker for the dreaming middle. */
+SONGS.pillow=(()=>{
+  const A='Eb5 - - C5 Eb5 Ab5  G5 - F5 - C5 .  Db5 - F5 Ab5 - F5  G5 - - Bb4 - .  Eb5 - - C5 Eb5 Ab5  C6 - Bb5 - Ab5 F5  Db6 - C6 Bb5 - F5  Eb5 - - - . . '+
+          'F5 - Ab5 Db6 - C6  Bb5 - G5 Eb5 - .  G5 - Eb5 C5 - Eb5  Ab5 - - F5 - .  Db5 - F5 Bb5 - Ab5  G5 - Bb5 Eb6 - Db6  C6 - - Ab5 - Eb5  Ab5 - - - . . ';
+  const B='F5 - - - Ab5 -  Db6 - - C6 - Ab5  C6 - - - Eb5 -  Ab5 - - G5 - Ab5  Bb5 - - Db6 - Bb5  G5 - - Eb5 - G5  Ab5 - Eb5 C5 - Eb5  F5 - - - . . '+
+          'Ab4 - Db5 F5 - Ab5  G5 - Eb5 Bb4 - Eb5  Eb5 - G5 C6 - Bb5  Ab5 - F5 C5 - F5  Db6 - - Bb5 - F5  Db6 - - Bb5 - G5  Ab5 - Eb5 C5 Eb5 G5  Ab5 - - - . . ';
+  const cA='Ab Fm Db Eb Ab Fm Bbm Eb Db Eb Cm Fm Bbm Eb Ab Ab', cB='Db Db Ab Ab Bbm Eb Ab Fm Db Eb Cm Fm Bbm Eb7 Ab Ab', ch=cA+' '+cB+' '+cA;
+  const t='k . t . T . ', t2='k . t . T t ', fill='k . t T t T ', s='k r t r T r ', sf='k r t r b b ';
+  const dA=(t+t+t+t2).repeat(3)+t+t+t+fill, dB=(s.repeat(7)+sf).repeat(2);
+  return song({key:'Ab major',bpm:138,spb:2,bpb:3,sw:0.06,ec:1.5,fb:0.42},
+    [{w:'triangle',v:0.12,h:4,g:0.62,lp:[8,2],e:1,r:0.35,pan:-0.15},A+B+A],
+    [{w:'triangle',v:0.05,g:0.9,lp:[4,1],r:0.3,pan:0.35},musArp(ch,6,'1 5 8 3^ 8 5','Eb3')],
+    [{w:'sine',v:0.034,a:0.35,s:0.9,g:1,vib:8,r:0.8,pan:-0.35},musChord(ch,6,'x - - - - -','Eb3')],
+    [{w:'triangle',v:0.22,g:0.85},musArp(ch,6,'1 - . 5 . .','Eb2')],
+    [{dr:1,v:0.5},dA+dB+dA]);
 })();
 /* @endsong */
 
 /* ---------- models ---------- */
-function dSakura(R){ const t='#7a4a3a',t2='#5f372b', p=['#ffb7d5','#ff9cc4','#ffd0e4','#ffe6f0'], b=[]; let x=0; const n=5+((R()*2)|0), lean=(R()-0.5)*1.4;
-  for(let i=0;i<n;i++){ b.push([x-1.3,i*3,-1.2,2.6,3,2.4,i%2?t:t2]); x+=lean*(i>1?0.7:0.2); }
-  const top=n*3;
-  b.push([x-1,top,-1,2,2,2,t],[x+0.5,top-2,-0.6,4,1.2,1.2,t2],[x-4.5,top-3.5,-0.6,4,1.2,1.2,t2]);
-  for(let i=0;i<9;i++){ const a=i/9*6.283+R(), r=3+R()*4.5, s=4+R()*3; b.push([x+Math.cos(a)*r-s/2,top-2+R()*5,Math.sin(a)*r*0.7-s/2,s,s*0.7,s,pick(R,p)]); }
-  b.push([x-4.5,top+1,-4,9,4.5,8,p[0]],[x-3,top+5.5,-3,6,2.5,6,p[2]]);
+const w11Wood=['#c99a6a','#e8c08e','#9a6e46'];
+/* a cushion with piped edges, tufted corners and a button */
+function w11dPillow(c){ const l=shade(c,1.08), d=shade(c,0.82); return [[-3.4,0,-2.4,6.8,2.2,4.8,c],[-3.8,0.5,-2.8,7.6,1.2,5.6,d],[-2.8,2.2,-1.8,5.6,0.5,3.6,l],
+  [-4,0.3,-3,0.9,1.6,0.9,d],[3.1,0.3,-3,0.9,1.6,0.9,d],[-4,0.3,2.1,0.9,1.6,0.9,d],[3.1,0.3,2.1,0.9,1.6,0.9,d],[-0.4,1,2.4,0.8,0.8,0.25,d]]; }
+/* a folded blanket, two colours, with its satin edge */
+function w11dBlanket(a,b){ return [[-3.5,0,-2.5,7,1.2,5,a],[-3.3,1.2,-2.4,6.6,1.2,4.8,b],[-3.5,2.4,-2.5,7,1.2,5,a],[-3.5,1.2,2.4,7,0.25,0.2,'#fff4fa'],[-3.5,3.6,-2.5,7,0.15,5,shade(a,1.1)],[3.5,0,-2.5,0.4,3.6,5,shade(a,0.85)]]; }
+function w11dSlippers(c){ const s='#fff0f6', one=x=>[[x,0,-1.6,1.8,1,4,s],[x-0.1,1,-1.6,2,1,2.4,c],[x,1,0.8,1.8,0.6,1.6,c],[x+0.3,1.6,1.8,1.2,1,1,'#ffffff']]; return [...one(-2.4),...one(0.6)]; }
+function w11dBooks(R){ const C=['#ff8a8a','#8ab4ff','#ffd56a','#9be0b0','#c9a0ff'], b=[]; let y=0;
+  for(let i=0,n=3+((R()*3)|0);i<n;i++){ const w=5+R()*2, d=3.6+R(), h=0.9+R()*0.6, x=(R()-0.5)*1.2, c=pick(R,C); b.push([x-w/2,y,-d/2,w,h,d,c],[x-w/2+0.3,y+0.15,-d/2+0.2,w-0.2,h-0.3,d,'#fff8e8']); y+=h; }
   return b; }
-function dTorii(){ const r='#e8473f',d='#a82c30',k='#2c2447'; return [[-7,0,-1,2,16,2,r],[5,0,-1,2,16,2,r],[-7.4,0,-1.4,2.8,1.6,2.8,k],[4.6,0,-1.4,2.8,1.6,2.8,k],[-9,12,-1,18,1.6,2,r],[-10.5,15.6,-1.4,21,2,2.8,d],[-11.5,17.6,-1.6,2,1,3.2,d],[9.5,17.6,-1.6,2,1,3.2,d],[-1,13.6,-0.8,2,2,1.6,r]]; }
-function dStoneLantern(){ const s='#c4bfd0',d='#948fa6'; return [[-2,0,-2,4,1,4,d],[-0.8,1,-0.8,1.6,4,1.6,s],[-1.8,5,-1.8,3.6,0.8,3.6,d],[-1.4,5.8,-1.4,2.8,2.4,2.8,s],[-2.4,8.2,-2.4,4.8,0.8,4.8,d],[-1.4,9,-1.4,2.8,0.8,2.8,s],[-0.5,9.8,-0.5,1,0.8,1,d]]; }
-function dBamboo(R){ const g='#6fc45a',d='#4a9a48',l='#a8ec8a', b=[]; for(let i=0;i<3+((R()*2)|0);i++){ const x=(i-1.5)*1.6+R(), z=R()*2-1, h=10+R()*9;
-    for(let y=0;y<h;y+=3) b.push([x,y,z,0.9,2.8,0.9,(y/3|0)%2?g:d]); b.push([x-1.6,h-1,z-0.4,2,0.5,1.4,l],[x+0.6,h-2.4,z-0.4,2,0.5,1.4,l],[x-0.4,h,z-0.6,1.6,0.5,1.8,l]); } return b; }
-function dAzalea(c){ const g='#4fae5a',l='#62c26a'; return [[-2.5,0,-2,5,2.6,4,g],[-1.8,2.6,-1.4,3.6,1.2,2.8,l],[-2.2,1.4,2,1,1,0.2,c],[0.6,1.8,2,1,1,0.2,c],[-0.8,3.2,1.4,1,1,0.2,c],[1.8,0.8,2,0.8,0.8,0.2,shade(c,1.15)],[-2.6,2.2,-0.4,0.2,1,1,c],[2.4,1.6,0.4,0.2,1,1,c]]; }
-function dTeaHouse(){ const w='#f4e9dc',r='#c93d3d',d='#8a2630',k='#5f372b'; return [[-9,0,-6,18,1.4,12,k],[-8,1.4,-5,16,9,10,w],[-8,1.4,5,2,9,0.3,k],[6,1.4,5,2,9,0.3,k],[-2.5,1.4,5,5,7,0.3,'#e8c58a'],[-0.2,1.4,5.2,0.4,7,0.15,k],[-2.5,4.6,5.2,5,0.4,0.15,k],
-  [-11,10.4,-8,22,1.2,16,r],[-9.5,11.6,-6.5,19,1.2,13,d],[-7,12.8,-4.5,14,1.2,9,r],[-4,14,-2.5,8,1,5,d],[-12,10,-8.6,2,0.8,2,d],[10,10,-8.6,2,0.8,2,d],[-12,10,6.6,2,0.8,2,d],[10,10,6.6,2,0.8,2,d]]; }
-function dPetalPile(){ return [[-2,0,-1.5,4,0.5,3,'#ffc2dc'],[-1,0.5,-0.8,2.2,0.4,1.8,'#ffe3ef']]; }
-function mKoi(){ return mSnapper('#ff8a3d','#fff2e0'); }
-/* a butterfly: two wings hinged on a body, for the scenery to flap */
-function mFlutter(c,sx){ return sx>0?[[0,-1.5,-0.1,3,3,0.2,c],[0.5,-0.8,0.1,1.4,1.4,0.1,shade(c,1.3)]]:[[-3,-1.5,-0.1,3,3,0.2,c],[-1.9,-0.8,0.1,1.4,1.4,0.1,shade(c,1.3)]]; }
+function w11dMug(c){ return [[-1.6,0,-1.6,3.2,3,3.2,c],[1.6,0.8,-0.4,1,1.6,0.8,c],[-1.3,2.6,-1.3,2.6,0.5,2.6,'#7a4a2e'],[-1.2,0.6,1.6,2.4,1,0.15,shade(c,0.8)]]; }
+function w11dSpool(c){ const w=w11Wood[1]; return [[-1.6,0,-1.6,3.2,0.6,3.2,w],[-1.2,0.6,-1.2,2.4,2.4,2.4,c],[-1.6,3,-1.6,3.2,0.6,3.2,w],[1.2,1,1.2,0.3,1.6,0.3,shade(c,1.2)]]; }
+function w11dButton(c){ const d=shade(c,0.75); return [[-1.6,0,-1.6,3.2,0.5,3.2,c],[-1.2,0.5,-1.2,2.4,0.15,2.4,shade(c,1.1)],[-0.7,0.6,-0.7,0.4,0.1,0.4,d],[0.3,0.6,-0.7,0.4,0.1,0.4,d],[-0.7,0.6,0.3,0.4,0.1,0.4,d],[0.3,0.6,0.3,0.4,0.1,0.4,d]]; }
+/* a tassel off the quilt's fringe, for the flora list */
+function w11dTassel(c){ const l=shade(c,1.15); return [[-0.3,0,-0.3,0.6,3.6,0.6,c],[-1,3.4,-0.5,2,1.2,1,l],[-0.9,0,-0.2,0.4,3,0.4,l],[0.5,0,0,0.4,3.2,0.4,c]]; }
+/* a turned bedpost with a ball on top */
+function w11dPost(){ const w=w11Wood; return [[-1.4,0,-1.4,2.8,3,2.8,w[2]],[-1,3,-1,2,18,2,w[0]],[-1.5,8,-1.5,3,1,3,w[2]],[-1.5,15,-1.5,3,1,3,w[2]],[-1.8,21,-1.8,3.6,1,3.6,w[2]],[-1.6,22,-1.6,3.2,3,3.2,w[1]],[-1,25,-1,2,1,2,w[0]]]; }
+/* a bedside lamp: its stand, and its shade (which glows once the lamps are on) */
+function w11dLampBase(){ return [[-2.5,0,-2.5,5,1,5,w11Wood[0]],[-1.5,1,-1.5,3,2.6,3,w11Wood[0]],[-0.5,3.6,-0.5,1,6.4,1,w11Wood[1]]]; }
+function w11dShade(c){ return [[-4,10,-3.5,8,4,7,c],[-3,14,-2.5,6,1,5,shade(c,1.08)],[-4.4,10,-3.9,8.8,0.6,7.8,shade(c,0.9)]]; }
+/* a plug-in night-light: a little stand and a star that glows */
+function w11dLightStand(){ return [[-1.2,0,-0.9,2.4,1.2,1.8,'#e8e0f0'],[-0.3,1.2,-0.3,0.6,1.4,0.6,'#cfc4e0']]; }
+function w11dGlowStar(c){ return [[-1,2.6,-0.5,2,2,1,c],[-0.4,1.9,-0.5,0.8,3.4,1,c],[-1.7,3.2,-0.5,3.4,0.8,1,c]]; }
+/* in the dream: a little staircase that goes nowhere, a puff of stuffing, a star on a stick */
+function w11dStairs(c){ const b=[]; for(let i=0;i<5;i++) b.push([-6+i*2.4,i*2.2,-2,2.4,2.2,4,i%2?c:shade(c,1.1)],[-6+i*2.4,i*2.2+2.2,-2,2.4,0.3,4,'#ffffff']); return b; }
+function w11dFluff(){ return [[-2.4,0,-2,4.8,2.4,4,'#ffffff'],[-1.6,2.2,-1.4,3.2,1.4,2.8,'#fbf6ff'],[1.6,0,-0.6,2,1.6,2,'#f4eeff'],[-3.4,0,0,1.6,1.2,1.6,'#f4eeff']]; }
+function w11dStick(){ return [[-0.3,0,-0.3,0.6,7,0.6,'#e8e0f0']]; }
+/* a star lantern on a ribbon, hung `len` eighths below where it is put: the night-lights of the dark level */
+function w11dRibbon(len){ const b=[]; for(let y=0,i=0;y<len;y+=3,i++) b.push([-0.3,-Math.min(len,y+3),-0.3,0.6,Math.min(3,len-y),0.6,i%2?'#ffb3cf':'#ffd6e4']); return b; }
+function w11dLantern(c){ const l=mixc(c,'#ffffff',0.5); return [[-1.6,-4.4,-1.2,3.2,3.2,2.4,c],[-0.6,-5.6,-1,1.2,5.6,2,c],[-2.8,-3.4,-1,5.6,1.2,2,c],[-1,-3.8,-1.3,2,2,2.6,l]]; }
 
-THEMES.bluffs={ music:'bluffs', air:'birds',
-  sky:['#4f9ff0','#b9e0ff','#ffe6ef'], skyMid:0.5, glowCol:0xfff1c8, sunGlow:0.9, cloud:0.5, cloudShade:'#f6cfe0', cloudY:0.68, spokes:0.5,
-  fog:0xf2deee, fogNear:18, fogFar:150,
-  hemiSky:0xffffff, hemiGround:0xe2c8d6, hemiI:0.62, sunI:0.7, sunCol:0xfff1dc, sunDir:[-0.45,0.76,0.5],
-  top:'#7fd66a', topS:['#93e07c','#6cc45a','#88da72','#a2e88a'], dirt:'#b9845a', dirtS:['#a97650','#c9966a','#9a6a48'], cap:'#7fd66a', capL:'#b0f090', capD:'#4a9a48',
-  brick:['#e8786a','#b04a44','#ffb0a0'], hard:['#d9d0c4','#f6f0e8','#9a8f84'], pipe:['#6fc45a','#c2f0a0','#3f8a3a','#1f4a22'],
-  semi:'bamboo', plat:['#e8504a','#a82c30'], dust:'#ffe3ef', back:-6, fringe:['#8fe07a','#6cc45a','#ffc2dc','#a2e88a'],
-  liquid:{kind:'water',a:'#3a9fd6',b:'#eafcff',op:0.8,far:70}, pool:{kind:'water',a:'#48b4e0',b:'#eafcff',op:0.58},
-  bounce:{kind:'drum',cols:['#e8504a','#ffd9a0','#8a2630']}, bounceCol:'#ffe3ef', geyser:['#9fdcff','#f0fdff'],
-  disc:['#ffe14d','#fff3a0','#e08a12'], bloom:0.9, hi:0.14, rays:0.3, grade:{shadow:[0.97,0.95,1.05],high:[1.04,1.01,0.97]},
-  skins:{snapper:mKoi},
+/* ---------- the far view's own pieces (in tiles) ---------- */
+/* a mountain of pillows, each smaller than the one under it */
+function w11Pile(far,R,P,x,z,n,w){ let y=-8;
+  for(let i=0;i<n;i++){ const c=pick(R,P), h=Math.max(1.6,w*0.26), d=Math.min(w*0.55,11), cx=x+(R()-0.5)*w*0.2;
+    far.push([cx-w/2,y,z-d/2,w,h,d,c],[cx-w/2-0.35,y+h*0.3,z-d/2-0.35,w+0.7,h*0.4,d+0.7,shade(c,0.93)],[cx-w*0.42,y+h,z-d*0.42,w*0.84,0.45,d*0.84,shade(c,1.05)]);
+    if(R()<0.6) far.push([cx-0.45,y+h*0.42,z+d/2+0.35,0.9,0.9,0.2,shade(c,0.78)]);
+    y+=h*0.9; w*=0.74+R()*0.1; if(w<4) break; }
+  return y; }
+/* a bedpost the size of a tower */
+function w11Post(far,x,z,h){ const w=w11Wood; far.push([x-0.9,-8,z-0.9,1.8,h+8,1.8,w[0]]);
+  for(let y=1;y<h-2;y+=5) far.push([x-1.2,y,z-1.2,2.4,0.8,2.4,w[2]]);
+  far.push([x-1.4,h,z-1.4,2.8,0.6,2.8,w[2]],[x-1.3,h+0.6,z-1.3,2.6,2.2,2.6,w[1]],[x-1,h+2.8,z-1,2,0.6,2,w[0]],[x-0.4,h+3.4,z-0.4,0.8,0.6,0.8,w[1]]); }
+/* a flight of steps hanging in the air, up to nowhere */
+function w11FarStairs(far,x,y,z,n,c,dir){ for(let i=0;i<n;i++){ const sx=x+i*1.6*dir; far.push([sx,y+i*1.1,z-1.5,1.6,1.1,3,i%2?c:shade(c,1.08)],[sx,y+i*1.1-0.5,z-1.5,1.6,0.5,3,shade(c,0.8)]); }
+  const dx=x+(n-1)*1.6*dir; far.push([dx-0.1,y+n*1.1,z-0.2,1.8,2.6,0.3,shade(c,0.7)],[dx+0.15,y+n*1.1,z+0.1,1.3,2.2,0.2,shade(c,0.85)],[dx+1.05,y+n*1.1+1,z+0.3,0.25,0.25,0.1,'#ffd23e']); }
+/* the mobile of felt planets, in eighths: it turns on its string */
+function w11mMobile(){ const b=[[-0.3,0,-0.3,0.6,90,0.6,'#f2e6ff'],[-22,0,-0.4,44,0.8,0.8,w11Wood[0]],[-0.4,0,-22,0.8,0.8,44,w11Wood[0]],[-1.2,-0.8,-1.2,2.4,1.6,2.4,'#ffd23e']];
+  const hang=(x,z,len,m)=>{ b.push([x-0.15,-len,z-0.15,0.3,len,0.3,'#f2e6ff']); for(const q of m) b.push([q[0]+x,q[1]-len,q[2]+z,q[3],q[4],q[5],q[6]]); };
+  const ball=(c,r)=>[[-r*0.7,-2*r,-r*0.7,r*1.4,2*r,r*1.4,c],[-r,-r*1.7,-r,2*r,r*1.4,2*r,c],[-r*1.15,-r*1.45,-r*0.6,r*2.3,r*0.9,r*1.2,shade(c,1.08)],[-r*0.6,-r*1.45,-r*1.15,r*1.2,r*0.9,r*2.3,shade(c,0.94)],[-r*0.3,-r*1.2,r*1.0,r*0.5,r*0.5,0.3,shade(c,1.2)]];
+  hang(-21,0,10,ball('#ffb38a',3.6).concat([[-7,-4,-1.2,14,0.8,2.4,'#ffe08a'],[-1.2,-4,-7,2.4,0.8,14,'#ffe08a']]));
+  hang(21,0,14,[[-4,-7,-1,2,5,2,'#fff3b0'],[-3,-8.4,-1,2.6,1.6,2,'#fff3b0'],[-3,-2.2,-1,2.6,1.6,2,'#fff3b0'],[-0.6,-9,-1,2.2,1.2,2,'#fff3b0'],[-0.6,-1.2,-1,2.2,1.2,2,'#fff3b0']]);
+  hang(0,-21,8,[[-1.5,-6,-1,3,3,2,'#ffd23e'],[-0.6,-8.4,-1,1.2,7.8,2,'#ffd23e'],[-4,-5.1,-1,8,1.2,2,'#ffd23e'],[-3,-7.6,-1,1.4,1.4,2,'#ffd23e'],[1.6,-7.6,-1,1.4,1.4,2,'#ffd23e']]);
+  hang(0,21,12,ball('#9be0c8',3).concat([[-1,-4,3.2,2,1,0.3,'#5aa0e0'],[0.6,-2.4,3.4,1.4,1.4,0.3,'#9be0b0']]));
+  return b; }
+function w11mHand(len){ return [[-0.5,-1,-0.25,1,len,0.5,'#2c2447']]; }
+
+/* ---------- the creatures ---------- */
+/* the Inchsock: a striped sock that inches along on its heel and toe */
+function w11mSock(){ const a='#ff8fb0', b='#ffe08a', w='#fff6ea', d='#d0607e'; return [
+  [-5.4,0.4,-1.7,1.6,3.2,3.4,a],[-4,0,-2,2,4,4,a],[-2,0,-2,2,4,4,b],[0,0,-2,2,4,4,a],[2,0,-2,1.6,4,4,b],[0.6,0,-2.05,2.6,1.6,4.1,d],
+  [3.6,0,-2.2,1.2,5.2,4.4,w],[4.6,0,-2.2,0.8,5.4,4.4,'#ece2d6'],[3.8,5.2,-1.6,1.4,0.4,3.2,'#ffe9f0'],
+  ...eye(-5.3,2,1.7,1.5,1.6,0.8,0.9,0.3,0.3),...eye(-3.5,2,2,1.5,1.6,0.8,0.9,0.4,0.3),[-4.4,0.9,2.05,1.6,0.35,0.1,INK]]; }
+/* the Dust Bunny: a hopping ball of fluff from under the bed, with two long ears */
+function w11mBunny(){ const c='#b8b0c8', l='#d8d2e4', d='#8e86a2'; return [
+  [-3,0.4,-2.6,6,4.4,5.2,c],[-3.6,1,-2,7.2,3.2,4,c],[-2.4,4.6,-2,4.8,0.8,4,l],[-4,2.6,-1,0.8,0.8,0.8,l],[3.4,3.4,0.4,0.8,0.8,0.8,l],[-0.6,5.2,1.6,0.8,0.7,0.8,l],
+  [-2.6,4.8,-0.6,1.1,3.4,1,c],[-2.4,7.6,-0.4,0.7,1,0.6,l],[1.4,4.8,-0.6,1.1,3,1,c],[1.6,7.2,-0.4,0.7,1,0.6,l],
+  ...eye(-2.2,2.2,2.6,1.5,1.6,0.8,0.9,0.4,0.3),...eye(0.6,2.2,2.6,1.5,1.6,0.8,0.9,0.3,0.3),[-0.5,1.4,2.6,1,0.5,0.15,'#ff9bb0'],
+  [-2.4,0,0.6,1.6,0.6,1.8,d],[0.8,0,0.6,1.6,0.6,1.8,d]]; }
+/* the Rouser: an alarm clock on legs, and its two bells, which shake when it rings */
+function w11mClock(){ const r='#ff5a5f', d='#c23a48', f='#fff6e0'; return [
+  [-3.4,1.2,-2,6.8,5.6,4,r],[-2.8,0.6,-2,5.6,6.8,4,r],[-3.8,1.8,-1.6,7.6,4.4,3.2,d],[-2.6,1.8,2,5.2,4.4,0.3,f],[-2,1.2,2,4,5.6,0.3,f],
+  [-0.2,6.2,2.3,0.4,0.5,0.1,INK],[-0.2,1.3,2.3,0.4,0.5,0.1,INK],[-2.5,3.8,2.3,0.5,0.4,0.1,INK],[2,3.8,2.3,0.5,0.4,0.1,INK],
+  ...eye(-1.9,3.6,2.3,1.4,1.6,0.8,0.9,0.3,0.3),...eye(0.5,3.6,2.3,1.4,1.6,0.8,0.9,0.3,0.3),[-1.2,2.4,2.35,2.4,0.4,0.15,INK],
+  [-2.6,0,-0.8,1,0.9,1.6,INK],[1.6,0,-0.8,1,0.9,1.6,INK],[-0.4,7.4,-0.4,0.8,0.8,0.8,d]]; }
+function w11mBells(){ const y='#ffd23e', l='#fff3a0'; return [[-3.8,6.6,-1.2,2.6,1.4,2.4,y],[-3.4,8,-0.8,1.8,0.6,1.6,l],[1.2,6.6,-1.2,2.6,1.4,2.4,y],[1.6,8,-0.8,1.8,0.6,1.6,l],[-0.3,8.2,-0.3,0.6,1.2,0.6,'#8a94ab'],[-1.4,9.2,-0.3,2.8,0.5,0.6,'#8a94ab']]; }
+/* shared monsters in this world's clothes: a sheep for every kite, a star night-light for every Wisp, a ball of wool for every roller */
+function w11mSheep(c){ const k='#4a4458', d=shade(c,0.9); return [[-3.6,-2.2,-2.6,7.2,4.6,5.2,c],[-4.2,-1.4,-2,8.4,3.2,4,c],[-2.8,2.4,-2,5.6,0.9,4,d],[-3,-2.8,-2,6,0.8,4,d],
+  [-6.6,-0.6,-1.4,3,3,2.8,k],[-6.2,2.2,-1.1,2.2,0.7,2.2,c],[-7.1,1.2,-0.4,0.8,1.6,0.8,k],[-4.2,1.2,-0.4,0.8,1.6,0.8,k],
+  ...eye(-6.4,0.6,1.4,1,1.1,0.55,0.65,0.25,0.2),[-6,-0.2,1.45,1,0.3,0.1,'#ff9bb0'],
+  [-3,-4.2,-1,1,1.6,1,k],[1.8,-4.2,-1,1,1.6,1,k],[-3,-4.2,1,1,1.6,0.8,k],[1.8,-4.2,1,1,1.6,0.8,k],[3.4,-0.2,-0.6,1.2,1.2,1.2,c]]; }
+function w11mStar(){ const c='#fff0a0', l='#fffbe0'; return [[-1.8,1.6,-1.2,3.6,3.6,2.4,c],[-0.7,0,-0.8,1.4,6.8,1.6,c],[-3.6,2.8,-0.8,7.2,1.4,1.6,c],[-2.8,0.6,-0.8,1.2,1.2,1.6,c],[1.6,0.6,-0.8,1.2,1.2,1.6,c],
+  [-1,2.4,-1.3,2,2,2.6,l],[-1.2,3.2,1.25,0.6,0.8,0.15,INK],[0.6,3.2,1.25,0.6,0.8,0.15,INK],[-0.5,2.2,1.25,1,0.3,0.15,INK]]; }
+function w11mYarn(){ const c='#ff8fb0', d='#d0607e', l='#ffc2d4'; return [[-3,-3.6,-3.4,6,7.2,6.8,c],[-3.6,-3,-3.4,7.2,6,6.8,c],[-3.4,-3.4,-3.6,6.8,6.8,7.2,c],[-3.7,-1,-3.7,7.4,0.6,7.4,d],[-3.7,1.4,-3.7,7.4,0.6,7.4,l],
+  [-1,-3.7,-3.7,0.6,7.4,7.4,d],[1.2,-3.7,-3.7,0.6,7.4,7.4,l],[-1.5,-0.2,3.7,1.1,1.3,0.15,INK],[0.5,-0.2,3.7,1.1,1.3,0.15,INK],[-1,-2,3.7,2,0.4,0.15,INK],[3,-3.8,-0.4,3,0.6,0.8,c]]; }
+
+/* Inchsock: inches along, bunching up and stretching out, and turns back at a ledge. One stomp. */
+defEnemy('pillowSock',{w:1,h:0.6,stomp:true, init(e){ e.dir=-1; e.ph=Math.random()*3; e.vx=-0.3; },
+  mesh:()=>G1('w11Sock',w11mSock),
+  tick(e,dt){ if(e.vx&&sgn(e.vx)!==e.dir) e.dir=sgn(e.vx);
+    e.ph+=dt*1.4; e.vx=e.dir*(0.3+2.3*Math.max(0,Math.sin(e.ph*Math.PI*2)));
+    if(ledgeAhead(e)){ e.dir=-e.dir; e.vx=-e.vx; }
+    if(walk(e,dt)) e.dir=-e.dir; },
+  anim(e,m,dt){ const k=1+Math.sin(e.ph*Math.PI*2)*0.16; m.rotation.y=-0.35*e.dir; m.scale.set(-e.dir*k,1/k,1); }});
+/* Dust Bunny: hops along in little bounds, turning at ledges and walls, and comes after the hero once it sees him. */
+defEnemy('pillowBunny',{w:0.75,h:0.7,stomp:true, init(e){ e.dir=-1; e.wait=0.3+Math.random()*0.5; },
+  mesh:()=>G1('w11Bunny',w11mBunny), onKill(e){ puff(e.x,e.y+0.4,'#d8d2e4',8,0.2,0.7); },
+  tick(e,dt){ const p=player;
+    if(e.onGround){ e.vx=0; e.wait-=dt;
+      if(e.wait<=0){ if(!p.dead&&Math.abs(p.x-e.x)<6&&Math.abs(p.y-e.y)<3) e.dir=p.x<e.x?-1:1;
+        const ax=Math.floor(e.x+e.dir*0.9), ay=Math.floor(e.y-0.5); if(!solidAt(ax,ay)&&!semiAt(ax,ay)) e.dir=-e.dir;
+        e.vx=e.dir*2.8; e.vy=6.5; e.onGround=false; e.wait=0.35+Math.random()*0.25; } }
+    if(walk(e,dt)) e.dir=sgn(e.vx); },
+  anim(e,m,dt,time){ const k=e.onGround?1-Math.max(0,0.2-e.wait)*1.2:1+clamp(e.vy,-5,6)*0.04, q=1/Math.sqrt(k); m.scale.set(q,k,q); m.rotation.y=e.dir*0.5; m.rotation.z=Math.sin(time*5+e.x)*0.06; }});
+/* Rouser: an alarm clock asleep on its feet. When the hero comes near it rings (and its bells are not to be landed on),
+   then runs straight at where he was until it meets a ledge or a wall or runs out of puff, then stands dizzy. */
+defEnemy('pillowAlarm',{w:0.95,h:0.95,stomp:true,solo:true, init(e){ e.st=0; e.stT=0.5+Math.random(); e.dir=-1; },
+  mesh(){ const g=G1('w11Rouser',w11mClock), u=g.userData; u.bells=vmesh('w11Bells',w11mBells); g.add(u.bells); return g; },
+  spiky:e=>e.st===1,
+  tick(e,dt){ const p=player, d=p.x-e.x; e.stT-=dt;
+    if(e.st===0){ e.vx=0; if(e.stT<=0&&!p.dead&&!p.goal&&Math.abs(d)<6.5&&Math.abs(p.y-e.y)<2.5&&onScreen(e)){ e.st=1; e.stT=0.75; e.dir=d<0?-1:1; soundAt(e.x); sfx.rattle(); } }
+    else if(e.st===1){ e.vx=0; if(e.stT<=0){ e.st=2; e.stT=1.5; } else if(Math.random()<dt*7){ soundAt(e.x); sfx.rattle(); } }
+    else if(e.st===2){ e.vx=e.dir*5.2; if(ledgeAhead(e)||e.stT<=0){ e.st=3; e.stT=1.4; e.vx=0; } }
+    else { e.vx=0; if(e.stT<=0){ e.st=0; e.stT=1; } }
+    if(walk(e,dt)&&e.st===2){ e.st=3; e.stT=1.4; e.vx=0; } },
+  anim(e,m,dt,time){ const u=m.userData;
+    u.bells.rotation.z=e.st===1?Math.sin(time*70)*0.25:0; u.bells.position.y=e.st===1?Math.abs(Math.sin(time*50))*0.04:0;
+    m.rotation.y=e.dir*0.55; m.rotation.z=e.st===1?Math.sin(time*45)*0.08:e.st===2?-e.dir*0.18:e.st===3?Math.sin(time*9)*0.12:0;
+    if(e.st===2&&Math.random()<dt*10) dust(e.x-e.dir*0.3,e.y,1,-e.dir); }});
+
+/* ---------- the pillow look for bouncy blocks, and a quilted edge for one-way ledges ---------- */
+BOUNCE_LOOKS.pillowPuff=function(g,part,c){
+  if(part===0){ PX(g,c[0],0,0,16,16); PX(g,c[1],2,2,12,12); PX(g,c[0],4,4,8,8); PX(g,c[2],0,0,16,1); PX(g,c[2],0,15,16,1); PX(g,c[2],0,0,1,16); PX(g,c[2],15,0,1,16);
+    PX(g,c[2],7,7,2,2); PX(g,WHITE,7,7); PX(g,c[2],1,1,2,2); PX(g,c[2],13,1,2,2); PX(g,c[2],1,13,2,2); PX(g,c[2],13,13,2,2); return; }
+  PX(g,c[0],0,0,16,16); PX(g,c[1],0,2,16,4); PX(g,WHITE,2,3,5,1); PX(g,c[2],0,0,16,2); PX(g,c[2],0,14,16,2); for(let x=1;x<16;x+=3) PX(g,c[1],x,0,1,1);
+  PX(g,shade(c[0],0.92),0,10,16,4); PX(g,c[2],7,7,2,2); };
+SEMI_LOOKS.pillowQuilt=function(g,part,R,c){ c=c||['#ffc8dc','#fff0f6','#b890c8'];
+  const P=[c[0],'#d8ccff','#c8e6ff','#fff0c8'];
+  if(part===0){ for(let y=0;y<16;y+=8) for(let x=0;x<16;x+=8) PX(g,P[((x+y)/8)%4],x,y,8,8); for(let i=0;i<16;i+=2){ PX(g,c[2],i,7); PX(g,c[2],7,i); } return; }
+  PX(g,c[0],0,0,16,16); PX(g,c[1],0,0,16,2); PX(g,c[2],0,7,16,1); for(let x=0;x<16;x+=4) PX(g,P[(x/4)%4],x,2,4,5); for(let x=1;x<16;x+=2) PX(g,c[2],x,4);
+  PX(g,shade(c[0],0.9),0,8,16,8); for(let x=2;x<16;x+=5) PX(g,c[1],x,11,2,1);
+  if(part===2){ PX(g,INK,6,3,1,2); PX(g,INK,9,3,1,2); } };
+SEMI_UNDER.pillowQuilt='#9a86c4';
+
+/* ---------- the theme ---------- */
+THEMES.pillow={ music:'pillow', air:'crickets',
+  sky:['#4a3f8f','#c97fb0','#ffc48a'], skyMid:0.55, glowCol:0xffb070, sunGlow:0.85, cloud:0.4, cloudCol:'#ffd8e6', cloudShade:'#c08ab8', cloudY:0.64,
+  fog:0xe8b4c8, fogNear:18, fogFar:140,
+  hemiSky:0xffe6f0, hemiGround:0xb89ac8, hemiI:0.62, sunI:0.66, sunCol:0xffd2a8, sunDir:[-0.62,0.5,0.5],
+  top:'#f6c9d9', topS:['#ffd6e4','#f2b8cd','#fbe0ea','#e9b0c6'], dirt:'#8a76c4', dirtS:['#7a66b4','#9886d2','#6c5aa6'], cap:'#fff4fa', capL:'#ffffff', capD:'#d8b8d0',
+  brick:['#8fb0ff','#5a72c8','#c4d4ff'], hard:['#c99a6a','#e8c08e','#8e6a48'], pipe:['#b49cf0','#e2d6ff','#7a62c0','#2a1f4a'],
+  semi:'pillowQuilt', semiCols:['#ffc8dc','#fff0f6','#b890c8'], plat:['#ffcf6a','#c9902a'], dust:'#fff0f6', back:-6, fringe:['#fff4fa','#ffd6e4','#d8ccff','#ffe9c4'],
+  liquid:{kind:'void'},
+  bounce:{kind:'pillowPuff',cols:['#cfe3ff','#f2f8ff','#8fa8e0']}, bounceCol:'#f2f8ff',
+  sticky:['#7a4a2e','#a8714a','#4f2c1a'], stickyCol:'#a8714a', crack:['#e8cfa0','#fff0d0','#b8955e'],
+  scale:['#ffcf6a','#c9902a'], cart:['#ff8fb0','#fff0f6','#4a4458'],
+  kiteCols:['#ffffff','#fff2e0','#ffe6f2','#e6ecff','#f0e6ff'], rollerCol:'#ff8fb0', wispCol:0xfff0a0, darkAmb:0x2c2654,
+  skins:{kite:w11mSheep,wisp:w11mStar,roller:w11mYarn},
+  disc:['#ffb060','#ffd8a0','#c0602a'], rays:0.35, bloom:0.95, hi:0.16, sat:1.08, grade:{shadow:[0.96,0.93,1.08],high:[1.06,1.0,0.95]},
+  /* the colours of the pillows, quilts and far shapes, the bed skirt that hangs over the dark, and what kind of night it is */
+  pil:['#ffd6e4','#ffe9c4','#d8ccff','#c8e6ff','#fff4fa','#ffc8a8'], skirt:['#f2b8cd','#ffd6e4'], under:'#130d24',
   looks:[null,
-    {sky:['#58a8f4','#c4e6ff','#fff0e6'],fog:0xf6e6f0,cloud:0.62},
-    {sky:['#3f8fe8','#a6d4fa','#ffeccc'],fog:0xf0e2d8,sunCol:0xffecc8,sunDir:[-0.55,0.66,0.5],cloud:0.4,grade:{shadow:[0.97,0.97,1.04],high:[1.05,1.02,0.95]}},
-    {sky:['#e87a8a','#ffb890','#ffe9b8'],fog:0xffd2c0,sunCol:0xffc49a,hemiSky:0xffe2d6,glowCol:0xffa060,sunDir:[-0.68,0.44,0.5],disc:['#ff9a3d','#ffd27a','#b3520f'],cloudCol:'#ffe3c9',cloudShade:'#f09a8a',rays:0.5,
-      liquid:{kind:'water',a:'#5a8fd0',b:'#ffd9b8',op:0.8,far:70},grade:{shadow:[1.0,0.93,1.04],high:[1.08,1.0,0.92]}},
-    {sky:['#2b2a78','#8a5aa8','#ffa98a'],fog:0xb890b8,sunCol:0xd6b8ff,hemiSky:0xe6d6ff,hemiGround:0x9a88b8,hemiI:0.5,sunI:0.5,glowCol:0xffc0e0,sunDir:[-0.6,0.5,0.5],stars:0.7,shoot:1,sunGlow:0.45,disc:['#fff6e0','#fffdf2','#c9b8e0'],cloud:0.35,cloudCol:'#c9a8e0',cloudShade:'#7a5aa0',rays:0.18,
-      liquid:{kind:'water',a:'#3a4fa8',b:'#ffc2e6',op:0.82,far:70},lit:true,grade:{shadow:[0.92,0.94,1.12],high:[1.06,1.0,1.0]}}],
-  /* the far view: hills of cherry trees, a snow-capped mountain, a pagoda on a rise, gates and big trees in the middle
-     distance, butterflies, and petals on the wind near and far */
+    /* lamplight: night outside, the bedside lamp on */
+    {sky:['#151a44','#2c2f6a','#6a5a92'],skyMid:0.5,fog:0x5a4a80,fogNear:16,fogFar:130,hemiSky:0xffe2c0,hemiGround:0x6a5a8a,hemiI:0.6,sunI:0.62,sunCol:0xffc888,sunDir:[0.55,0.55,0.5],
+      glowCol:0xfff2c8,sunGlow:0.5,stars:0.6,cloud:0.25,cloudCol:'#4a4a8a',cloudShade:'#2a2a5a',disc:['#fff6d8','#fffdf0','#c9b8a0'],rays:0.2,lit:true,
+      pil:['#ffd6e4','#ffe9c4','#d8ccff','#c8e6ff','#fff4fa','#b8e8d0'],grade:{shadow:[0.92,0.93,1.12],high:[1.08,1.0,0.92]}},
+    /* lights out: the night-lights are all there is */
+    {sky:['#07061a','#100d2c','#1e1842'],skyMid:0.5,fog:0x1a1638,fogNear:12,fogFar:100,hemiSky:0xe8dcff,hemiGround:0x4a3a6a,hemiI:0.62,sunI:0.45,sunCol:0xd6ccff,sunDir:[-0.3,0.8,0.5],
+      glowCol:0xc8b8ff,sunGlow:0.3,stars:0.9,shoot:1,cloud:0,disc:['#f6f2ff','#ffffff','#b8b0d8'],rays:0,lit:true,vig:0.5,
+      pil:['#c8a8d8','#a8b8e8','#b8a0d0','#9aa8d8','#d0c0e8'],skirt:['#6a5a9a','#8070b0'],under:'#07051a',grade:{shadow:[0.9,0.92,1.14],high:[1.04,1.0,1.0]}},
+    /* the dream: soft colours, and everything floats */
+    {grav:0.82,dream:true,sky:['#5a8cf0','#c4a0f4','#ffc8e4'],skyMid:0.5,fog:0xd8bcec,fogNear:18,fogFar:150,hemiSky:0xfff4ff,hemiGround:0xb8a0d8,hemiI:0.6,sunI:0.56,sunCol:0xfff0f8,sunDir:[-0.4,0.75,0.5],
+      glowCol:0xffe0f8,sunGlow:0.8,cloud:0.55,cloudCol:'#ffffff',cloudShade:'#e8c8f0',cloudY:0.6,stars:0.25,spokes:0.3,disc:['#fff3b0','#ffffff','#e0a0c0'],ring:'#ff9ad0',rays:0.3,
+      cloudTints:['#f4e8ff','#ffe8f6','#e4eeff'],sat:1.1,hi:0.1,bloom:0.8,pil:['#ffb8e0','#b0e0ff','#dcc0ff','#ffe8a0','#b8f0d0','#ffc8a8'],skirt:['#c8a8f0','#e0c8ff'],under:'#1c1440',grade:{shadow:[0.98,0.94,1.08],high:[1.04,1.0,1.02]}},
+    /* the edge of the sky: the dream climbing into the stars */
+    {grav:0.82,dream:true,sky:['#140f48','#5a3ea8','#ff9ad0'],skyMid:0.48,fog:0x8a6ab8,fogNear:18,fogFar:150,hemiSky:0xffe8ff,hemiGround:0x8a70b8,hemiI:0.66,sunI:0.6,sunCol:0xffe0f4,sunDir:[-0.5,0.6,0.5],
+      glowCol:0xffb0e0,sunGlow:0.35,stars:0.85,shoot:1,cloud:0.3,cloudCol:'#f0c8f0',cloudShade:'#8a60b0',disc:['#ffb8e8','#ffffff','#8a60c0'],ring:'#9affe0',rays:0.2,
+      neb:['#ff7ac8','#6a8aff'],nebI:0.4,sat:1.12,bloom:0.7,dof:0.35,hi:0.1,cloudTints:['#b8a0e0','#d8a8e0','#a8b8f0'],pil:['#ffb8e0','#b8e0ff','#d8c0ff','#fff0a8','#b8ffd8'],skirt:['#7a5ab8','#9a7ad0'],under:'#0e0a2a',grade:{shadow:[0.94,0.92,1.12],high:[1.05,1.0,1.0]}}],
+  /* The far view. Under the lane, the dark under the bed with a frilled skirt along its top. Behind: mountains of
+     pillows, quilted hills, bedposts like towers, the bedside table with its clock (the hands go round) and lamp, sheep
+     hopping a fence for whoever is counting, and the mobile of felt planets turning overhead. In the dream the bed falls
+     away: floating stairs to nowhere, drifting pillows, clouds of stuffing, and a ringed planet in the sky. */
   scenery(S,R){
-    const W=S.W, far=S.far, lit=!!TH.lit;
-    /* the mountain, once, a long way back */
-    { const x=W*0.35+R()*W*0.3, z=-96, w=70, h=30, n=10; for(let k=0;k<n;k++){ const ww=w*Math.pow(1-k/n,1.25); far.push([x-ww/2,k*h/n-2,z-3,ww,h/n,6,k>=n-3?'#ffffff':k%2?'#9aa9e0':'#8d9cd6']); } }
-    for(let x=-60;x<W+60;x+=22+R()*24){ const z=-40-R()*38, w=16+R()*18, top=4+R()*7;
-      hill(far,x,top,z,w,pick(R,['#6fcf7a','#62c26f','#7ed98a']),R,false);
-      for(let k=0;k<4;k++){ const px=x+(R()-0.5)*w*0.5, s=2.4+R()*2; far.push([px-0.25,top-1,z,0.5,2,0.5,'#7a4a3a'],[px-s/2,top+0.6,z-s/2,s,s*0.7,s,pick(R,['#ffb7d5','#ff9cc4','#ffd0e4'])]); } }
-    /* pagodas on their own rises */
-    for(let i=0;i<Math.max(1,Math.round(W/150));i++){ const x=W*(0.2+0.6*R()), z=-34-R()*10, y=5+R()*3; hill(far,x,y,z,14,'#62c26f',R,false);
-      for(let k=0;k<4;k++){ const s=5-k*0.9; far.push([x-s/2,y+k*2.6,z-s/2,s,1.9,s,'#f4e9dc'],[x-s/2-0.9,y+k*2.6+1.9,z-s/2-0.9,s+1.8,0.5,s+1.8,'#c93d3d'],[x-s/2-0.4,y+k*2.6+2.4,z-s/2-0.4,s+0.8,0.3,s+0.8,'#8a2630']); }
-      far.push([x-0.2,y+10.4,z-0.2,0.4,2.4,0.4,'#ffc928']); S.glowFar.push([x-0.5,y+0.5,z+2.55,1,1.1,0.1,'#ffe9a0']); if(lit) for(let k=1;k<4;k++) S.glowFar.push([x-0.4,y+k*2.6+0.5,z+(5-k*0.9)/2+0.05,0.8,0.9,0.1,'#ffd27a']); }
-    /* big cherry trees and gates on the far bank of the river, where the water can show them twice */
-    for(let x=-20;x<W+20;x+=11+R()*13){ const z=-9-R()*7;
-      if(R()<0.3) put(S.near,scaled(dTorii(),1.3),x*8,(L.liquidY+0.2)*8,z*8);
-      else put(S.flora,scaled(dSakura(R),1.5),x*8,(L.liquidY+0.2)*8,z*8,0.25);
-      far.push([x-5,L.liquidY-1.5,z-3,10,1.8,6,'#7fd66a']); }
-    for(let x=-50;x<W+50;x+=12+R()*12) S.addCloud(x,9+R()*8,-34-R()*40,R,TH.cloudCol&&mixc(TH.cloudCol,'#ffffff',0.5));
-    skyDisc(TH.disc,null,14.5);
-    S.addWeather('petal'); S.addWeather('petal',{n:12,z:6,size:[0.26,0.18],box:[46,18,4]});
-    for(let x=10;x<W;x+=13+R()*14) S.addShaft(x,5+R()*3,-3.5-R()*2,2.2+R()*2,9,TH.lit?'#d6b8ff':'#fff1c8',-0.42);
-    /* butterflies about the lane */
-    for(let i=0;i<Math.ceil(W/26);i++){ const c=pick(R,['#ffe14d','#ff8fc7','#7fdcff','#ffffff','#ff9a3d']), g=new T.Group(), wl=new T.Mesh(geo('flutL'+c,()=>mFlutter(c,-1)),MAT.vox), wr=new T.Mesh(geo('flutR'+c,()=>mFlutter(c,1)),MAT.vox);
-      g.add(wl,wr); const x0=R()*W, y0=3.5+R()*4, z=-1.6-R()*2.6, ph=R()*9, sp=0.5+R()*0.5; g.position.set(x0,y0,z); g.scale.setScalar(0.5); world.add(g);
-      critters.push({tick(dt,time){ g.position.x=x0+Math.sin(time*sp+ph)*3; g.position.y=y0+Math.sin(time*sp*2.3+ph)*0.6; g.rotation.y=Math.cos(time*sp+ph)>0?0.5:-0.5; const f=Math.sin(time*16+ph)*1.1; wl.rotation.y=f; wr.rotation.y=-f; }}); }
+    const W=S.W, H=S.H, L=S.L, far=S.far, gf=S.glowFar, lit=!!TH.lit, dream=!!TH.dream, P=TH.pil, tall=H>20, dark=(L.dark===undefined?(TH.dark||0):L.dark)>0.3;
+    /* under the bed */
+    far.push([-60,-60,-9.5,W+120,59.7,2.5,TH.under]);
+    for(let x=-60,i=0;x<W+60;x+=1.6,i++) far.push([x,-3.6+(i%3)*0.12,-8.2,1.6,2,0.5,shade(TH.skirt[i%2],0.62)],[x+0.5,-4,-8.1,0.6,0.5,0.4,shade(TH.skirt[(i+1)%2],0.62)]);
+    if(dream) for(let i=0;i<W/3;i++) gf.push([R()*(W+80)-40,-3-R()*14,-9.4,0.18,0.18,0.1,pick(R,['#ffffff','#fff3a0','#c8e6ff'])]);
+    /* the far mountains of pillows (or, in the dream, of cloud) */
+    for(let x=-50;x<W+50;x+=24+R()*22){ const z=-62-R()*34;
+      if(dream){ const top=w11Pile(far,R,P,x,z,4+((R()*3)|0),26+R()*16); if(!tall) S.addCloud(x-6+R()*8,top+1+R()*3,z+6,R,pick(R,TH.cloudTints),0.15); }
+      else w11Pile(far,R,P,x,z,5+((R()*3)|0),28+R()*14); }
+    /* quilted hills nearer, with patches stitched on */
+    for(let x=-40;x<W+40;x+=18+R()*16){ const z=-36-R()*12, w=16+R()*14, top=1+R()*5, c=pick(R,P);
+      hill(far,x,top,z,w,c,R,false,shade(c,1.08));
+      for(let k=0;k<6;k++){ const d=1.6+R()*4.5, py=top-d, half=w*0.17+d*w*0.045-1.5; if(half<0.4) continue; const px=x+(R()*2-1)*half, c2=pick(R,P);
+        far.push([px-1.1,py-1.1,z+2.02,2.2,2.2,0.12,c2===c?shade(c2,0.9):c2]); for(let s=0;s<3;s++) far.push([px-1.1+s*0.8,py+1.12,z+2.05,0.4,0.12,0.1,'#ffffff']); } }
+    if(!dream){
+      /* bedposts, and the rail between two of them */
+      for(let x=10+R()*20;x<W+20;x+=46+R()*30){ const z=-30-R()*14, h=(tall?H*0.7:20)+R()*6; w11Post(far,x,z,h); if(R()<0.5){ w11Post(far,x+14,z,h); far.push([x,h-6,z-0.6,14,1.2,1.2,w11Wood[2]]); } }
+      /* the bedside table: a lamp and a clock whose hands go round */
+      for(let x=30+R()*30;x<W;x+=110+R()*60){ const z=-58, ty=5+(tall&&L.goal?L.goal.y*0.4:0);
+        far.push([x-9,-8,z-6,1.4,ty+8,1.4,w11Wood[2]],[x+7.6,-8,z-6,1.4,ty+8,1.4,w11Wood[2]],[x-9,-8,z+3.6,1.4,ty+8,1.4,w11Wood[2]],[x+7.6,-8,z+3.6,1.4,ty+8,1.4,w11Wood[2]],
+          [x-10,ty,z-7,20,1.2,12,w11Wood[0]],[x-9.4,ty-4,z-6,18.8,4,10.6,w11Wood[1]],[x-1.2,ty-2.6,z+4.7,2.4,0.8,0.3,w11Wood[2]]);
+        const cx=x-4.5, cy=ty+1.2;
+        far.push([cx-3.6,cy,z-1.8,7.2,7.2,3.6,'#7fa8ff'],[cx-4.2,cy+0.8,z-1.4,8.4,5.6,2.8,'#7fa8ff'],[cx-2.8,cy+0.9,z+1.85,5.6,5.6,0.2,'#fff6e0'],
+          [cx-4,cy+7.2,z-0.8,2.6,1.2,1.6,'#ffd23e'],[cx+1.4,cy+7.2,z-0.8,2.6,1.2,1.6,'#ffd23e'],[cx-3,cy-0.6,z-0.6,1,0.6,1.2,'#2c2447'],[cx+2,cy-0.6,z-0.6,1,0.6,1.2,'#2c2447']);
+        for(let k=0;k<12;k++){ const a=k/12*6.283; far.push([cx+Math.sin(a)*2.3-0.15,cy+3.7+Math.cos(a)*2.3-0.15,z+2.05,0.3,0.3,0.05,'#2c2447']); }
+        for(const q of [[1.8,0.9],[2.6,0.07]]){ const hm=new T.Mesh(geo('w11Hand'+q[0],()=>w11mHand(q[0]*8)),MAT.vox); hm.position.set(cx,cy+3.7,z+2.15); world.add(hm); const sp=q[1];
+          critters.push({tick(dt,time){ hm.rotation.z=-time*sp; }}); }
+        const lx=x+5; far.push([lx-1.6,ty+1.2,z-1.6,3.2,0.8,3.2,w11Wood[2]],[lx-0.3,ty+2,z-0.3,0.6,5,0.6,w11Wood[1]]);
+        (lit?gf:far).push([lx-3,ty+6.5,z-2.6,6,3,5.2,lit?'#ffd890':'#ffe8c8'],[lx-2.2,ty+9.5,z-1.8,4.4,0.6,3.6,lit?'#ffeab0':'#fff0d8']);
+        if(lit){ lamps.push({x:lx,y:ty+5,z:z+3,col:0xffc070,power:1.4,reach:24}); S.addShaft(lx+2,ty-6,z+4,5,11,'#ffd890',0.2); } }
+      /* counting sheep: a fence, and a sheep that hops it for ever */
+      if(!dark) for(let x=40+R()*30;x<W;x+=90+R()*50){ const z=-46, gy=3+(tall?(L.goal?L.goal.y*0.5:0):0);
+        hill(far,x,gy,z-2.5,34,pick(R,P),R,false); far.push([x-5,gy,z,10,0.5,0.4,w11Wood[1]],[x-5,gy+1.4,z,10,0.5,0.4,w11Wood[1]],[x-4.6,gy-2,z-0.1,0.6,4.2,0.6,w11Wood[0]],[x-0.3,gy-2,z-0.1,0.6,4.2,0.6,w11Wood[0]],[x+4,gy-2,z-0.1,0.6,4.2,0.6,w11Wood[0]]);
+        const m=new T.Mesh(geo('w11SheepFar',()=>w11mSheep('#ffffff')),MAT.vox); m.scale.setScalar(2.6); m.rotation.y=Math.PI; world.add(m); const ph=R();
+        critters.push({tick(dt,time){ const u=(time*0.32+ph)%1, j=u<0.7?u/0.7:1; m.position.set(x-8+j*16,gy+0.8+Math.sin(j*Math.PI)*3.4+(u>=0.7?-30:0),z+0.6); m.rotation.z=(0.5-j)*0.5; }}); }
+    } else {
+      /* stairs that go nowhere, and pillows that drift */
+      for(let x=-20+R()*20;x<W+20;x+=26+R()*24){ const z=-36-R()*24, y=(tall?R()*H*0.8:-2+R()*8)+2; w11FarStairs(far,x,y,z,5+((R()*5)|0),pick(R,P),R()<0.5?1:-1); }
+      for(let i=0;i<Math.ceil(W/30);i++){ const c=pick(R,P), m=new T.Mesh(geo('w11FloatPil'+c,()=>w11dPillow(c)),MAT.vox), x0=R()*W, y0=(tall?4+R()*(H-6):8+R()*7), z=-22-R()*16, ph=R()*9;
+        m.scale.setScalar(4+R()*3); m.position.set(x0,y0,z); world.add(m);
+        critters.push({tick(dt,time){ m.position.y=y0+Math.sin(time*0.5+ph)*0.8; m.rotation.z=Math.sin(time*0.3+ph)*0.25; m.rotation.y=Math.sin(time*0.2+ph)*0.6; }}); }
+      for(let x=-40;x<W+40;x+=14+R()*12) S.addCloud(x,(tall?R()*H:8+R()*8),-44-R()*30,R,pick(R,TH.cloudTints),0.2);
+      /* sheep floating by in the dream */
+      for(let i=0;i<Math.ceil(W/60);i++){ const m=new T.Mesh(geo('w11SheepFar',()=>w11mSheep('#ffffff')),MAT.vox), y0=(tall?6+R()*(H-10):9+R()*5), z=-20-R()*10, ph=R()*W;
+        m.scale.setScalar(2.4); world.add(m); critters.push({tick(dt,time){ const x=((ph-time*1.6)%(W+40)+W+40)%(W+40)-20; m.position.set(x,y0+Math.sin(time*1.4+ph)*0.6,z); m.rotation.z=Math.sin(time*2+ph)*0.15; }}); }
+    }
+    /* the mobile of felt planets, turning overhead */
+    const colTop=x=>{ let t=0; for(let cx=Math.max(0,Math.floor(x)-8);cx<Math.min(W,Math.floor(x)+8);cx++) for(let y=H-1;y>t;y--) if(SOLID[L.tiles[y*W+cx]]===1){ t=y+1; break; } return t; };
+    for(let x=24+R()*30;x<W;x+=70+R()*40){ const y=(tall?colTop(x)+13:14.5), z=-17-R()*4, m=new T.Mesh(geo('w11Mobile',w11mMobile),MAT.vox), sp=0.15+R()*0.1, ph=R()*6;
+      m.scale.setScalar(1.6); m.position.set(x,y,z); world.add(m); critters.push({tick(dt,time){ m.rotation.y=time*sp+ph; }}); }
+    /* the sky's own lamp: the sun going down, the moon, or a ringed planet in the dream */
+    if(!dark||true) skyDisc(TH.disc,dream?TH.ring:null,tall?H*0.72:13.5);
+    /* night-lights hung where the level asks for them */
+    const sol=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&SOLID[L.tiles[y*W+x]]===1;
+    for(const q of L.w11Lamps||[]){ const x=q[0]+0.5, y=q[1], tx=Math.floor(x); let top=Math.ceil(y); while(top<H&&!sol(tx,top)) top++;
+      const c=pick(R,['#fff0a0','#ffd0e8','#c8f0ff']); put(S.near,w11dRibbon(Math.max(2,(top-y)*8)),x*8,top*8,-14); put(S.glow,w11dLantern(c),x*8,y*8+2,-14);
+      lamps.push({x,y:y-0.2,z:-1.2,col:0xffe6b0,power:1.25,reach:9.5}); }
+    /* the air: lamp-lit dust, fireflies in the dark, or stars and feathers in the dream */
+    if(dream){ S.addWeather('star',{n:70,cols:['#ffffff','#fff3a0','#ffd0ec','#c8f0ff']}); S.addWeather('petal',{n:34,cols:['#ffffff','#fff6fb','#f6f0ff'],size:[0.22,0.12]}); S.addWeather('petal',{n:8,z:6,size:[0.3,0.16],box:[46,18,4],cols:['#ffffff']}); }
+    else if(dark){ S.addWeather('firefly',{n:28,cols:['#fff0a0','#ffe6b0']}); S.addWeather('star',{n:40,cols:['#c8c0ff','#ffffff']}); }
+    else { S.addWeather('dust',{n:60,cols:['#fff0d0','#ffe0c0','#ffffff'],glow:lit?1:0,twinkle:lit?1.2:0,size:[0.08,0.08],vel:[0.1,-0.05,0]}); S.addWeather('petal',{n:10,cols:['#ffffff'],size:[0.2,0.1]});
+      if(!lit) for(let x=12;x<W;x+=16+R()*16) S.addShaft(x,4+R()*3,-3.6-R()*2,2.4+R()*2,10,'#ffd0a0',-0.5); }
   },
-  /* on the grass: cherry trees, bamboo, lanterns that light up at dusk, a tea house now and then, azaleas and petals */
+  /* On the quilt: pillows, folded blankets, slippers, books, cocoa mugs, cotton reels and buttons, tassels on the front
+     edge, and now and then a bedpost or a bedside lamp (lit once it is dark). In the dream: little staircases to
+     nowhere, puffs of stuffing and stars on sticks. */
   decor(S,D,R){
-    const r=R(), y=D.ty*8, lit=!!TH.lit;
+    const r=R(), y=D.ty*8, lit=!!TH.lit, P=TH.pil;
     if(D.wet) return;
-    if(r<0.085&&D.free(7)&&D.open) put(S.flora,dSakura(R),D.jx(),y,D.zb(2.8,5),0.3);
-    else if(r<0.13&&D.free(5)&&D.open) put(S.flora,dBamboo(R),D.jx(),y,D.zb(2.4,5.2),0.7);
-    else if(r<0.165&&D.free(3)){ const x=D.jx(), z=D.zb(1.6,4.4); put(S.near,dStoneLantern(),x,y,z); S.glow.push([x-0.9,y+6.2,z+1.4,1.8,1.6,0.15,lit?'#ffe9a0':'#fff6d9']); if(lit) lamps.push({x:x/8,y:D.ty+0.9,z:z/8+0.4,col:0xffd27a,power:1.3,reach:7}); }
-    else if(r<0.18&&D.free(6)&&D.open) put(S.near,dTorii(),D.jx(),y,D.zb(3.4,4.6));
-    else if(r<0.195&&D.free(5)&&D.open){ const x=D.jx(), z=D.zb(4,4.8); put(S.near,dTeaHouse(),x,y,z); if(lit){ S.glow.push([x-2.5,y+1.4,z+5.1,5,7,0.1,'#ffd27a']); lamps.push({x:x/8,y:D.ty+0.8,z:z/8+1.2,col:0xffc060,power:1.5,reach:8}); } }
-    else if(r<0.3) put(S.near,dAzalea(pick(R,['#ff8fc7','#ff5fa2','#ffffff','#ffb347'])),D.jx(),y,D.zb(1.3,5.2));
-    else if(r<0.42) put(S.flora,dFlower(pick(R,['#ff8fc7','#ffe14d','#ffffff','#b58cff'])),D.jx(),y,D.zb(1.2,5.4),1.2);
-    else if(r<0.5) put(S.near,dRock(pick(R,['#c4bfd0','#aaa5ba'])),D.jx(),y,D.zb(1.2,5));
-    else if(r<0.6) put(S.near,dPetalPile(),D.jx(),y,D.zb(1.2,5.4));
+    if(TH.dream){
+      if(r<0.06&&D.free(3)&&D.open) put(S.near,w11dStairs(pick(R,P)),D.jx(),y,D.zb(2.8,5.2));
+      else if(r<0.15) put(S.near,w11dPillow(pick(R,P)),D.jx(),y,D.zb(1.4,5.4));
+      else if(r<0.25) put(S.near,w11dFluff(),D.jx(),y,D.zb(1.3,5.6));
+      else if(r<0.3&&D.free(2)){ const x=D.jx(), z=D.zb(1.6,4.6), c=pick(R,['#fff0a0','#ffd0ec','#c8f0ff']); put(S.near,w11dStick(),x,y,z); put(S.glow,scaled(w11dGlowStar(c),1.3),x,y+4.4,z); }
+      else if(r<0.38) put(S.near,w11dButton(pick(R,P)),D.jx(),y,D.zb(1.2,5.6));
+      else if(r<0.46) put(S.flora,w11dTassel(pick(R,P)),D.jx(),y,D.zb(1.2,5.6),1);
+      const f=R(); if(f<0.12) put(S.near,scaled(w11dFluff(),0.6),D.jx(),y,D.zf()); else if(f<0.2) put(S.flora,w11dTassel(pick(R,P)),D.jx(),y,D.zf(),1);
+      return; }
+    if(r<0.035&&D.free(6)&&D.open){ const x=D.jx(), z=D.zb(3,5.4), c=pick(R,['#ffe8c8','#ffd6e4','#d8ccff']); put(S.near,w11dLampBase(),x,y,z);
+      put(lit?S.glow:S.near,w11dShade(lit?'#ffd890':c),x,y,z); if(lit) lamps.push({x:x/8,y:D.ty+1.5,z:z/8,col:0xffc070,power:1.3,reach:8}); }
+    else if(r<0.06&&D.free(5)&&D.open) put(S.near,w11dPost(),D.jx(),y,D.zb(3.2,5.4));
+    else if(r<0.09&&D.free(2)) put(S.near,w11dBooks(R),D.jx(),y,D.zb(1.6,5.2));
+    else if(r<0.19) put(S.near,w11dPillow(pick(R,P)),D.jx(),y,D.zb(1.4,5.4));
+    else if(r<0.25){ const a=pick(R,P); put(S.near,w11dBlanket(a,pick(R,P)),D.jx(),y,D.zb(1.5,5.4)); }
+    else if(r<0.29) put(S.near,w11dSlippers(pick(R,['#ff8fb0','#8ab4ff','#c9a0ff','#ffcf6a'])),D.jx(),y,D.zb(1.3,5.2));
+    else if(r<0.32) put(S.near,w11dMug(pick(R,['#ff8a8a','#8ab4ff','#ffffff','#9be0b0'])),D.jx(),y,D.zb(1.3,5.2));
+    else if(r<0.35) put(S.near,w11dSpool(pick(R,['#ff8fb0','#8ab4ff','#ffd56a','#9be0b0'])),D.jx(),y,D.zb(1.3,5.4));
+    else if(r<0.39&&lit){ const x=D.jx(), z=D.zb(1.3,4), c=pick(R,['#fff0a0','#ffd0e8','#c8f0ff']); put(S.near,w11dLightStand(),x,y,z); put(S.glow,w11dGlowStar(c),x,y,z); lamps.push({x:x/8,y:D.ty+0.5,z:z/8,col:0xfff0b0,power:0.9,reach:5}); }
+    else if(r<0.5) put(S.flora,w11dTassel(pick(R,P)),D.jx(),y,D.zb(1.2,5.6),1);
     const f=R();
-    if(f<0.14) put(S.near,dPetalPile(),D.jx(),y,D.zf());
-    else if(f<0.24) put(S.flora,dFlower(pick(R,['#ff8fc7','#ffffff','#ffe14d'])),D.jx(),y,D.zf(),1);
+    if(f<0.1) put(S.near,w11dButton(pick(R,P)),D.jx(),y,D.zf());
+    else if(f<0.2) put(S.flora,w11dTassel(pick(R,P)),D.jx(),y,D.zf(),1);
   }
 };
+/* a night-light on a ribbon, hung at a tile: the scenery reads the list */
+function w11Lamp(B,x,y){ (B.L.w11Lamps=B.L.w11Lamps||[]).push([x,y]); return B; }
 
-/* a test level for the fourth game's new things */
-function wTl1(){
-  const B=LevelBuilder(226,'bluffs');
-  B.ground(0,225);
-  B.enemy('copycat',10);
-  /* boost pads, and a gap only a boosted jump clears */
-  B.boost(15,19,1).clear(20,0,28,1).coins(22,6,5);
-  B.enemy('volt',33);
-  /* a key on a ledge, and a locked gate */
-  B.row(36,5,'===').key(37,7).locks(44,2,45,5).fill(44,6,45,15,HARD);
-  B.enemy('springle',49).enemy('dugg',53);
-  /* a plateau with a tunnel through it: in by pounding the cracked plug, out by the far shaft */
-  B.stairs(56,4).ground(60,90,6).fill(75,6,75,15,HARD).clear(70,2,80,4).cracked(71,5).clear(79,5,80,5).fill(80,2,80,3,HARD);
-  B.twinkle(73,2).enemy('flinger',86,6);
-  B.stairs(91,4,-1);
-  /* a cart over a long gap */
-  B.clear(100,0,124,1).cart(100,2,3,[[22,0]],5);
-  /* a frost block, a batty to freeze, and a twinkle only its frozen back reaches */
-  B.row(126,5,'N').enemy('batty',131,5,{rx:1.5,ry:0.2}).twinkle(131,10,'frost');
-  /* bubbles up a tall wall */
-  B.bubbles(136,2,9).fill(140,2,140,9,HARD).twinkle(137,13);
-  B.enemy('whirl',146,2,{rx:2});
-  /* scales to a high ledge */
-  B.scales(150,4,154,4,3,2.5).fill(160,2,162,8,HARD);
-  /* a skitter round a block in the air, and kites over a wide gap */
-  B.row(165,5,'HHH').enemy('skitter',166,6);
-  B.clear(172,0,187,1).flock(170,190,4,1.6,-1,0.5);
-  B.water(192,2,196,4).ground(190,198,5).clear(192,2,196,4).stairs(187,3).stairs(199,3,-1).enemy('inky',194,2.5);
-  B.goal(206);
+/* 11-1: Pillow Pass, at dusk. The bounce as the whole idea: pillows in the floor, then pillows over the dark under the
+   bed, a pillow that only a pound gets the most from, sheep to count across, and the first Inchsocks and Dust Bunnies.
+   Spilt cocoa and a run of falling slippers on the way. */
+function w11l1(){
+  const B=LevelBuilder(272,'pillow');
+  B.room(0,239).room(244,271,0,15,true);
+  B.ground(0,40).ground(63,94).ground(106,137).ground(154,165).ground(178,243);
+  B.coins(4,3,3).sign(7,'Pillows are bouncy. Land on one, and hold {jump} as you land to go high.');
+  B.row(11,5,'?M?').bounce(16,17,1).coinCol(16,5,4).coinCol(17,5,4).row(19,10,'====').coins(19,11,4);
+  B.sign(25,'An Inchsock inches along. Stomp it between the inches.').enemy('pillowSock',30).row(32,5,'B?B').enemy('pillowBunny',35);
+  /* the first pillows over nothing; the first twinkle is above the middle one */
+  B.sign(38,'Under the bed there is nothing at all. Bounce across!');
+  B.row(44,3,'JJ').row(50,4,'JJ').row(56,3,'JJ').arc(45,6,5).arc(51,6,5).twinkle(50,11);
+  B.row(66,5,'?B?B').enemy('pillowBunny',70).enemy('pillowSock',75);
+  /* spilt cocoa, and a step just past it: leap the puddle, or wade back out and try again */
+  B.sign(78,'Spilt cocoa is sticky, and jumps from it are low. Leap it!').sticky(81,1,85,1).fill(86,2,87,4,HARD).coins(81,5,5).coins(88,3,3);
+  /* slippers that drop away */
+  B.fall(97,3,3).fall(101,4,3).coins(97,5,3).coins(101,6,3);
+  /* a pillow in the floor: a held bounce gets nowhere near the second twinkle, a pound does */
+  B.sign(108,'Pound a pillow ({down} in the air), and up you fly!').bounce(112,112,1).coinCol(112,5,4).twinkle(112,13);
+  B.row(117,5,'BFB').checkpoint(124).enemy('pillowSock',131);
+  /* counting sheep */
+  B.sign(134,'Counting sheep? Hop from one to the next.').flock(136,155,4,1.7,-1,0.5).coins(140,8,3).coins(148,8,3);
+  B.row(156,5,'?').warp(158,2,'in').enemy('pillowBunny',163);
+  B.row(171,3,'JJ').arc(166,5,5).arc(173,5,5);
+  /* a crumb of biscuit in the wall of a box: Tumble rolls through it to the coins inside */
+  B.fill(182,2,188,4,HARD).clear(184,2,187,3).cracked(183,2,183,3).coinBox(184,2,187,3).coins(183,5,5);
+  B.warp(191,3,'out',true).enemy('pillowSock',195);
+  B.stairs(198,6).fill(204,2,204,7,HARD);
+  /* a ledge across a gap too wide to jump, for a hero who can hang in the air */
+  B.row(215,7,'=====').coins(215,8,5);
+  B.goal(226);
+  /* under the pillow fort: a pillow, two ledges, and the third twinkle at the top */
+  B.fill(240,2,243,15,GROUND).ground(244,271).fill(244,2,244,15,HARD).fill(271,2,271,15,HARD);
+  B.warp(246,2,'in',true).row(251,2,'JJ').coinCol(251,5,4).coinCol(252,5,4).row(255,8,'====').coins(255,9,4).row(260,11,'===').twinkle(261,13).coinBox(263,3,265,5).warp(267,2,'out');
   return B.L;
 }
-/* a flat test level for the heroes' own moves */
-function wTl2(){
-  const B=LevelBuilder(140,'bluffs',24);
-  B.ground(0,139);
-  B.fill(20,2,20,20,HARD);            /* a wall to scramble up, and over */
-  B.fill(40,2,40,3,BRICK).fill(44,2,44,3,CRACK).fill(48,3,52,3,HARD).enemy('blob',60).enemy('spikit',64).enemy('shellby',68);
-  B.row(75,5,'N').enemy('blob',80).enemy('batty',86,5,{rx:1,ry:0.2});
-  B.twinkle(5,4).twinkle(6,4).twinkle(7,4);
-  B.goal(110);
+
+/* 11-2: Tick-Tock Tallboy, by lamplight. The bedside table and the clock on it: red and blue blocks that swap on its
+   tick, first over the floor and then over nothing, Rousers that ring and run, the first scales, a Mimic among the
+   blocks, balls of wool rolling out of a drawer, and stairs on the beat up to the second twinkle. */
+function w11l2(){
+  const B=LevelBuilder(268,'pillow');
+  B.room(0,235).room(240,267,0,15,true).beat(2.4);
+  B.ground(0,44).ground(61,100).ground(109,163).ground(177,239);
+  B.sign(4,'Tick, tock. Red and blue blocks swap with the clock: three ticks, then over.').row(9,5,'?M?');
+  /* the first beat stairs, over the floor */
+  B.row(14,4,'RR').row(17,6,'UU').row(20,8,'RR').row(23,10,'===').coins(23,11,2).twinkle(25,12).coins(14,6,2).coins(17,8,2);
+  B.sign(28,'A Rouser rings, then runs at you. Let the bell stop, then stomp.').enemy('pillowAlarm',35).row(39,5,'B?B');
+  /* a bridge on the beat, with a post to wait on between each pair */
+  B.row(45,2,'RRR').fill(48,0,48,2,HARD).row(49,2,'UUU').fill(52,0,52,2,HARD).row(53,2,'RRR').fill(56,0,56,2,HARD).row(57,2,'UUUU');
+  B.coins(45,5,3).coins(49,5,3).coins(53,5,3).coins(57,5,3);
+  B.enemy('pillowSock',66).row(69,5,'?F?');
+  /* scales up the side of the drawers */
+  B.sign(72,'Scales! Stand on one pan and the other rises. Hop across, and climb.');
+  B.scales(76,4,80,4,3,2.5).fill(86,2,88,8,HARD).coins(86,9,3);
+  B.row(92,2,'?').enemy('mimic',94).row(96,2,'?');
+  B.row(104,3,'JJ').coins(104,6,2);
+  B.checkpoint(112);
+  /* a ledge seven up with nothing under it to climb */
+  B.row(115,8,'===').coins(115,9,3);
+  /* the drawer of wool, and a tall wall: Blorp climbs it, everybody else takes the pipe */
+  B.sign(120,'Balls of wool roll out of the drawer. Hop them, or bounce on top.');
+  B.stairs(124,4).ground(128,147,6).chute(145,6,3.2,-1).row(134,9,'?O?');
+  B.warp(149,2,'wa').fill(153,2,154,13,HARD).coins(153,14,2).warp(157,3,'wa',true);
+  /* stairs on the beat over nothing, up to the second twinkle; the way on is the bridge below them */
+  B.row(164,2,'RRR').fill(167,0,167,2,HARD).row(168,2,'UUU').fill(171,0,171,2,HARD).row(172,2,'RRRRR');
+  B.row(169,5,'RR').row(172,8,'UU').row(175,11,'RR').twinkle(176,13);
+  B.enemy('pillowAlarm',183).row(186,5,'B?B').enemy('pillowBunny',190);
+  B.warp(194,2,'in').warp(201,3,'out',true);
+  B.stairs(205,6).fill(211,2,211,7,HARD);
+  B.goal(217);
+  /* inside the clock: stairs on the beat, and the third twinkle at the top */
+  B.fill(236,2,239,15,GROUND).ground(240,267).fill(240,2,240,15,HARD).fill(267,2,267,15,HARD);
+  B.warp(242,2,'in',true).row(247,3,'RR').row(250,5,'UU').row(253,7,'RR').row(256,9,'UU').row(259,11,'===').twinkle(260,13).coins(247,5,2).coins(250,7,2).coins(253,9,2).warp(263,2,'out');
   return B.L;
 }
+
+/* 11-3: Night-Light Nook. Lights out: night-lights hung on ribbons are all there is to see by, with Wisps over the
+   worst of the dark. A cocoa chimney, Smudge the bad dream on your heels twice, crumbling crumbs, a biscuit floor to
+   pound through to the second twinkle, and slippers that fall away with Smudge behind. */
+function w11l3(){
+  const B=LevelBuilder(272,'pillow');
+  B.room(0,239).room(244,271,0,15,true).set('dark',0.6).set('lightR',5.2);
+  B.ground(0,36).ground(49,59).ground(60,95,10).ground(96,124).ground(137,157).ground(175,243);
+  B.sign(4,'Lights out. Keep near the night-lights, and watch your step.').row(9,5,'?O?');
+  B.enemy('pillowBunny',15).row(19,5,'B?B').enemy('wisp',27,6.5,{rx:1.8}).enemy('pillowSock',32);
+  /* crumbs that crumble */
+  B.row(39,2,'KKK').row(44,3,'KKK').coins(39,4,3).coins(44,5,3);
+  /* a cocoa chimney up to the high shelf; the first twinkle is over the top of it */
+  B.sign(50,'Cocoa is sticky. It holds you on a wall: kick up between.').sticky(56,4,56,12).coinCol(58,3,6).twinkle(58,13);
+  B.sign(64,'Smudge, a bad dream, follows your every step. Keep moving!',10).enemy('shade',63,10,{until:96});
+  B.row(70,13,'?M?').enemy('pillowBunny',76,10).enemy('pillowAlarm',88,10);
+  /* far out from the end of the shelf, a ledge too far to jump to */
+  B.row(107,9,'====').coins(107,10,4).row(108,13,'L');
+  B.row(113,5,'B?B').enemy('pillowBunny',116).checkpoint(119);
+  /* pillows over the dark, with a Wisp up above to light them */
+  B.row(128,3,'JJ').row(133,4,'JJ').enemy('wisp',131,11,{rx:1.5}).coins(128,6,2).coins(133,7,2);
+  /* a biscuit floor: pound through it to the second twinkle, and climb out of the far end */
+  B.stairs(138,3).fill(141,2,156,5,GROUND).clear(144,2,152,4).cracked(146,5,147,5).row(151,5,'==').fill(152,2,152,3,HARD).twinkle(148,2).coins(144,2,3).coins(146,6,2);
+  B.enemy('pillowBunny',154,6);
+  /* falling slippers, and Smudge again */
+  B.enemy('shade',150,6,{until:178}).fall(160,3,3).fall(165,4,3).fall(170,3,3).coins(161,6,2).coins(166,7,2).coins(171,6,2);
+  B.enemy('pillowAlarm',182).row(186,5,'?M?').warp(190,2,'in').enemy('pillowSock',195).warp(199,3,'out',true);
+  B.stairs(204,6).fill(210,2,210,7,HARD);
+  B.goal(216);
+  /* the toy box: a chimney of cocoa up to the third twinkle */
+  B.fill(240,2,243,15,GROUND).ground(244,271).fill(244,2,244,15,HARD).fill(271,2,271,15,HARD);
+  B.warp(246,2,'in',true).sticky(252,3,252,12).sticky(256,3,256,12).coinCol(254,3,8).twinkle(254,13).row(258,9,'===').coins(258,10,3).coinBox(260,3,263,5).warp(266,2,'out');
+  for(const q of [[6,7],[22,8],[40,8],[46,9],[54,9],[66,14],[80,14],[93,14],[104,8],[110,13],[121,8],[147,8.5],[150,4.2],[158,8],[167,9],[176,8],[188,8],[200,9],[214,10],[249,10],[262,10]]) w11Lamp(B,q[0],q[1]);
+  return B.L;
+}
+
+/* 11-4: Dream Drift. Asleep at last, and everything floats: a staircase that goes nowhere, the longest chain of pillows
+   yet, dream bubbles up a cliff, a flock of sheep from the cliff top, a pillow pounded all the way up to the second
+   twinkle, falling ledges with a Puff to bounce on, and a bubble over nothing to finish. */
+function w11l4(){
+  const B=LevelBuilder(276,'pillow',20);
+  B.room(0,243).room(248,275,0,19,true);
+  B.ground(0,30).ground(61,71).ground(72,96,11).ground(119,150,6).ground(171,182).ground(186,203,11).ground(204,247);
+  B.sign(4,'You are dreaming! Everything floats here: jumps go higher, and further.').row(9,6,'?F?').enemy('pillowSock',15);
+  /* a staircase that goes nowhere, with the first twinkle off its top */
+  B.row(19,4,'HH').row(21,6,'HH').row(23,8,'HH').row(25,10,'HH').coins(19,5,2).coins(21,7,2).coins(23,9,2).coins(25,11,2).twinkle(29,14);
+  /* the long chain */
+  B.row(34,3,'JJ').row(41,4,'JJ').row(48,3,'JJ').row(55,4,'JJ').enemy('puff',45,11,{rx:2}).arc(36,7,5).arc(43,7,5).arc(50,7,5);
+  /* dream bubbles up the cliff; a biscuit door at its foot hides a stash for Tumble */
+  B.sign(63,'Dream bubbles float up. Ride one, and step off before it pops.').bubbles(69,2,10).coinCol(69,13,2);
+  B.cracked(72,2,72,3).clear(73,2,77,3).coinBox(73,2,77,3);
+  B.row(78,11,'?').enemy('mimic',80,11).row(82,11,'?').enemy('pillowBunny',89,11).row(86,15,'?M?');
+  /* sheep from the cliff top across the dark */
+  B.flock(95,120,9,1.8,-1,0.6).coins(100,12,3).coins(108,12,3);
+  B.checkpoint(123,6).enemy('pillowAlarm',130,6).enemy('pillowSock',135,6);
+  /* a pillow in the floor: only a pound reaches the second twinkle */
+  B.bounce(140,140,5).coinCol(140,8,5).twinkle(140,19);
+  B.row(144,9,'?B?');
+  /* slippers that fall, and a Puff to bounce off */
+  B.fall(153,6,3).fall(158,7,3).fall(163,6,3).enemy('puff',160,11,{rx:2}).coins(154,8,2).coins(159,9,2).coins(164,8,2);
+  B.enemy('pillowBunny',177);
+  /* a bubble over nothing, up to the next cliff */
+  B.bubbles(183,1,11).enemy('pillowAlarm',193,11).row(196,14,'B?B');
+  B.warp(208,2,'in').enemy('pillowSock',212).warp(215,3,'out',true);
+  B.stairs(219,6).fill(225,2,225,7,HARD);
+  B.goal(231);
+  /* a dream inside the dream: a bubble, floating stairs, and the third twinkle */
+  B.fill(244,2,247,19,GROUND).ground(248,275).fill(248,2,248,19,HARD).fill(275,2,275,19,HARD);
+  B.warp(250,2,'in',true).bubbles(255,2,10).row(258,9,'HH').row(261,11,'HH').row(264,13,'===').twinkle(265,16).coinBox(258,3,262,4).warp(270,2,'out');
+  return B.L;
+}
+
+/* 11-5: The Edge of the Sky. The long climb out of the dream, still floating: pillows up the first step, a bubble to the
+   second, a Mimic, stairs on the clock, a pillow pounded to the second twinkle, a chain of pillows and sheep over nothing,
+   Smudge one last time, scales up the final wall, and the flag at the top of the sky. */
+function w11l5(){
+  const B=LevelBuilder(268,'pillow',44);
+  B.room(0,235).room(240,267,0,15,true).beat(2.6);
+  B.ground(0,22).ground(23,46,9).ground(49,72,17).ground(73,100,24).ground(131,158,28).ground(159,169,24).ground(170,239,34);
+  /* a pillar at the start, for a hero who can climb a single wall */
+  B.fill(0,2,1,15,HARD).coins(0,16,2);
+  B.sign(5,'The long climb, up through the dream to the edge of the sky. Up you go!').row(9,6,'?M?').enemy('pillowSock',14);
+  B.bounce(18,19,1).coinCol(18,5,3).coinCol(19,5,3);
+  /* a biscuit door in the first step, and a stash behind it */
+  B.cracked(23,2,23,3).clear(24,2,29,3).coinBox(24,2,29,3);
+  B.enemy('pillowBunny',32,9).row(34,13,'?B?').enemy('pillowAlarm',40,9);
+  B.bubbles(47,9,10).coinCol(47,21,2);
+  B.row(53,17,'?').enemy('mimic',55,17).row(57,17,'?');
+  /* stairs on the clock */
+  B.row(63,19,'RR').row(66,21,'UU').row(69,23,'RR').coins(63,21,2).coins(66,23,2);
+  B.checkpoint(77,24);
+  /* a pillow in the floor for the second twinkle */
+  B.bounce(84,84,23).coinCol(84,27,4).twinkle(84,37).row(90,28,'?O?').enemy('pillowSock',95,24);
+  /* pillows, then sheep, over nothing; the first twinkle hangs over the middle pillow */
+  B.row(103,24,'JJ').row(110,25,'JJ').row(117,24,'JJ').twinkle(110,31).flock(118,131,27,1.8,-1,0.5).coins(121,30,3).coins(126,30,3);
+  /* Smudge on the last shelf */
+  B.sign(133,'Smudge again! Keep going, all the way up.',28).enemy('shade',134,28,{until:170}).enemy('pillowAlarm',140,28).enemy('wisp',147,32,{rx:2}).enemy('pillowBunny',153,28);
+  /* scales up the final wall, with a floor below them to fall back to */
+  B.scales(160,29,164,29,3,2.5).coins(160,31,3).coins(164,31,3);
+  B.row(178,38,'?L?').enemy('pillowSock',182,34).warp(186,2,'in',false,34).enemy('pillowBunny',191,34).warp(195,3,'out',true,34);
+  B.stairs(199,6,1,34).fill(205,34,205,39,HARD);
+  B.goal(211,34);
+  /* at the edge of the sky: a bubble up to the third twinkle */
+  B.fill(236,0,239,43,GROUND).fill(240,16,266,43,GROUND).fill(267,0,267,43,HARD).ground(240,267).fill(240,2,240,15,HARD);
+  B.warp(242,2,'in',true).bubbles(247,2,9).row(250,11,'====').twinkle(251,13).coinBox(255,3,259,5).warp(262,2,'out');
+  return B.L;
+}
+
 /* ---------- the island on the map ---------- */
-function mpPagoda(){ const w='#f4e9dc',r='#c93d3d',d='#8a2630',k='#5f372b', b=[[-9,0,-9,18,1.2,18,'#c4bfd0']];
-  for(let i=0;i<4;i++){ const s=14-i*2.6, y=1.2+i*6.2; b.push([-s/2,y,-s/2,s,4.2,s,w],[-s/2-2,y+4.2,-s/2-2,s+4,1,s+4,r],[-s/2-1,y+5.2,-s/2-1,s+2,1,s+2,d],[-1,y+0.6,s/2,2,2.6,0.2,k]); }
-  b.push([-0.4,26,-0.4,0.8,5,0.8,'#ffc928'],[-1,28,-1,2,0.6,2,'#ffc928']); return b; }
-function mpPagodaGlow(){ const b=[]; for(let i=0;i<4;i++){ const s=14-i*2.6, y=1.2+i*6.2; b.push([-s/2+1,y+1.2,s/2+0.05,1.6,2,0.15,'#ffe9a0'],[s/2-2.6,y+1.2,s/2+0.05,1.6,2,0.15,'#ffe9a0']); } return b; }
-const wTestWorld=({name:'Blossom Bluffs',theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2],
+/* the pillow fort: a tower of cushions under a blanket roof, a flag on top, and a night-light in its window */
+function w11mpFort(){ const P=['#ff9ec0','#b8a4f4','#94cff4','#ffd98a','#ffb8d8','#9be0c8','#ffffff'], b=[];
+  for(let i=0;i<7;i++){ const s=20-i*1.8, y=i*4.2, c=P[i]; b.push([-s/2,y,-s/2,s,4,s,c],[-s/2-0.5,y+1.4,-s/2-0.5,s+1,1.2,s+1,shade(c,0.9)],[-s/2+1,y+4,-s/2+1,s-2,0.3,s-2,shade(c,1.06)],[-0.6,y+1.6,s/2+0.5,1.2,1.2,0.3,shade(c,0.75)]); }
+  const t=29.4;
+  b.push([-8,t,-8,16,1,16,'#8a76c4'],[-6.5,t+1,-6.5,13,1.2,13,'#9a86d4'],[-5,t+2.2,-5,10,1.2,10,'#8a76c4'],[-3.4,t+3.4,-3.4,6.8,1.2,6.8,'#9a86d4'],[-1.8,t+4.6,-1.8,3.6,1.2,3.6,'#8a76c4'],
+    [-8.4,t-1.6,7.6,1,2.6,0.8,'#fff4fa'],[7.4,t-1.6,7.6,1,2.6,0.8,'#fff4fa'],[-0.5,t-1.4,7.8,1,2.2,0.8,'#fff4fa'],
+    [-0.3,t+5.8,-0.3,0.6,9,0.6,w11Wood[1]],[0.3,t+11.4,-0.2,6,3.6,0.4,'#ff5f8f'],[1.6,t+12.3,0.2,1.6,1.6,0.2,'#ffd23e'],
+    [-2.6,0,9.9,5.2,5.6,0.3,'#3a2a55'],[-3.2,5.6,9.9,6.4,0.8,0.5,'#c99a6a'],[-2.4,17,6.5,4.8,3.6,0.2,'#3a2a55']);
+  for(const s of [-1,1]) b.push([s*12-1.5,0,4,3,6,3,'#c8e6ff'],[s*12-1.2,6,4.3,2.4,0.4,2.4,'#e0f2ff'],[s*13-1.5,0,-6,3,4,3,'#ffd6e4']);
+  return b; }
+function w11mpFortGlow(){ return [[-1.6,17.4,6.75,3.2,2.8,0.15,'#ffe9a0'],[-0.6,16.8,6.8,1.2,4,0.15,'#fff6c8'],[-2,0.4,10.25,4,4.6,0.1,'#ffd27a']]; }
+defWorld({name:'Pillow Fort Peaks',theme:'pillow',levels:[w11l1,w11l2,w11l3,w11l4,w11l5],
   map:{
-    /* lawn, with drifts of fallen petals on the terrace */
-    ground:(h,p)=>[h>=4&&p<0.4?['#ffc7df','#ffb8d6']:p<0.25?['#a2e88a','#98de80']:['#7fd66a','#74cc60'],['#b9845a','#a97650']],
-    pond:['#58c4ea','#2f95d6','#1f66b0'],
-    scatter(M,c){ const r=c.r;
-      if(r<0.11&&c.clear(2.4)) M.put(M.flora,dSakura(c.R),c.x,c.y,c.z,0.62+c.r2*0.25,0.2);
-      else if(r<0.16&&c.clear(1.8)) M.put(M.flora,dBamboo(c.R),c.x,c.y,c.z,0.7,0.5);
-      else if(r<0.2){ M.put(M.land,dStoneLantern(),c.x,c.y,c.z,0.7); M.glow.push([c.x-0.08,c.y+0.54,c.z+0.12,0.16,0.14,0.02,'#ffe9a0']); if(c.r2<0.5) M.lamp(c.x,c.y+0.7,c.z+0.3,0xffd27a,1.1,5); }
-      else if(r<0.23&&c.clear(1.6)) M.put(M.land,dTorii(),c.x,c.y,c.z,0.6);
-      else if(r<0.4) M.put(M.flora,dFlower(pick(c.R,['#ff8fc7','#ffe14d','#ffffff','#b58cff'])),c.x,c.y,c.z,0.75,1);
-      else if(r<0.48) M.put(M.land,dAzalea(pick(c.R,['#ff8fc7','#ff5fa2','#ffffff'])),c.x,c.y,c.z,0.6);
-      else if(r<0.54) M.put(M.land,dPetalPile(),c.x,c.y,c.z,0.9);
-      if(r>0.9) M.mote({kind:1,x:c.x,y:c.y+0.5+c.r2*0.6,z:c.z,col:'#ffc2dc',size:0.05,span:0.8,rate:0.25+c.r2*0.2}); },
-    /* the pagoda, with a lamp in every window */
-    landmark(M,x,y,z){ M.put(M.land,mpPagoda(),x,y,z,1); M.put(M.glow,mpPagodaGlow(),x,y,z,1); M.lamp(x,y+1.2,z+1.6,0xffd27a,1.5,7); }
+    /* soft hills of patchwork quilt */
+    ground:(h,p)=>[p<0.18?['#ff9ec0','#f592b6']:p<0.32?['#b8a4f4','#ad98ea']:p<0.42?['#94cff4','#88c4ea']:p<0.5?['#ffd98a','#f6cf7e']:['#f7b6cf','#efaac6'],['#8a76c4','#7f6ab8']],
+    pond:['#d8a878','#a8744e','#7a4f32'],
+    scatter(M,c){ const r=c.r, P=['#ff9ec0','#ffd98a','#b8a4f4','#94cff4','#ffffff'];
+      if(r<0.1) M.put(M.land,w11dPillow(pick(c.R,P)),c.x,c.y,c.z,0.75);
+      else if(r<0.14&&c.clear(2)) M.put(M.land,w11dPost(),c.x,c.y,c.z,0.55);
+      else if(r<0.19){ M.put(M.land,w11dLightStand(),c.x,c.y,c.z,0.8); M.put(M.glow,w11dGlowStar(pick(c.R,['#fff0a0','#ffd0e8','#c8f0ff'])),c.x,c.y,c.z,0.8); if(c.r2<0.4) M.lamp(c.x,c.y+0.4,c.z+0.2,0xfff0b0,0.9,4); }
+      else if(r<0.25) M.put(M.land,w11dBlanket(pick(c.R,P),pick(c.R,P)),c.x,c.y,c.z,0.7);
+      else if(r<0.29) M.put(M.land,w11dBooks(c.R),c.x,c.y,c.z,0.7);
+      else if(r<0.32) M.put(M.land,w11dSlippers(pick(c.R,['#ff8fb0','#8ab4ff','#c9a0ff'])),c.x,c.y,c.z,0.8);
+      else if(r<0.44) M.put(M.flora,w11dTassel(pick(c.R,P)),c.x,c.y,c.z,0.9,1);
+      if(r>0.9) M.mote({kind:2,x:c.x,y:c.y+0.5+c.r2*0.7,z:c.z,col:pick(c.R,['#fff3a0','#ffffff','#ffd0ec']),size:0.05,span:0.6,rate:0.4+c.r2*0.4}); },
+    landmark(M,x,y,z){ M.put(M.land,w11mpFort(),x,y,z,1.1); M.put(M.glow,w11mpFortGlow(),x,y,z,1.1); M.lamp(x,y+2.2,z+0.9,0xffd890,1.5,7); M.lamp(x,y+0.6,z+1.4,0xffc070,1.1,5); }
   }});
+/* ================= World 12: The Glitter Roost ================= */
+/* Madam Magpie's nest, high in a night with no stars left in it: woven twigs and branches the size of roads, heaps of
+   stolen shiny things (coins, spoons, rings, pocket watches, mirrors, crowns, a chandelier), feathers and eggs, and the
+   jars and cages she keeps the stars in, which are all the light there is. The wind never stops. The last gauntlet:
+   twig rails, the jeweller's balance, padlocks, stolen umbrellas, boost pads, bubble lifts, frozen monsters as steps,
+   clocks that keep the beat, and stretches lit by nothing but star jars. Her fledglings, the Pinchers and Snatchers,
+   are everywhere. At the top of the heap, the Madam herself; when she falls, the stars go home. */
 
-/* TEMPORARY: while the real worlds are being written, this file loads last and puts a stand-in wherever one is missing,
-   so that every world sits at its own place on the map. */
-{ const WANT=['prairie','toybox','bay','paper','suds','beanstalk','canyon','glacier','scrap','museum','pillow','roost'], have=WORLDS.slice(); WORLDS.length=0;
-  WANT.forEach((t,i)=>{ const w=have.find(q=>q.theme===t); WORLDS.push(w||{name:'Test World '+(i+1),theme:'bluffs',levels:[wTl1,wTl2,wTl2,wTl2,wTl2]}); }); }
+/* ---------- the tune ---------- */
+/* @song */
+/* B minor, a cat burglar's tango: a music box carries the tune (it was stolen too), a harpsichord picks out the
+   chords, strings hold them underneath, and a plucked bass and the drums keep a habanera, long-short-short, on tiptoe.
+   The middle section steps out into G and D like a thief into a lit room, and F sharp drags it back to the dark. */
+SONGS.roost=(()=>{
+  const h='B4 . D5 F#5 E5 D5 C#5 D5  B4 - - . F#4 . B4 .  G4 . B4 D5 C#5 B4 A4 B4  C#5 - A4 . E4 . A4 . ';
+  const a=h+'E5 . G5 B5 A5 G5 F#5 E5  F#5 - C#5 . A#4 . F#4 .  B4 . C#5 D5 E5 F#5 E5 D5  B4 - - - . . F#4 A4 ';
+  const a2=h+'E5 . G5 B5 A5 G5 F#5 E5  A#4 - C#5 . E5 - D5 C#5  D5 . B4 . F#4 . B4 D5  F#5 - - - E5 D5 C#5 A4 ';
+  const b='B5 - - A5 G5 - D5 .  B4 . D5 . G5 - A5 B5  A5 - - F#5 D5 - A4 .  F#4 . A4 . D5 - E5 F#5  G5 - - F#5 E5 - B4 .  G4 . B4 . E5 - F#5 G5  F#5 - E5 - C#5 - A#4 -  C#5 - E5 - F#5 - - . ';
+  const ch='Bm Bm G A  Em F# Bm Bm  Bm Bm G A  Em F# Bm D  G G D D  Em Em F# F#7  Bm Bm G A  Em F# Bm Bm';
+  const d='k . . k s . r r ', d2='k . . k s . t T ', f='k . . k s s m l ', sec='kx . . k s . r r '+d+d+d2+d+d+d+f;
+  return song({key:'B minor',bpm:132,sw:0.08,ec:0.75,fb:0.3},
+    [{w:'sine',v:0.12,h:4,g:0.7,e:1,r:0.35,pan:0.1},a+a2+b+a2],
+    [{w:'square',v:0.026,g:0.4,lp:[7,1.3],pan:-0.35,r:0.25},musArp(ch,8,'1 5 8 5 3^ 5 8 5','B3')],
+    [{w:'sawtooth',v:0.013,g:0.95,s:0.85,a:0.2,lp:[2.5,2.5],r:0.6,pan:0.3},musChord(ch,8,'x - - - x - - -','D4')],
+    [{w:'triangle',v:0.24,g:0.55},musArp(ch,8,'1 . . 1 5 . 8 .','F#2')],
+    [{dr:1,v:0.8},sec+sec+sec+sec]);
+})();
+/* @endsong */
+
+/* ---------- models ---------- */
+const w12C={ink:'#16162a',ink2:'#24243c',white:'#f2f2f8',sheen:'#2f4fb8',sheen2:'#3fa0a8',gold:'#ffc928',goldL:'#fff0a8',goldD:'#b8860b',
+  silver:'#c9d2e2',silverL:'#f2f6ff',silverD:'#8a94ab',twig:'#7a5434',twigL:'#9c7248',twigD:'#4e3420',straw:'#c9a46a',
+  ruby:'#ff4f7b',emerald:'#3fd6a0',sapph:'#5aa8ff',chain:'#5a4a30',leg:'#2e2e3e'};
+/* things she pinched, lying about the nest (eighths of a tile, standing on their feet, facing the camera) */
+function w12dSpoon(){ const c=w12C; return [[-0.4,0,-0.3,0.8,8,0.6,c.silver],[-0.6,8,-0.4,1.2,1,0.8,c.silverD],[-1.6,9,-0.6,3.2,3.6,1.2,c.silver],[-1.2,9.6,0.6,2.4,2.4,0.2,c.silverL],[-1,12.6,-0.4,2,0.8,0.8,c.silver]]; }
+function w12dRing(g){ const c=w12C; return [[-2.6,0,-0.6,5.2,1,1.2,c.gold],[-2.6,4,-0.6,5.2,1,1.2,c.gold],[-2.6,1,-0.6,1,3,1.2,c.gold],[1.6,1,-0.6,1,3,1.2,c.gold],[-1,5,-1,2,1.2,2,c.goldD],[-0.8,6.2,-0.8,1.6,1.4,1.6,g],[-0.4,6.8,0.85,0.6,0.6,0.1,'#ffffff']]; }
+function w12dWatch(){ const c=w12C; return [[-3,0.4,-0.9,6,6,1.8,c.gold],[-2.4,0,-0.9,4.8,7,1.8,c.gold],[-3.4,1,-0.9,6.8,4.8,1.8,c.gold],[-2.4,1,0.9,4.8,4.8,0.2,'#fff8e8'],[-0.2,3.3,1.1,0.4,1.9,0.1,INK],[-0.2,3.3,1.1,1.5,0.4,0.1,INK],
+  [-0.6,7,-0.5,1.2,0.8,1,c.goldD],[-1.2,7.8,-0.3,2.4,0.5,0.6,c.gold],[-1.2,9.2,-0.3,2.4,0.5,0.6,c.gold],[-1.2,7.8,-0.3,0.5,1.9,0.6,c.gold],[0.7,7.8,-0.3,0.5,1.9,0.6,c.gold]]; }
+function w12dCoins(R){ const c=w12C, b=[], n=2+((R()*4)|0); for(let i=0;i<n;i++) b.push([-1.8+(R()-0.5)*0.6,i*0.7,-1.8,3.6,0.7,3.6,i%2?c.gold:c.goldD]); b.push([1.9,0,-1.2,0.7,3.4,3.4,c.gold],[2.5,1.2,-0.2,0.2,1,1.2,c.goldL]); return b; }
+function w12dMirror(){ const c=w12C; return [[-0.5,0,-0.4,1,5,0.8,c.goldD],[-3,5,-0.7,6,7.4,1.4,c.gold],[-2.4,5.6,0.7,4.8,6.2,0.2,'#a8d8ff'],[-1.8,9.6,0.9,1,1.4,0.1,'#ffffff'],[-1,12.4,-0.5,2,0.8,1,c.goldD]]; }
+function w12dCrown(g){ const c=w12C; return [[-2.6,0,-2.6,5.2,2,5.2,c.gold],[-2.6,2,-2.6,1,1.6,1,c.gold],[1.6,2,-2.6,1,1.6,1,c.gold],[-2.6,2,1.6,1,1.6,1,c.gold],[1.6,2,1.6,1,1.6,1,c.gold],[-0.5,2,2.2,1,2.2,0.4,c.gold],[-0.5,2,-2.6,1,2.2,0.4,c.gold],
+  [-0.6,0.6,2.6,1.2,0.9,0.2,g],[-2.8,0.6,-0.6,0.2,0.9,1.2,g],[-0.4,4.2,2.2,0.8,0.6,0.4,c.goldL]]; }
+function w12dEgg(R){ const c=['#bfe0e6','#d6ecd8','#e8e0d0'][(R()*3)|0], b=[[-2,0.4,-2,4,4.4,4,c],[-1.6,0,-1.6,3.2,5.6,3.2,c],[-1.2,5.6,-1.2,2.4,0.8,2.4,c]]; for(let i=0;i<5;i++) b.push([-2.05+R()*3.6,0.8+R()*4,2.02,0.6,0.5,0.1,'#6a5040']); return b; }
+function w12dFeather(R){ const c=w12C, b=[[-0.3,0,-0.3,0.6,16,0.6,'#e8e8f0']], lean=R()<0.5?-1:1;
+  for(let i=0;i<7;i++){ const w=3.2-Math.abs(i-3)*0.5; b.push([-w/2+lean*i*0.2,3+i*1.8,-0.3,w,1.8,0.5,i<2?c.white:i<5?c.ink:c.sheen]); } return b; }
+function w12dTwigs(R){ const c=w12C, b=[]; for(let i=0;i<4;i++){ const h=4+R()*8, x=(R()-0.5)*4; b.push([x,0,-0.4+(R()-0.5)*2,0.7,h,0.7,pick(R,[c.twig,c.twigL,c.twigD])]); if(R()<0.6) b.push([x,h*0.6,-0.4,2+R()*2,0.5,0.5,c.twigL]); } b.push([-3,0,-1.5,6,0.8,3,c.straw]); return b; }
+function w12dStraw(R){ const c=w12C; return [[-2,0,-0.5,4,0.4,1,pick(R,[c.straw,c.twigL])],[-1,0.4,-0.3,3,0.3,0.6,c.twig]]; }
+/* a jar of stars: glass edges, a gold lid and a ribbon; what shines inside is drawn apart, as a light */
+function w12dJar(){ const c=w12C, g='#9cc0e0'; return [[-2.6,0,-2.6,5.2,0.8,5.2,c.silverD],[-2.6,0.8,-2.6,0.6,5.4,0.6,g],[2,0.8,-2.6,0.6,5.4,0.6,g],[-2.6,0.8,2,0.6,5.4,0.6,g],[2,0.8,2,0.6,5.4,0.6,g],
+  [-2.8,6.2,-2.8,5.6,1,5.6,c.gold],[-0.8,7.2,-0.8,1.6,0.8,1.6,c.goldD],[-2.7,5.4,-2.7,5.4,0.4,5.4,'#c84a6a']]; }
+function w12dJarStar(){ return [[-2,0.8,-2,4,4.6,4,'#d9a640'],[-0.5,1.5,2.05,1,4,0.2,'#fffbe0'],[-1.6,3,2.05,3.2,1,0.2,'#fffbe0'],[-1,2.2,2.05,2,2.6,0.2,'#fff3a0']]; }
+/* trinkets for the Madam to drop */
+function w12tSpoon(){ const c=w12C; return [[-0.4,-3,-0.3,0.8,4.4,0.6,c.silver],[-1.4,1.4,-0.5,2.8,2.8,1,c.silver],[-1,1.8,0.5,2,2,0.2,c.silverL]]; }
+function w12tRing(){ const c=w12C; return [[-2,-2,-0.5,4,0.9,1,c.gold],[-2,1.1,-0.5,4,0.9,1,c.gold],[-2,-1.1,-0.5,0.9,2.2,1,c.gold],[1.1,-1.1,-0.5,0.9,2.2,1,c.gold],[-0.8,2,-0.8,1.6,1.4,1.6,w12C.ruby]]; }
+function w12tCoin(){ const c=w12C; return [[-2.2,-1.6,-0.4,4.4,3.2,0.8,c.gold],[-1.6,-2.2,-0.4,3.2,4.4,0.8,c.gold],[-1,-1,0.4,2,2,0.2,c.goldL]]; }
+function w12tCrown(){ return w12dCrown(w12C.ruby).map(b=>[b[0],b[1]-2,b[2],b[3],b[4],b[5],b[6]]); }
+
+/* ---------- creatures ---------- */
+/* Pinchers, her fledglings on the wing (Swoops here): black and white, a little blue, and a ring in the beak */
+function w12mPincher(){ const c=w12C; return [[-2.2,0.8,-3.2,4.4,3.6,6,c.ink],[-1.8,0.6,0.2,3.6,2.4,2.6,c.white],[-1.8,2,2.4,3.6,3.2,2.6,c.ink],[-0.6,2.8,5,1.2,0.9,2.6,'#3a3a4a'],
+  [1.8,3.6,3.4,0.15,1.2,1.2,'#ffffff'],[1.9,3.9,3.9,0.12,0.6,0.6,INK],[-1.95,3.6,3.4,0.15,1.2,1.2,'#ffffff'],[-2.02,3.9,3.9,0.12,0.6,0.6,INK],
+  [-0.6,1.6,-7.4,1.2,1,4.4,c.ink],[-0.5,1.8,-9.6,1,0.7,2.4,c.sheen],[-1.2,0,-0.6,0.8,0.9,1.2,c.leg],[0.4,0,-0.6,0.8,0.9,1.2,c.leg],[-0.9,2.3,7.2,1.8,1.6,0.4,c.gold]]; }
+function w12mPincherWing(sx){ const c=w12C; return sx>0?[[0,-0.5,-2,4,1,4,c.ink],[0.4,-0.3,-1,2.4,0.8,2,c.white],[4,-0.3,-1.4,2.6,0.7,3,c.sheen],[6.6,-0.2,-0.8,1.4,0.5,1.8,c.ink]]
+  :[[-4,-0.5,-2,4,1,4,c.ink],[-2.8,-0.3,-1,2.4,0.8,2,c.white],[-6.6,-0.3,-1.4,2.6,0.7,3,c.sheen],[-8,-0.2,-0.8,1.4,0.5,1.8,c.ink]]; }
+/* Snatchers, the fledglings on foot: a fluffy head, an open beak, and no manners */
+function w12mSnatch(){ const c=w12C; return [[-1.4,0,-0.4,0.8,1.4,0.8,c.leg],[0.6,0,-0.4,0.8,1.4,0.8,c.leg],[-1.8,0,0,1.4,0.4,1.4,c.leg],[0.4,0,0,1.4,0.4,1.4,c.leg],
+  [-3,1.4,-2.8,6,4.2,5.2,c.ink],[-2.4,1.2,-0.4,4.8,3.4,3,c.white],[-2.6,5.4,-2,5.2,3.4,4.2,c.ink],[-2.4,8.6,-1.6,1,0.8,1,c.ink],[-0.6,8.8,-1.4,1,1.3,1,c.ink],[1.2,8.6,-1.4,1,0.8,1,c.ink],
+  [-2,6.6,2.2,1.4,1.5,0.2,'#ffffff'],[0.6,6.6,2.2,1.4,1.5,0.2,'#ffffff'],[-1.5,6.8,2.35,0.7,0.9,0.1,INK],[1.1,6.8,2.35,0.7,0.9,0.1,INK],
+  [-0.8,5.7,2.2,1.6,0.8,2.2,'#3a3a4a'],[-0.6,5,2.2,1.2,0.5,1.8,'#2a2a3a'],[-3.6,2.6,-1.6,0.8,2.6,3,c.sheen],[2.8,2.6,-1.6,0.8,2.6,3,c.sheen],
+  [-0.8,2.2,-5,1.6,0.8,2.4,c.ink],[-0.6,2.6,-6.4,1.2,0.6,1.6,c.sheen]]; }
+/* a captive star in a jar of its own (the Wisp here): it circles, and it lights the dark */
+function w12mStarJar(){ const g='#bfe0ff'; return [[-2.2,0,-2.2,4.4,0.5,4.4,g],[-2.2,0.5,-2.2,0.4,5,0.4,g],[1.8,0.5,-2.2,0.4,5,0.4,g],[-2.2,0.5,1.8,0.4,5,0.4,g],[1.8,0.5,1.8,0.4,5,0.4,g],[-2.4,5.5,-2.4,4.8,0.8,4.8,'#ffc928'],
+  [-1.4,1.2,-1.4,2.8,3.6,2.8,'#ffe07a'],[-0.4,0.8,-0.4,0.8,4.4,0.8,'#fffbe0'],[-1.8,2.6,-0.4,3.6,0.8,0.8,'#fffbe0'],[-1,2.4,1.42,0.6,0.8,0.1,INK],[0.4,2.4,1.42,0.6,0.8,0.1,INK]]; }
+/* the umbrellas she took from every hallstand in the world, flying in flocks (the kites here) */
+function w12mBrolly(c){ const l=shade(c,1.25), d=shade(c,0.72), b=[];
+  [[0.8,3.4],[2.4,2.6],[3.8,1.8],[5,1]].forEach((q,i)=>b.push([-q[0],q[1],-q[0]*0.5,q[0]*2,0.9,q[0],i%2?c:l]));
+  for(const x of [-5,-2.6,0.2,2.6]) b.push([x,0.4,-0.5,2.4,0.7,1,d]);
+  b.push([-0.25,-5,-0.25,0.5,9,0.5,'#3a2a20'],[-0.25,-5.4,-0.25,1.8,0.5,0.5,'#3a2a20'],[1.1,-5.4,-0.25,0.5,1.4,0.5,'#3a2a20'],[-0.3,4.3,-0.3,0.6,0.8,0.6,'#ffc928'],
+    [-1.6,1.9,1.92,0.7,0.8,0.12,INK],[0.9,1.9,1.92,0.7,0.8,0.12,INK],[-0.6,1.9,1.92,1.2,0.3,0.12,'#ffb3c7']);
+  return b; }
+/* Madam Magpie: glossy black, white across the belly, blue on the crown, and pearls and a tiara because she is worth it */
+function w12bMagpie(){ const c=w12C, k=c.ink, b=[[-2,0,-0.4,0.8,2.6,0.8,c.leg],[1.2,0,-0.4,0.8,2.6,0.8,c.leg],[-2.6,0,0,1.8,0.5,1.8,c.leg],[0.8,0,0,1.8,0.5,1.8,c.leg],
+  [-3.6,2.4,-3.8,7.2,5.4,6,k],[-3.2,2,-1.2,6.4,4.8,3.6,c.white],[-3,7.4,-2.6,6,1.4,4.6,k],[-2.4,8.2,-2,4.8,4,4.4,k],[-2.2,12.2,-1.6,4.4,0.5,3.6,c.sheen],[-2.5,9,-1.8,0.2,2.8,3,c.sheen],[2.3,9,-1.8,0.2,2.8,3,c.sheen],
+  [-1.9,10,2.4,1.3,1.4,0.2,'#ffffff'],[0.6,10,2.4,1.3,1.4,0.2,'#ffffff'],[-1.5,10.2,2.55,0.6,0.9,0.1,INK],[1,10.2,2.55,0.6,0.9,0.1,INK],[-2.1,11.4,2.5,1.6,0.35,0.1,INK],[0.5,11.4,2.5,1.6,0.35,0.1,INK],
+  [-0.7,8.8,2.4,1.4,1.1,2.4,'#2e2e3e'],[-0.4,9,4.8,0.8,0.6,1,'#46465a'],[-2.6,8.6,2.1,0.8,0.6,0.3,'#ff8fb0'],[1.8,8.6,2.1,0.8,0.6,0.3,'#ff8fb0'],
+  [-1.8,12.6,-0.4,3.6,0.5,2,c.gold],[-1.6,13.1,0.8,0.6,0.9,0.4,c.gold],[-0.3,13.1,0.8,0.6,1.5,0.4,c.gold],[1,13.1,0.8,0.6,0.9,0.4,c.gold],[-0.25,13.6,1.2,0.5,0.6,0.2,c.ruby],
+  [-1,4.2,-9,2,1,5.4,k],[-0.8,4.8,-12.4,1.6,0.8,3.6,c.sheen],[-0.6,5.4,-14,1.2,0.6,1.8,c.sheen2]];
+  for(let i=0;i<7;i++) b.push([-2.7+i*0.8,7.6-(i===0||i===6?0.45:i===1||i===5?0.15:0),2.3,0.6,0.6,0.4,'#fff4ec']);
+  return b; }
+function w12bWing(){ const c=w12C; return [[0,-1.4,-3.2,5,1.6,5.6,c.ink],[0.6,-0.9,-0.6,3.4,1.1,3.2,c.white],[5,-1.1,-3,4,1.2,5,c.sheen],[9,-0.9,-2.6,3,1,4,c.ink],[11.6,-0.8,-2.2,1.6,0.8,3.2,c.sheen2]]; }
+/* the hand mirror she admires herself in, between swoops */
+function w12bMirror(){ const c=w12C; return [[-0.3,-2.6,-0.3,0.6,2.8,0.6,c.goldD],[-1.6,0,-0.4,3.2,3.8,0.8,c.gold],[-1.2,0.4,0.4,2.4,3,0.15,'#a8d8ff'],[-0.9,2.2,0.55,0.6,0.8,0.1,'#ffffff']]; }
+
+/* Snatcher: a fledgling on foot. It walks its beat, turning at ledges; when the hero is ahead of it and close, on its
+   own level, it squats for half a second and lunges in a long low hop, then has to get its breath back. */
+defEnemy('roostSnatch',{w:0.85,h:0.95,stomp:true,
+  init(e){ e.vx=-1.6; e.st=0; e.stT=0; e.face=-1; },
+  mesh:()=>G1('w12snatch',w12mSnatch),
+  tick(e,dt){ const p=player, dx=p.x-e.x; e.stT-=dt;
+    if(e.st===0){ if(e.vx) e.face=sgn(e.vx);
+      if(e.onGround&&e.stT<=0&&!p.dead&&Math.abs(dx)<4.6&&Math.abs(dx)>0.9&&Math.abs(p.y-e.y)<1.4&&sgn(dx)===e.face){ e.st=1; e.stT=0.5; e.vx=0; if(onScreen(e)){ soundAt(e.x); sfx.caw(); } }
+      else { if(ledgeAhead(e)) e.vx=-e.vx; walk(e,dt); } }
+    else if(e.st===1){ e.vx=0; walk(e,dt); if(e.stT<=0){ e.st=2; e.vx=e.face*6.4; e.vy=7.5; e.onGround=false; e.stT=0.15; } }
+    else if(e.st===2){ walk(e,dt); if(e.onGround&&e.stT<=0){ e.st=3; e.stT=0.9; e.vx=0; } }
+    else { e.vx=0; walk(e,dt); if(e.stT<=0){ e.st=0; e.vx=e.face*1.6; e.stT=1.3; } } },
+  anim(e,m,dt,time){ m.rotation.y=e.face*0.9; const sq=e.st===1?0.78+Math.sin(time*40)*0.03:e.st===3?0.92:1; m.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));
+    m.rotation.z=e.st===0?Math.sin(time*12+e.x)*0.08:0; m.rotation.x=e.st===2?0.45:0; }});
+
+/* ---------- Madam Magpie ---------- */
+/* She circles overhead dropping what she has pinched; then a caw, and a long swoop down across the floor that must be
+   jumped. A swoop always ends in a landing, and she cannot help preening in her mirror: that is when she can be
+   stomped. Three moods as her hit points fall: the second adds the dark (she spreads her wings over the star jars), the
+   third a row of falling crowns with gaps to stand in. When she is beaten the stars go home to the sky. */
+function w12Drop(e,vx){ const r=Math.random(), m=r<0.34?[w12tSpoon,'w12tSpoon','#e2e8f6']:r<0.67?[w12tRing,'w12tRing','#ffc928']:[w12tCoin,'w12tCoin','#ffe07a'];
+  throwAt(e.x+(Math.random()-0.5)*0.8,e.y+0.4,vx,-1,m[0],m[1],{g:15,r:0.36,col:m[2]}); if(onScreen(e,2)){ soundAt(e.x); sfx.spit(); } }
+defBoss('magpie','Madam Magpie','Madam Magpie drops her mirror, and the last jar with it. The lid pops, and every star she ever pinched goes home to the sky.',{
+  fly:true, tune:'magpie',
+  init(e,d){ bossInit(e,d); e.w=2; e.h=2.6; e.st='circle'; e.stT=2; e.y=7.7; e.hy=7.7; e.orb=1.2; e.dir=-1; e.dark=0; e.sx=0; e.ex=0; e.sy=9; e.ang=0; e.spiky=true; e.c0=0; e.c1=0; e.c2=0; e.c3=0; e.c4=0; },
+  mesh(){ const g=new T.Group(), bird=new T.Group(), tilt=new T.Group(), s=1.8, k=S8*s, mk=(n,f)=>{ const q=vmesh(n,f); q.scale.setScalar(s); return q; };
+    const body=mk('w12mag',w12bMagpie), wl=mk('w12magWL',()=>mirrored(w12bWing())), wr=mk('w12magWR',w12bWing), mir=mk('w12magMir',w12bMirror);
+    wl.position.set(-3.2*k,7.2*k,-0.6*k); wr.position.set(3.2*k,7.2*k,-0.6*k); mir.position.set(3*k,9*k,4*k); mir.visible=false;
+    tilt.add(body,wl,wr,mir); bird.add(tilt); g.add(bird); Object.assign(g.userData,{bird,tilt,wl,wr,mir}); return g; },
+  box:e=>e.st==='swoop'?[e.y+0.2,1.3]:e.st==='preen'||e.st==='land'?[e.y,e.h]:[e.y+0.8,2],
+  tick(e,dt){ const p=player, rage=(e.hp0-e.hp)/e.hp0, mood=rage<0.34?0:rage<0.67?1:2;
+    e.inv=Math.max(0,e.inv-dt); e.stT-=dt; e.dark=Math.max(0,e.dark-dt);
+    if(!G.bossSeen){ e.y=e.hy+Math.sin(e.t*1.6)*0.3; e.spiky=true; bossDark=0; return; }
+    if(e.st==='walk') e.st='circle';
+    if(e.st==='circle'){ e.dir=p.x<e.x?-1:1; e.ang+=dt*(1.1+rage*0.6); const want=clamp(p.x+Math.sin(e.ang)*4,e.x0+1,e.x1-1);
+      e.x=clamp(e.x+clamp(want-e.x,-1,1)*(3+rage*2)*dt,e.x0,e.x1); e.y+=(7.7+Math.sin(e.ang*1.7)*0.3-e.y)*Math.min(1,dt*3);
+      e.orb-=dt; if(e.orb<=0&&!p.dead){ e.orb=1.3-rage*0.45; w12Drop(e,clamp((p.x-e.x)*0.45,-3,3)); }
+      if(e.stT<=0){ const turn=e.n++, k=(turn>>1)%(mood+1);
+        if(turn&1){ e.st='aim'; e.stT=0.75-rage*0.15; soundAt(e.x); sfx.caw(); }
+        else if(k===0){ e.st='pour'; e.stT=1.6; e.orb=0; }
+        else if(k===1){ e.st='spread'; e.stT=0.9; soundAt(e.x); sfx.dark(); }
+        else { e.st='call'; e.stT=1; e.c0=p.x; e.c1=p.x-3.3; e.c2=p.x+3.3; e.c3=p.x-6.6; e.c4=p.x+6.6; sfx.bleep(); } } }
+    else if(e.st==='pour'){ e.x=clamp(e.x+clamp(p.x-e.x,-1,1)*(3.4+rage*2)*dt,e.x0,e.x1); e.y+=(7.7-e.y)*Math.min(1,dt*3); e.orb-=dt;
+      if(e.orb<=0&&!p.dead){ e.orb=0.3; w12Drop(e,(Math.random()-0.5)*4); }
+      if(e.stT<=0){ e.st='circle'; e.stT=1.2; } }
+    else if(e.st==='spread'){ e.y+=(8.3-e.y)*Math.min(1,dt*3); if(e.stT<=0){ e.dark=5; e.st='circle'; e.stT=1.6; } }
+    else if(e.st==='call'){ for(let i=0;i<5;i++){ const c=e['c'+i]; if(c>e.x0-1&&c<e.x1+1&&Math.random()<dt*24) spawnPart(c+(Math.random()-0.5)*0.6,2.1,0.2,'#ffe9a0',0,2+Math.random()*2,0,0.3,0.1,0,true); }
+      if(e.stT<=0){ for(let i=0;i<5;i++){ const c=e['c'+i]; if(c>e.x0-1&&c<e.x1+1) throwAt(c,13,0,-15,w12tCrown,'w12tCrown',{g:0,r:0.42,col:'#ffc928',scale:1.5}); }
+        sfx.zap(); flash(0.15); e.st='circle'; e.stT=1.5; } }
+    else if(e.st==='aim'){ e.y+=(8-e.y)*Math.min(1,dt*4);
+      if(e.stT<=0){ e.st='swoop'; e.stT=0; e.sx=e.x; e.sy=e.y; e.dir=p.x<e.x?-1:1; e.ex=clamp(p.x+e.dir*6,e.x0,e.x1); if(Math.abs(e.ex-e.sx)<6) e.ex=clamp(e.sx-e.dir*8,e.x0,e.x1); soundAt(e.x); sfx.glide(); } }
+    else if(e.st==='swoop'){ const u=Math.min(1,-e.stT/(1.5-rage*0.35)), q=2*u-1; e.x=lerp(e.sx,e.ex,u); e.y=2.1+(e.sy-2.1)*q*q*(u<0.5?1:0.22); if(u>=1){ e.st='land'; e.stT=0.35; } }
+    else if(e.st==='land'){ e.y+=(2-e.y)*Math.min(1,dt*10); if(e.stT<=0){ e.y=2; e.st='preen'; e.stT=2.3-rage*0.6; } }
+    else if(e.st==='preen'){ e.y=2; if(e.stT<=0){ e.st='rise'; e.stT=0.8; soundAt(e.x); sfx.flutter(); } }
+    else if(e.st==='rise'){ e.y+=(7.7-e.y)*Math.min(1,dt*3.2); if(e.stT<=0){ e.st='circle'; e.stT=1.4-rage*0.4; } }
+    e.spiky=!(e.st==='preen'||e.st==='land');
+    bossDark=e.dark>0?Math.min(1,e.dark,(5-e.dark)*2):0; },
+  hurt(e){ e.st='rise'; e.stT=0.9; e.dark=Math.min(e.dark,0.5); soundAt(e.x); sfx.caw(); burst(e.x,e.y+2,'#16162a',8,5,0.18,0.7); burst(e.x,e.y+2,'#f2f2f8',5,4,0.14,0.6); },
+  down(e){ finale=0; e.dark=0; bossDark=0; sfx.dawn(); },
+  anim(e,m,dt,time){ const u=m.userData, sw=e.st==='swoop', sit=e.st==='preen'||e.st==='land';
+    m.position.y=e.y+(sit||sw?0:Math.sin(time*3)*0.15);
+    const face=sw?(e.ex>e.sx?1:-1):(player.x>e.x?1:-1);
+    u.bird.rotation.y+=(face*(sw?1.3:0.75)-u.bird.rotation.y)*Math.min(1,dt*8);
+    u.tilt.scale.set(1,sw?0.75:1,1); const su=sw?Math.min(1,-e.stT/(1.5-(e.hp0-e.hp)/e.hp0*0.35)):0; u.tilt.rotation.x+=((sw?(su<0.5?0.55:-0.35):0)-u.tilt.rotation.x)*Math.min(1,dt*10);
+    u.bird.rotation.z=e.st==='preen'?Math.sin(time*5)*0.1:e.st==='aim'?Math.sin(time*40)*0.05:0;
+    const f=e.st==='spread'?-1.15+Math.sin(time*20)*0.05:sit?0.45+Math.sin(time*2.5)*0.05:sw?-0.15:e.st==='aim'?-0.7+Math.sin(time*30)*0.1:Math.sin(time*9)*0.65;
+    u.wl.rotation.z=f; u.wr.rotation.z=-f; u.mir.visible=e.st==='preen'; if(u.mir.visible) u.mir.rotation.z=Math.sin(time*3)*0.2;
+    if(e.st==='preen'){ bossStars(e,time); if(Math.random()<dt*6) spawnPart(e.x+face*0.9,e.y+2.6,0.9,'#ffffff',0,0.5,0,0.3,0.08,-0.3,true); }
+    if(sw&&Math.random()<dt*30) spawnPart(e.x,e.y+0.8,0,pick(Math.random,['#ffe9a0','#ffffff','#bfe6ff']),0,0,0,0.5,0.1,0,true);
+    if(e.st==='spread'&&Math.random()<dt*20) spawnPart(e.x+(Math.random()-0.5)*5,e.y+1.6,0.3,'#2f4fb8',0,-0.5,0,0.5,0.12,0);
+    bossBlink(e,m,time); }});
+
+/* ---------- the far view, in pieces ---------- */
+/* a heap of glitter: steps of gold and silver, and glints all over its face */
+function w12Heap(S,x,y,z,w,R){ const cols=['#d8a83a','#c9d2e2','#ffc928','#a8b0c8','#e8c060','#b88a2a','#9a7a3a'];
+  for(let i=0;i<6;i++){ const ww=w*(1-i/6.5), h=w*0.12;
+    S.far.push([x-ww/2,y+i*h-(i?0:30),z-ww/3,ww,h+(i?0:30),ww*0.66,pick(R,cols)]);
+    for(let j=0;j<3;j++){ const bw=ww*(0.2+R()*0.3); S.far.push([x-ww/2+R()*(ww-bw),y+i*h,z-ww/3+R()*ww*0.2,bw,h*(1.1+R()*0.6),ww*0.6,pick(R,cols)]); } }
+  for(let i=0;i<Math.round(w*0.9);i++){ const a=R(), ww=w*(1-a*0.85); S.glowFar.push([x+(R()-0.5)*ww*0.9,y+a*w*0.68+0.2,z+ww*0.33+0.05,0.22,0.22,0.1,pick(R,['#fffbe0','#ffe9a0','#bfe6ff','#ffb0d0','#c8ffe0'])]); } }
+/* a cage hung on a chain, with a jar of stars in it */
+function w12Cage(S,x,y,z,s,len){ const c=w12C, f=S.far;
+  f.push([x-0.06*s,y+2.2*s,z-0.06*s,0.12*s,len,0.12*s,c.chain],[x-0.9*s,y,z-0.9*s,1.8*s,0.22*s,1.8*s,c.gold],[x-0.9*s,y+1.9*s,z-0.9*s,1.8*s,0.2*s,1.8*s,c.gold],[x-0.4*s,y+2.1*s,z-0.4*s,0.8*s,0.3*s,0.8*s,c.goldD]);
+  for(const q of [[-0.9,-0.9],[0.75,-0.9],[-0.9,0.75],[0.75,0.75],[-0.08,0.75]]) f.push([x+q[0]*s,y+0.22*s,z+q[1]*s,0.15*s,1.7*s,0.15*s,c.gold]);
+  S.glowFar.push([x-0.5*s,y+0.3*s,z-0.5*s,1*s,1.2*s,1*s,'#ffd86a'],[x-0.15*s,y+0.5*s,z+0.5*s+0.02,0.3*s,0.8*s,0.05,'#fffbe0'],[x-0.4*s,y+0.75*s,z+0.5*s+0.02,0.8*s,0.3*s,0.05,'#fffbe0']);
+  S.cages.push([x,y+0.8*s,z+0.6*s]); }
+/* the chandelier she took from a palace: no candles lit, but every crystal drop catches the star light */
+function w12Chand(S,x,y,z,s,len){ const c=w12C, f=S.far;
+  f.push([x-0.08*s,y+1.2*s,z-0.08*s,0.16*s,len,0.16*s,c.chain],[x-0.5*s,y,z-0.5*s,1*s,1.4*s,1*s,c.gold],[x-3*s,y+0.4*s,z-0.25*s,6*s,0.3*s,0.5*s,c.gold],[x-0.25*s,y+0.4*s,z-3*s,0.5*s,0.3*s,6*s,c.gold],[x-2*s,y+1*s,z-0.2*s,4*s,0.25*s,0.4*s,c.goldD],[x-0.7*s,y-0.6*s,z-0.7*s,1.4*s,0.6*s,1.4*s,c.goldD]);
+  for(const q of [[-3,-0.2],[2.6,-0.2],[-0.2,-3],[-0.2,2.6],[-1.7,-0.2],[1.3,-0.2]]) f.push([x+q[0]*s,y+0.7*s,z+q[1]*s,0.4*s,0.9*s,0.4*s,'#f4ecd8']);
+  for(let i=0;i<10;i++){ const a=i/10*6.283; S.soft.push([x+Math.cos(a)*2.4*s,y-0.7*s-(i%2)*0.6*s,z+Math.sin(a)*2.4*s,0.24*s,0.7*s,0.24*s,'#d8f0ff']); } }
+/* a far magpie, flying: in tiles, facing +x; its wings are drawn apart to flap */
+function w12Flier(){ const c=w12C; return [[-1.5,-0.8,-1,3,1.8,2,c.ink],[1.2,-0.2,-0.6,1.6,1.4,1.2,c.ink],[2.8,0.1,-0.3,1,0.5,0.6,'#3a3a4a'],[-4.8,-0.5,-0.3,3.4,0.6,0.6,c.ink],[-0.8,-0.9,1,2,1,0.2,c.white]]; }
+function w12FlierWing(){ const c=w12C; return [[-1,0,0,2.2,0.3,4.6,c.ink],[-0.7,0.05,0.6,1.6,0.3,1.8,c.white],[-0.8,0.05,3.2,1.8,0.3,1.4,c.sheen]]; }
+/* Star jars along the lane: wherever there is ground, one every so often, and more of them in a dark level, fewer in
+   the stretches the level marks with set('roostDim',[[x0,x1],...]). Each is a lamp. */
+function w12Lights(S,R){
+  const Lv=S.L, dk=Lv.dark===undefined?(TH.dark||0):Lv.dark, dim=Lv.roostDim||[], inDim=x=>dim.some(q=>x>=q[0]&&x<=q[1]);
+  const cp=Lv.checkpoint?Lv.checkpoint.x:-99, gx=Lv.goal?Lv.goal.x:-99, step=dk>0?6:10;
+  for(let x=4;x<S.W-2;x+=step+((R()*4)|0)+(inDim(x)?6:0)){
+    if(Math.abs(x+0.5-cp)<3||(x>gx-2&&x<gx+14)||Lv.signs.some(s=>Math.abs(s.x-x-0.5)<1.5)) continue;
+    for(let ty=2;ty<S.H-3;ty++){ if(tileAt(x,ty-1)!==GROUND||tileAt(x,ty)!==AIR||tileAt(x,ty+1)!==AIR||tileAt(x,ty+2)!==AIR) continue;
+      put(S.near,w12dJar(),x*8+4,ty*8,-15); put(S.glow,w12dJarStar(),x*8+4,ty*8,-15);
+      lamps.push({x:x+0.5,y:ty+1,z:-1.4,col:0xffdc8a,power:inDim(x)?1.6:1.3,reach:inDim(x)?9:8}); S.jars.push([x+0.5,ty+0.6,-1.85]); break; } }
+}
+
+THEMES.roost={ music:'roost', air:'wind', kind:'rim',
+  sky:['#05041a','#140c38','#3a1d4a'], skyMid:0.55, stars:0, shoot:0, neb:['#3a2a7a','#6a2a5a'], nebI:0.22, glowCol:0xffd27a, sunGlow:0,
+  cloud:0.35, cloudCol:'#2a2450', cloudShade:'#120e2a', cloudY:0.18,
+  fog:0x1c1636, fogNear:18, fogFar:150,
+  hemiSky:0xc0b0f0, hemiGround:0x4a3828, hemiI:0.8, sunI:0.55, sunCol:0xffd8a0, sunDir:[-0.4,0.7,0.55],
+  top:'#7a5838', topS:['#8a6440','#6a4a2c','#9c7248','#5c3e26','#b08a5a'], dirt:'#4e3420', dirtS:['#5c3e26','#40291a','#6a4a2e','#7a5434'], cap:'#b08a5a', capL:'#d8b480', capD:'#3a2616',
+  brick:['#7a4fd0','#4a2a8a','#b08af0'], hard:['#aeb6cc','#e2e8f6','#6a7290'], pipe:['#d8a83a','#ffe08a','#8a6420','#3a2a10'],
+  semi:'roostTwig', plat:['#c9d2e2','#6a7290'], dust:'#c9a46a', back:-6, fringe:['#9c7248','#c9a46a','#7a5434','#ffc928'],
+  liquid:{kind:'void',a:'#06061a',b:'#4a3f8a'},
+  bounce:{kind:'cap',cols:['#7a4fd0','#b08af0','#4a2a8a']}, bounceCol:'#b08af0',
+  cart:['#c9d2e2','#ffc928','#3a2a55'], rail:['#9c7248','#4e3420'], scale:['#ffc928','#9a6a10'], crack:['#b8a070','#e0cc98','#7a6438'], heapCol:'#7a5434',
+  kiteCols:['#ff4f7b','#3fa0ff','#ffd23e','#9a6af0','#3fd6a0'], wispCol:0xffe29a, laser:'#ff4f7b',
+  bloom:1, hi:0.16, rays:0, vig:0.5, sat:1.08, con:1.05, grade:{shadow:[0.92,0.92,1.12],high:[1.08,1.02,0.92]},
+  skins:{swoop:w12mPincher,swoopWL:()=>w12mPincherWing(-1),swoopWR:()=>w12mPincherWing(1),wisp:w12mStarJar,kite:w12mBrolly},
+  looks:[null,
+    /* the jeweller's counter: colder, silver light off a sea of cutlery */
+    {sky:['#060a1e','#18244a','#46587a'],neb:['#2a4a8a','#4a3a8a'],nebI:0.2,fog:0x202a48,fogNear:20,fogFar:160,hemiSky:0xc8d4f0,hemiGround:0x3a3a50,hemiI:0.84,sunCol:0xe8eeff,sunI:0.6,
+      cloudCol:'#2a3458',cloudShade:'#101830',grade:{shadow:[0.9,0.95,1.14],high:[1.02,1.04,1.06]}},
+    /* under the heap: the jar cellar, dark, warm where the jars are */
+    {kind:'cellar',air:'drips',dark:0.5,darkAmb:0x2a2030,sky:['#050308','#0e0a10','#1a1218'],neb:null,cloud:0,fog:0x1a1210,fogNear:12,fogFar:80,
+      hemiSky:0xffd8a8,hemiGround:0x3a2418,hemiI:0.72,sunI:0.4,sunCol:0xffc070,grade:{shadow:[1.0,0.92,0.94],high:[1.1,1.0,0.86]}},
+    /* the clock heap, higher up, where the wind is worst: teal at the edge of the world */
+    {sky:['#04061a','#122048','#24566a'],neb:['#1f5a7a','#3a2a7a'],nebI:0.26,fog:0x18264a,fogNear:20,fogFar:170,hemiSky:0xb8e0f0,hemiGround:0x3a3a48,hemiI:0.82,sunCol:0xd8f0ff,
+      cloud:0.5,cloudCol:'#203a5a',cloudShade:'#0c1428',cloudY:0.12,grade:{shadow:[0.9,0.96,1.12],high:[1.04,1.04,1.0]}},
+    /* the top of the heap: the blackest sky of all, and a sullen red at its rim */
+    {kind:'top',sky:['#020108','#1a0820','#5a1a3a'],neb:['#4a1a5a','#6a1a2a'],nebI:0.2,fog:0x200a24,fogNear:20,fogFar:160,hemiSky:0xc8a8d8,hemiGround:0x3a2428,hemiI:0.8,sunCol:0xffc8a0,
+      cloud:0.6,cloudCol:'#3a1a3a',cloudShade:'#120610',cloudY:0.14,grade:{shadow:[0.94,0.9,1.12],high:[1.1,1.0,0.92]}}],
+  /* The last boss is down: the sky eases from black to deep blue, the stars come back a few at a time and then all at
+     once, they start to fall again, and the dark lifts off the nest. */
+  finale(k,to){
+    to(skyU.cTop.value,0x081a5c); to(skyU.cMid.value,0x1c3c90); to(skyU.cBot.value,0x6a78c8);
+    skyU.uStars.value+=(1-skyU.uStars.value)*k*0.05; skyU.uShoot.value=1; skyU.uNeb.value+=(0.55-skyU.uNeb.value)*k*0.04; to(skyU.cNebA.value,0x3a5ad0); to(skyU.cNebB.value,0x8a5ad0);
+    hemi.intensity+=(0.95-hemi.intensity)*k*0.05; sun.intensity+=(0.7-sun.intensity)*k*0.05; to(hemi.color,0xdce6ff); to(sun.color,0xe8eeff); if(scene.fog) to(scene.fog.color,0x1c2a68);
+    if(L.dark) L.dark*=1-k*0.08; bossDark=0; POST.dark*=1-k*0.05; },
+  /* Out on the nest: the great tree far off, heaps of glitter, cages of stars hung from branches, a chandelier, the
+     woven rim of the nest behind the lane and clouds far below it; magpies cross the sky, and feathers and glitter go
+     by on the wind. Under the heap: a wall of woven twigs, shelves of jars, and roots hanging down. */
+  scenery(S,R){
+    const W=S.W, H=S.H, far=S.far, c=w12C, k=TH.kind||'rim', Lv=S.L, top=H-16;
+    S.jars=[]; S.cages=[];
+    const twigs=[c.twig,c.twigD,'#6a4a2c','#5a3c24',c.twigL];
+    if(k!=='cellar'){
+      /* the tree the nest is in, a long way back: a trunk and great limbs, black on black */
+      for(let x=-90;x<W+90;x+=80+R()*60){ const z=-112-R()*30; far.push([x-5,-70,z,10,100+top,10,'#120e22']);
+        for(let i=0;i<5;i++){ const y=-12+i*10+R()*4+top, d=R()<0.5?-1:1, len=22+R()*26; for(let s=0;s<len;s+=4) far.push([x+d*s-(d<0?4.4:0),y+s*0.38,z+2,4.4,2.6,6,'#16112a']); } }
+      /* heaps of glitter, far and nearer */
+      for(let x=-70;x<W+70;x+=30+R()*30) w12Heap(S,x,-9+R()*3,-62-R()*34,9+R()*9,R);
+      for(let x=-30;x<W+30;x+=40+R()*34) w12Heap(S,x,-5.5+R()*2,-32-R()*8,4.5+R()*3.5,R);
+      /* branches over the lane with cages hung from them, and one chandelier */
+      for(let x=-20;x<W+20;x+=17+R()*16){ const z=-16-R()*14, ty=H+2+R()*3, cy=5+top*0.6+R()*(4+top*0.3);
+        for(let s=-3;s<10;s+=3) far.push([x+s,ty+s*0.12,z-0.6,3.2,1,1.2,'#2a1c14']);
+        w12Cage(S,x+4,cy,z,1.3,ty-cy-2.8); }
+      { const x=W*(0.25+R()*0.5), z=-34, ty=H+6; w12Chand(S,x,ty-9-R()*2,z,2.2,12); }
+      /* the woven rim of the nest, behind the lane: courses of twigs, stakes through them, and twigs sticking out */
+      for(let y=-16;y<0.8;y+=0.95) for(let x=-50;x<W+50;){ const len=4+R()*9; far.push([x,y+R()*0.25,-9.6-R()*2.6,len,0.45+R()*0.3,0.9,pick(R,twigs)]); x+=len-1-R()*2; }
+      for(let x=-48;x<W+48;x+=3+R()*4) far.push([x,-16,-9.2-R()*2,0.5+R()*0.3,16.8+R()*2.4,0.6,pick(R,twigs)]);
+      for(let x=-40;x<W+40;x+=7+R()*9){ const d=R()<0.5?-1:1, z=-10-R()*3; let px=x, py=0; for(let s=0;s<3+R()*4;s++){ far.push([px,py,z,1.6,0.4,0.4,pick(R,twigs)]); px+=d*1.3; py+=0.45; } }
+      /* now and then something shiny caught in the weave */
+      for(let x=-30;x<W+30;x+=9+R()*12){ const y=-2-R()*8, z=-8.6-R(); far.push([x,y,z,1.2,1.2,0.3,pick(R,['#ffc928','#c9d2e2','#e8c060'])]); S.glowFar.push([x+0.4,y+0.6,z+0.32,0.3,0.3,0.05,'#fffbe0']); }
+      /* clouds far below */
+      for(let x=-60;x<W+60;x+=16+R()*16) S.addCloud(x,-10-R()*8,-28-R()*46,R,'#2a2850');
+      /* magpies crossing the sky */
+      for(let i=0;i<Math.ceil(W/55)+1;i++){ const g=new T.Group(), b=new T.Mesh(geo('w12flier',w12Flier,1),MAT.vox), w1=new T.Mesh(geo('w12flierW',w12FlierWing,1),MAT.vox), w2=new T.Mesh(geo('w12flierW',w12FlierWing,1),MAT.vox);
+        w2.scale.z=-1; g.add(b,w1,w2); const z=-46-R()*40, y0=11+top+R()*6, dir=R()<0.5?-1:1, sp=3+R()*3, ph=R()*9, s=0.5+R()*0.4, span=W+160; let x=R()*span-80;
+        g.scale.setScalar(s); g.rotation.y=dir>0?0:Math.PI; g.position.set(x,y0,z); world.add(g);
+        critters.push({tick(dt,time){ x+=dir*sp*dt; if(x>W+80) x=-80; else if(x<-80) x=W+80; g.position.x=x; g.position.y=y0+Math.sin(time*0.7+ph)*1.2; const f=Math.sin(time*7+ph)*0.8; w1.rotation.x=f; w2.rotation.x=-f; }}); }
+      S.addWeather('leaf',{n:22,size:[0.22,0.08],vel:[2.4,-0.4,0],cols:['#f2f2f8','#16162a','#2f4fb8','#f2f2f8']});
+      S.addWeather('star',{n:24,size:[0.06,0.06],vel:[1.4,-0.2,0],cols:['#ffc928','#ffe07a','#d8a83a']});
+      S.addWeather('leaf',{n:8,z:6,size:[0.3,0.1],box:[46,18,4],vel:[3,-0.5,0],cols:['#f2f2f8','#16162a']});
+    } else {
+      /* under the heap: a wall of woven twigs, shelves of jars and eggs, roots and cages hanging, and dust */
+      const tp=H+14;
+      far.push([-30,-14,-11.5,W+60,tp+14,2,'#1e140c']);
+      for(let y=-12;y<tp;y+=1.5) for(let x=-30;x<W+30;){ const len=4+R()*8; far.push([x,y+R()*0.3,-9.8-R()*0.6,len,0.8+R()*0.4,0.8,pick(R,['#3a2616','#2e1e12','#46301c','#2a1a10'])]); x+=len-0.8-R()*1.5; }
+      for(let x=-24;x<W+24;x+=14+R()*10){ const y=6+R()*5; far.push([x,y,-9,7,0.4,1.6,'#5a3c24'],[x+0.3,y-1.6,-8.6,0.4,1.6,0.4,'#3a2616'],[x+6.3,y-1.6,-8.6,0.4,1.6,0.4,'#3a2616']);
+        for(let i=0;i<3;i++){ const jx=x+0.8+i*2.2; if(R()<0.65){ far.push([jx,y+0.4,-8.8,1.2,0.2,1.2,'#8a94ab'],[jx,y+1.8,-8.8,1.2,0.25,1.2,'#ffc928']); S.glowFar.push([jx+0.15,y+0.5,-8.65,0.9,1.2,0.9,pick(R,['#b8862a','#a87a26','#c08a30'])],[jx+0.45,y+0.85,-7.74,0.3,0.4,0.05,'#fff3a0'],[jx+0.35,y+0.95,-7.74,0.5,0.2,0.05,'#fff3a0']); S.cages.push([jx+0.6,y+1,-8.2]); }
+          else far.push([jx+0.1,y+0.4,-8.6,1,1.3,0.8,pick(R,['#bfe0e6','#d6ecd8','#e8e0d0'])]); } }
+      for(let x=-20;x<W+20;x+=9+R()*10) far.push([x,H-4-R()*6,-7.5-R()*1.5,0.3,12,0.3,pick(R,['#5a3c24','#46301c'])]);
+      for(let x=10;x<W;x+=26+R()*20) w12Cage(S,x,7+R()*3,-6.6,0.9,H);
+      for(let x=10;x<W;x+=22+R()*18) S.addShaft(x,1.5,-5,2.2+R()*1.4,10,'#ffcf70',-0.25);
+      S.addWeather('dust',{n:50,cols:['#c9a46a','#8a6440'],op:0.5});
+      S.addWeather('star',{n:24,size:[0.05,0.05],cols:['#ffe9a0','#fff3a0']});
+      /* the dark stretches: darker where the level says, with the light coming back at their ends */
+      if(Lv.roostDim){ const d0=Lv.dark===undefined?(TH.dark||0):Lv.dark;
+        critters.push({tick(){ let u=0; for(const q of Lv.roostDim) u=Math.max(u,clamp(Math.min(player.x-q[0],q[1]-player.x)/5+0.5,0,1)); Lv.dark=d0+(0.8-d0)*u; }}); }
+    }
+    w12Lights(S,R);
+    /* when the Madam falls: every jar and cage in sight opens, and the stars go up */
+    if(Lv.boss){ const fb=[];
+      for(const q of S.jars.concat(S.cages)) for(let i=0;i<5;i++){ const s=0.18+R()*0.2; fb.push([q[0]+(R()-0.5)*1.4,q[1]+R()*1.6,q[2]+(R()-0.5)*0.8,s,s,s,pick(R,['#fff3a0','#ffffff','#ffe07a','#bfe6ff'])]); }
+      const up=new T.Mesh(tmpGeo(voxGeo(fb,1)),MAT.glow); up.visible=false; world.add(up); let rise=0, popped=false;
+      critters.push({tick(dt,time){ if(finale<0) return; if(!popped){ popped=true; for(const q of S.jars) if(Math.abs(q[0]-player.x)<20) burst(q[0],q[1],'#fff3a0',8,5,0.12,0.8,true); }
+        up.visible=true; rise=Math.min(60,rise+dt*(1.2+rise*0.35)); up.position.y=rise; up.position.x=Math.sin(time*1.3)*0.3; }}); }
+  },
+  /* on the twigs: feathers stuck upright, pocket watches, spoons, hand mirrors, crowns, eggs, coins and rings, and
+     twigs and straw everywhere */
+  decor(S,D,R){
+    const r=R(), y=D.ty*8, c=w12C;
+    if(D.wet) return;
+    if(r<0.05&&D.free(5)&&D.open) put(S.flora,w12dFeather(R),D.jx(),y,D.zb(2.4,5),0.4);
+    else if(r<0.085&&D.free(3)&&D.open) put(S.near,w12dWatch(),D.jx(),y,D.zb(2.2,4.8));
+    else if(r<0.12&&D.free(3)&&D.open) put(S.near,w12dSpoon(),D.jx(),y,D.zb(1.8,5));
+    else if(r<0.145&&D.free(3)&&D.open) put(S.near,w12dMirror(),D.jx(),y,D.zb(2.4,4.8));
+    else if(r<0.18) put(S.near,w12dCrown(pick(R,[c.ruby,c.emerald,c.sapph])),D.jx(),y,D.zb(1.5,5));
+    else if(r<0.24) put(S.near,w12dEgg(R),D.jx(),y,D.zb(1.4,5));
+    else if(r<0.3) put(S.near,w12dCoins(R),D.jx(),y,D.zb(1.3,5.2));
+    else if(r<0.36) put(S.near,w12dRing(pick(R,[c.ruby,c.emerald,c.sapph,'#ffffff'])),D.jx(),y,D.zb(1.3,5));
+    else if(r<0.5) put(S.flora,w12dTwigs(R),D.jx(),y,D.zb(1.3,5.4),0.5);
+    const f=R();
+    if(f<0.2) put(S.near,w12dStraw(R),D.jx(),y,D.zf());
+    else if(f<0.26) put(S.near,[[-0.8,0,-0.8,1.6,0.4,1.6,c.gold],[-0.4,0.4,-0.4,0.8,0.1,0.8,c.goldL]],D.jx(),y,D.zf());
+  }
+};
+/* one-way ledges are bundles of twigs, bound with gold thread */
+SEMI_LOOKS.roostTwig=function(g,part){
+  PX(g,'#7a5434',0,0,16,16);
+  if(part===0){ for(let y=0;y<16;y+=3){ PX(g,'#9c7248',0,y,16,1); PX(g,'#4e3420',0,y+2,16,1); } PX(g,'#ffc928',5,0,1,16); PX(g,'#ffc928',11,0,1,16); return; }
+  PX(g,'#9c7248',0,0,16,2); PX(g,'#4e3420',0,7,16,1); PX(g,'#5c3e26',0,5,16,1); PX(g,'#c9a46a',3,2,4,1); PX(g,'#c9a46a',10,3,3,1); PX(g,'#ffc928',5,0,1,8); PX(g,'#ffc928',11,0,1,8);
+  if(part===2){ PX(g,INK,6,3,1,2); PX(g,INK,9,3,1,2); PX(g,'#ffb3c7',4,5,2,1); PX(g,'#ffb3c7',10,5,2,1); } };
+SEMI_UNDER.roostTwig='#4e3420';
+
+/* ---------- the levels ---------- */
+/* 12-1: the twig road, out along the rim at midnight. Speed: a rail cart over the drop, boost pads into a long jump,
+   a flock of stolen umbrellas to cross on, and a second rail that climbs to the high road. A boosted leap from a
+   ledge of pads reaches the twinkle over the second rail; a rail in the bonus room climbs to another. */
+function w12l1(){
+  const B=LevelBuilder(262,'roost');
+  B.room(0,229).room(234,261,0,15,true);
+  B.ground(0,30).ground(48,70).ground(80,100).ground(117,150).ground(173,186,6).ground(187,229);
+  B.sign(4,'Madam Magpie\'s nest! Every star she pinched is up here, shut in a jar. Time to take them home.');
+  B.coins(8,3,3).row(12,5,'?M?');
+  B.sign(17,'A Snatcher sees you, squats, and lunges. Let it land, then hop on it.');
+  B.enemy('roostSnatch',25);
+  /* the first twig rail, over the drop */
+  B.cart(31,2,3,[[14,0]],5).coins(35,5,3).coins(41,5,3);
+  B.row(52,5,'B?B').enemy('roostSnatch',59);
+  /* boost pads, and a gap of nine */
+  B.boost(64,70,1).arc(72,6,7);
+  B.row(84,5,'?F?').enemy('swoop',91,9,{span:8});
+  B.row(93,5,'===').twinkle(94,7);
+  /* the umbrellas */
+  B.flock(99,119,4,1.6,-1,0.5).coins(104,7,2).coins(111,7,2);
+  B.checkpoint(120);
+  B.enemy('roostSnatch',127).row(129,5,'B?B');
+  /* a step, a ledge of pads over the road, and a twinkle nine tiles out over the rail */
+  B.fill(134,2,134,3,HARD).row(136,5,'H}}}}}').row(151,5,'HHH').twinkle(152,7);
+  /* the second rail climbs to the high road */
+  B.cart(151,2,3,[[8,0],[4,4],[7,0]],4.5).coins(160,5,2).coins(165,9,2);
+  B.warp(177,2,'in',false,6).enemy('roostSnatch',183,6).enemy('swoop',186,11,{span:8});
+  B.warp(191,3,'out',true).row(195,5,'?B?');
+  /* the last stairs: the second step is cracked, and there are coins inside for whoever rolls through it */
+  B.stairs(200,6).cracked(201,2,201,3).coinBox(202,2,204,3).fill(206,2,206,7,HARD);
+  B.goal(212);
+  /* the bonus room: a rail up to the twinkle */
+  B.fill(230,2,233,15,GROUND).ground(230,261).fill(234,2,234,15,HARD).fill(261,2,261,15,HARD);
+  B.warp(236,2,'in',true).cart(239,2,3,[[4,0],[7,7]],4).coins(244,5,2).coins(247,8,2).fill(253,2,255,8,HARD).twinkle(254,10).coinBox(256,2,257,3).warp(258,2,'out');
+  return B.L;
+}
+
+/* 12-2: the jeweller's counter, under a cold silver light. The Madam weighs her loot on a jeweller's balance: scales
+   over the drop, then scales with a key held high over them for the padlock on the road, then scales again with a
+   second key for the cage that holds a twinkle. Blorp has a pillar at the start; Pogo a ledge near the end. */
+function w12l2(){
+  const B=LevelBuilder(262,'roost');
+  B.room(0,229).room(234,261,0,15,true);
+  B.ground(0,40).ground(54,72,7).ground(73,100).ground(112,162).ground(176,229);
+  B.fill(1,2,1,11,HARD).coinCol(1,12,3);
+  B.sign(5,'The jeweller\'s balance! Stand on one pan and the other rises. Jump across while it is high.');
+  B.coins(8,3,3).row(12,5,'?O?').enemy('roostSnatch',20).enemy('flinger',31);
+  B.scales(43,4,48,4,3,2.5).coins(43,6,3).coins(48,9,3);
+  B.twinkle(62,7).coins(56,8,3).enemy('roostSnatch',68,7);
+  B.row(77,5,'B?B').enemy('volt',84).enemy('swoop',95,9,{span:9});
+  /* a key over the far pan */
+  B.scales(103,4,107,4,3,2.5).key(108,9);
+  B.checkpoint(116);
+  B.row(120,5,'?M?').enemy('springle',128).enemy('volt',137,2,{phase:1.5});
+  /* the padlock on the road, walled to the sky */
+  B.locks(146,2,146,5).fill(146,6,146,15,HARD).warp(150,2,'in').enemy('roostSnatch',156);
+  /* scales over the drop, and a second key high over the far pan */
+  B.scales(165,5,169,5,3,2.5).key(170,10).coins(165,7,3);
+  B.warp(178,3,'out',true);
+  /* a padlocked cage with a twinkle in it */
+  B.locks(182,2,184,4).clear(183,3,183,3).twinkle(183,3);
+  B.row(191,8,'===').coins(191,9,3);
+  B.stairs(200,6).fill(206,2,206,7,HARD);
+  B.goal(212);
+  /* the strongroom: one more balance, and the twinkle on the shelf */
+  B.fill(230,2,233,15,GROUND).ground(230,261).fill(234,2,234,15,HARD).fill(261,2,261,15,HARD);
+  B.warp(236,2,'in',true).scales(239,4,243,4,3,2.5).coins(239,6,3).coins(243,8,3).fill(249,2,251,8,HARD).twinkle(250,9).coinBox(253,2,254,4).warp(256,2,'out');
+  return B.L;
+}
+
+/* 12-3: the jar cellar, under the heap. Dark, with the star jars to see by and two stretches where they are few and
+   captive stars circle. A bubble lift to a high shelf, a second over the drop, ledges that fall, and a frostberry:
+   the Batty in the dark freezes into a step to the twinkle over it. Tumble has a low tunnel; Pip a far ledge. */
+function w12l3(){
+  const B=LevelBuilder(262,'roost');
+  B.room(0,229).room(234,261,0,15,true).set('dark',0.5).set('lightR',5).set('roostDim',[[64,92],[121,165]]);
+  B.ground(0,39).ground(40,62,10).ground(63,90).ground(97,120,8).ground(121,165).ground(181,229);
+  B.sign(4,'Under the heap it is dark. Her star jars are all the light there is: keep near them.');
+  B.coins(7,3,3).row(10,5,'?N?').enemy('roostSnatch',21).enemy('wisp',28,6,{rx:1.6,sp:1.1});
+  /* the first bubble lift, up to the shelf */
+  B.bubbles(36,2,9).coinCol(36,4,4);
+  B.twinkle(46,11).coins(49,11,3).enemy('volt',55,10);
+  /* far over the dark, a ledge only a long, long jump reaches */
+  B.row(73,9,'===').coins(73,10,3).row(74,13,'L');
+  /* the first dark stretch, and a Batty to freeze */
+  B.enemy('wisp',68,6,{rx:1.5,sp:1.2}).enemy('bones',72).enemy('roostSnatch',79);
+  B.enemy('batty',85,5,{rx:1.5,ry:0.2}).twinkle(85,10,'frost');
+  /* the second lift, over the drop */
+  B.bubbles(93,2,7).coins(93,10,2);
+  B.checkpoint(104,8).enemy('flinger',113,8).row(108,12,'?M?');
+  /* the second dark stretch: Rattles, captive stars, and a low tunnel under a shelf */
+  B.enemy('wisp',128,6,{rx:1.4,sp:1.2}).warp(125,2,'in').enemy('roostSnatch',133).enemy('bones',139);
+  B.fill(144,2,144,3,HARD).fill(146,3,154,5,HARD).coins(146,2,9).enemy('wisp',159,7,{rx:1.2,sp:1.3});
+  /* ledges that fall away */
+  B.fall(169,3,3).fall(175,4,3).coins(169,5,3).coins(175,6,3);
+  B.warp(184,3,'out',true).row(188,5,'?B?').enemy('roostSnatch',193);
+  B.stairs(196,6).fill(202,2,202,7,HARD);
+  B.goal(208);
+  /* the pantry: a lift up to the top shelf */
+  B.fill(230,2,233,15,GROUND).ground(230,261).fill(234,2,234,15,HARD).fill(261,2,261,15,HARD);
+  B.warp(236,2,'in',true).bubbles(240,2,9).coinCol(240,4,5).fill(244,2,246,9,HARD).twinkle(245,10).coinBox(248,2,251,3).warp(256,2,'out');
+  return B.L;
+}
+
+/* 12-4: the clock heap, high in the wind. Every clock she stole keeps the beat for the red and blue blocks: steps of
+   them up to the high road, umbrellas across a gap, a bridge of them on posts, a bubble to a beat ledge with a twinkle,
+   and two gates that take turns. Blorp can climb the first wall instead; Pogo has a ledge on the high road. */
+function w12l4(){
+  const B=LevelBuilder(250,'roost',24);
+  B.room(0,221).room(226,249,0,23,true).beat(2);
+  B.ground(0,30).ground(31,60,10).ground(77,100,10).ground(116,140,10).ground(141,221);
+  B.sign(4,'Her clocks keep time for the red and blue blocks. Three ticks, and they swap over.');
+  B.coins(7,3,3).row(10,5,'?F?').enemy('roostSnatch',15);
+  B.row(19,4,'RRR').row(23,6,'UUU').row(27,8,'RRR').coins(19,6,3).coins(23,8,3).coins(27,10,3);
+  B.row(38,14,'?M?').enemy('roostSnatch',45,10).twinkle(52,11).row(56,16,'===').coins(56,17,3);
+  /* umbrellas over the gap */
+  B.flock(59,79,12,1.6,-1,0.5).coins(64,15,2).coins(71,15,2);
+  B.checkpoint(84,10).enemy('roostSnatch',93,10);
+  /* the beat bridge, on posts */
+  B.row(101,9,'RRR').fill(104,0,104,9,HARD).row(105,9,'UUU').fill(108,0,108,9,HARD).row(109,9,'RRR').fill(112,0,112,9,HARD).row(113,9,'UUU');
+  B.coins(101,11,3).coins(105,11,3).coins(109,11,3).coins(113,11,3);
+  /* a bubble up to a blue ledge, and a twinkle on it */
+  B.enemy('volt',121,10).bubbles(130,10,8).row(134,17,'UUU').twinkle(135,19);
+  B.warp(145,2,'in').row(150,5,'?B?').enemy('roostSnatch',155);
+  /* two gates that take turns, walled to the sky, and a cell between them */
+  B.fill(160,2,160,5,RED).fill(160,6,160,23,HARD).fill(164,2,164,5,BLUE).fill(164,6,164,23,HARD).fill(161,6,163,6,HARD).coins(161,2,3);
+  B.enemy('roostSnatch',172).warp(182,3,'out',true).row(186,5,'?B?');
+  B.stairs(196,6).fill(202,2,202,7,HARD);
+  B.goal(208);
+  /* the clock case: blocks on the beat to the twinkle at the top */
+  B.fill(222,2,225,23,GROUND).ground(222,249).fill(226,2,226,23,HARD).fill(249,2,249,23,HARD);
+  B.warp(228,2,'in',true).row(231,4,'RRR').row(235,7,'UUU').row(239,10,'RRR').row(243,13,'UUU').twinkle(244,15).coins(231,6,3).coins(235,9,3).coins(239,12,3).warp(246,2,'out');
+  return B.L;
+}
+
+/* 12-5: the top of the heap, and Madam Magpie. A last run of what the nest has: a rail over the drop, boost pads, a
+   Batty to freeze for a twinkle, the umbrellas, and a pipe to a strongroom. Then a muffin and a sunbloom, and down the
+   pipe into her nest. When she falls, the stars go home. */
+function w12l5(){
+  const B=LevelBuilder(222,'roost');
+  B.room(0,189).room(194,221,0,15,true).set('dark',0.3).set('lightR',6);
+  B.ground(0,26).ground(41,56).ground(66,95).ground(112,141);
+  B.sign(4,'The top of the heap. Madam Magpie is up here with the last jar of stars. One more push!');
+  B.coins(7,3,3).row(10,5,'?O?').enemy('roostSnatch',19);
+  B.cart(27,2,3,[[11,0]],5).coins(31,5,3);
+  B.enemy('roostSnatch',46).boost(50,56,1).arc(58,6,7);
+  B.twinkle(69,3).row(74,5,'?N?').enemy('volt',80);
+  B.enemy('batty',87,5,{rx:1.5,ry:0.2}).twinkle(87,10,'frost');
+  B.flock(94,114,4,1.6,-1,0.5).coins(100,7,2).coins(106,7,2);
+  B.checkpoint(116);
+  B.row(120,5,'?M?').warp(125,2,'in').row(130,5,'O').warp(133,3,'out',true);
+  B.sign(136,'Madam Magpie! Jump her swoop. When she lands to preen, stomp her!');
+  B.warp(138,2,'w12nest');
+  /* her nest: walled to the sky, the way in by the pipe */
+  B.fill(142,2,145,15,GROUND).ground(146,189).fill(146,2,147,15,HARD).fill(186,2,189,15,HARD);
+  B.warp(148,2,'w12nest',true);
+  B.boss(170,152,182,18,'magpie');
+  /* the strongroom: a balance, a key, and the twinkle in a padlocked jar */
+  B.fill(190,2,193,15,GROUND).ground(190,221).fill(194,2,194,15,HARD).fill(221,2,221,15,HARD);
+  B.warp(196,2,'in',true).scales(200,4,204,4,3,2.5).key(205,9).coins(200,6,3).locks(211,2,213,4).clear(212,3,212,3).twinkle(212,3).warp(217,2,'out');
+  return B.L;
+}
+
+/* ---------- the island on the map ---------- */
+/* the heap of glitter, step on step of coin and cutlery, with the great jar of stars on top */
+function w12mpHeap(){ const c=w12C, cols=[c.gold,c.goldD,c.silver,'#e8c060',c.silverD,'#d8a83a'], b=[];
+  for(let i=0;i<7;i++){ const s=24-i*3.2, y=i*2.6; b.push([-s/2,y,-s/2,s,2.6,s,cols[i%6]]);
+    const e=s/2-0.6; b.push([-e,y+2.6,e-0.8,1.4,1.2,1.4,cols[(i+2)%6]],[e-1.6,y+2.6,-e,1.2,1.6,1.2,c.ruby],[e-0.8,y+2.6,e-1.2,1,2.4,0.4,c.silverL],[-e+0.6,y+2.6,-e+0.4,1.6,0.6,1.6,c.gold]); }
+  b.push([-2.6,18.2,-2.6,5.2,0.8,5.2,c.goldD]); return b; }
+function w12mpJar(){ const g='#9cc0e0', c=w12C; return [[-4,19,-4,8,1,8,c.silverD],[-4,20,-4,1,12,1,g],[3,20,-4,1,12,1,g],[-4,20,3,1,12,1,g],[3,20,3,1,12,1,g],[-4.4,32,-4.4,8.8,1.6,8.8,c.gold],[-1.4,33.6,-1.4,2.8,1.4,2.8,c.goldD],[-4.2,30.6,-4.2,8.4,0.8,8.4,'#c84a6a']]; }
+function w12mpGlow(){ return [[-2,21,-2,4,8.6,4,'#c8902a'],[-3.6,20,-3.6,7.2,0.4,7.2,'#ffe9a0']]; }
+function w12mpStar(){ return [[-0.9,-4.6,-0.9,1.8,9.2,1.8,'#fffbe0'],[-3.4,-0.9,-0.9,6.8,1.8,1.8,'#fffbe0'],[-0.9,-0.9,-3.4,1.8,1.8,6.8,'#fffbe0'],[-1.8,-1.8,-1.8,3.6,3.6,3.6,'#fff3a0'],[-2.4,1.6,-0.5,1,1,1,'#ffe07a'],[1.4,-2.6,-0.5,1,1,1,'#ffe07a']]; }
+defWorld({name:'The Glitter Roost',theme:'roost',levels:[w12l1,w12l2,w12l3,w12l4,w12l5],
+  map:{
+    /* woven twigs, and drifts of coin in the hollows */
+    ground:(h,p)=>[p<0.18?['#d8a83a','#c99a30']:p<0.5?['#8a6440','#7e5a38']:['#7a5434','#6e4a2c'],['#5c3e26','#4e3420']],
+    pond:['#ffd86a','#e0a830','#a06a10'],
+    under:['#6b4a32','#4e3420','#2e1e12'],
+    scatter(M,c){ const r=c.r;
+      if(r<0.06&&c.clear(1.6)){ M.put(M.land,w12dJar(),c.x,c.y,c.z,0.8); M.put(M.glow,w12dJarStar(),c.x,c.y,c.z,0.8); if(c.r2<0.5) M.lamp(c.x,c.y+0.5,c.z+0.3,0xffdc8a,1,5); }
+      else if(r<0.1&&c.clear(2)) M.put(M.flora,w12dFeather(c.R),c.x,c.y,c.z,0.7,0.4);
+      else if(r<0.16) M.put(M.land,w12dSpoon(),c.x,c.y,c.z,0.8);
+      else if(r<0.22) M.put(M.land,w12dEgg(c.R),c.x,c.y,c.z,0.9);
+      else if(r<0.3) M.put(M.land,w12dCoins(c.R),c.x,c.y,c.z,1);
+      else if(r<0.35) M.put(M.land,w12dCrown(pick(c.R,[w12C.ruby,w12C.emerald,w12C.sapph])),c.x,c.y,c.z,0.9);
+      else if(r<0.42) M.put(M.land,w12dWatch(),c.x,c.y,c.z,0.8);
+      else if(r<0.55) M.put(M.flora,w12dTwigs(c.R),c.x,c.y,c.z,0.8,0.4);
+      if(r>0.92) M.mote({kind:1,x:c.x,y:c.y+0.5+c.r2*0.6,z:c.z,col:'#ffe9a0',size:0.05,span:0.6,rate:0.3}); },
+    /* the heap of glitter, and on top of it the great jar, glowing, with a star turning inside and sparks round it */
+    landmark(M,x,y,z){
+      const k=1.3; M.put(M.land,w12mpHeap(),x,y,z,k); M.put(M.land,w12mpJar(),x,y,z,k); M.put(M.glow,w12mpGlow(),x,y,z,k);
+      M.spin(M.part(w12mpStar(),x,y+25.5/8*k,z,k,MAT.glow),'y',0.8);
+      M.lamp(x,y+3.3*k,z+0.8,0xffdc8a,2.2,11);
+      for(let i=0;i<8;i++){ const a=i/8*6.283; M.mote({kind:1,x:x+Math.cos(a)*1.2,y:y+3.4+(i%3)*0.5,z:z+Math.sin(a)*0.9,col:i%2?'#fff3a0':'#ffffff',size:0.07,span:0.5,rate:0.4+i*0.05}); } }
+  }});
 /* ================= the world map: the island, the route and the rules of walking ================= */
 finishWorlds();
 /* Nothing in this file draws. The island is a grid of voxel columns, MAP_W cells west to east and MAP_D north to south,

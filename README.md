@@ -75,15 +75,26 @@ New: rail carts that set off when they are stepped on; bubble lifts; pairs of sc
 
 New: Copycat, who jumps whenever the hero does; Skitter, who walks all the way round whatever he is standing on; Volt, a battery who cannot be touched while he crackles; Flinger and his boomerang; Whirl, a whirlwind that means no harm and throws heroes into the air; Dugg the mole, who comes up to lob a clod; Springle, who cannot be squashed and bounces whoever tries; Inky the squid; and kites. Most of the first three games' monsters are back as well, many in a new body for the world they turn up in.
 
-WORLD_CREATURES
+Every world has creatures nobody else has: Hopsy the grasshopper on the prairie; Tin Tommies and clockwork Whizzers in the toybox; the Squatter, a hermit crab whose shell is a springboard, and Old Soak the fading pirate in the bay; the origami Hopper among the paper peaks; Squeakers, Slicks and Grumbletaps at the springs; Trudge the snail, the greenfly and Podge the pea-pod up the beanstalk; the Rattler in the canyon; Belly Floppers, Snowbowlers and Flurries on the glacier; the Rivet Rat, Torchbot and Magnet Mag in the scrapheap; Sir Clank, the Spitting Image and the Urnie in the museum; the Inchsock, the Dust Bunny and the Rouser in the pillow fort; and the magpie's own Pinchers and Snatchers.
 
 **Bosses**
 
-BOSS_LINES
+Major Windup in the toybox, Crumple the paper dragon among the peaks, Colonel Munch at the top of the beanstalk, Big Brrr on the glacier, Rex Rattle in the museum, and Madam Magpie on her heap of stolen things. Each takes stomps: three, three, four, four, four and six. When the last of them falls, the stars go home.
 
 **Worlds**
 
-WORLD_LIST
+1. **Pinwheel Prairie**: windy grassland, windmills and kites, and the place to learn the moves, old and new.
+2. **Toybox Tumble**: a playroom at toy height, with a wooden railway, marble runs and a ball pit.
+3. **Barnacle Bay**: a pirate cove of jetties, wrecks and locked treasure, and a tide that rises.
+4. **Papercraft Peaks**: everything cut and folded from paper, with ink in the pits.
+5. **Soapsud Springs**: bath time among the hot springs: bubble lifts, soapy floors and rubber ducks.
+6. **Beanstalk Heights**: a giant's kitchen garden, and the long climb up the beanstalk.
+7. **Whistlestop Canyon**: a desert railway, most of it ridden on rail carts.
+8. **Glacier Glide**: ice underfoot, the northern lights overhead, and the frost form's home ground.
+9. **Scrapheap Shuffle**: a junkyard at dusk, all belts, lasers and switches.
+10. **Midnight Museum**: a museum after closing, in the dark.
+11. **Pillow Fort Peaks**: bedtime, and then the dream, where gravity goes soft.
+12. **The Glitter Roost**: the magpie's nest of stolen shiny things, under a sky with no stars in it.
 
 **Sound**
 
@@ -290,16 +301,16 @@ Monster types and their options:
 
 Kites come from `flock`, and boomerangs from Flingers. Every monster can be frozen by a snowball except bosses and whatever is `heavy` or `glowing` (wisps, embers, saws, rollers, clonks, ghosts, balloons, whirls, kites, boomerangs).
 
-Bosses, for `boss(x,x0,x1,hp,kind)`. An arena is flat floor from `x0` to `x1`, at least 24 tiles of it, with a wall at each end that reaches the top of the level (Blorp can climb any wall that stops short) and nothing overhead for 10 tiles. The level has no flag; the fight starts when the hero is 6 tiles from `x0`.
+Bosses, for `boss(x,x0,x1,hp,kind)`. An arena is flat floor from `x0` to `x1`, at least 24 tiles of it, with a wall at each end that reaches the top of the level (Blorp can climb any wall that stops short) and nothing overhead for 10 tiles. With walls like that the way in is a pipe that drops the hero inside (a room of its own: see `warp` and `room`), or a gate in the wall open at floor level. The level has no flag; the fight starts when the hero is 6 tiles from `x0`.
 
-| Kind | Hit points | Where |
+| Kind | Hit points | How it fights |
 | --- | --- | --- |
-| `windup` Major Windup | 9 | Toybox Tumble |
-| `crumple` Crumple | 9 | Papercraft Peaks |
-| `munch` Colonel Munch | 12 | Beanstalk Heights |
-| `brrr` Big Brrr | 12 | Glacier Glide |
-| `rex` Rex Rattle | 12 | Midnight Museum |
-| `magpie` Madam Magpie | 18 | The Glitter Roost |
+| `windup` Major Windup | 9 | Marches at the hero stamping (with shockwaves once he is angry) and fires corks along the floor, which must be jumped. After every second volley his spring runs down and he topples onto his face: stomp him then |
+| `crumple` Crumple | 9 | Hovers out of reach spitting balls of paper, then swoops the length of the arena, low (jump him) and high (stay down) by turns. After the last swoop of a round he lands and lies unfolded: stomp him then |
+| `munch` Colonel Munch | 12 | Humps toward the hero, too spiky to touch anywhere along his length, spits balls of chewed leaf, then rears up and crashes down, sending a shockwave both ways. After the crash his head lies on the floor seeing stars: stomp it |
+| `brrr` Big Brrr | 12 | Lobs huge snowballs in high arcs, belly-slides the length of the arena (jump him), then beats the ice so that icicles fall where the sparkles show. After that he sits down out of breath: stomp him then |
+| `rex` Rex Rattle | 12 | Stamps after the hero (with shockwaves once he is angry), roars, then charges the wall with his head down, to be jumped. He hits it and falls to pieces: stomp the skull where it lies |
+| `magpie` Madam Magpie | 18 | Circles overhead dropping stolen trinkets, then dives in a long swoop that skims the floor and must be jumped; later she also darkens the arena, and later still brings down a row of crowns with gaps to stand in. After every swoop she lands to preen: stomp her then. When she falls, the stars come back |
 
 A boss lives in the file of the world it guards, and is made with `defBoss(kind, name, line, K)`: its name for the boss bar, what the clear screen says once it is beaten, and what `defEnemy` takes (see below). The ones here are the examples to copy.
 
