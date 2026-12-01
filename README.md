@@ -4,7 +4,7 @@ A voxel platformer with a 2.5D side-scrolling view, built with [three.js](https:
 
 **[Play it in your browser](https://glennbacon.github.io/arcade/blorps-big-romp-4/)**
 
-![SCREENSHOT_ALT](screenshot.png)
+![The title screen, the four heroes to choose from, Tumble on a rail cart in Whistlestop Canyon, Pip in the frost form on Glacier Glide, Pogo facing Madam Magpie, and the world map](screenshot.png)
 
 It is one of the games in [Glenn Bacon's arcade](https://glennbacon.github.io/arcade/), next to the first three.
 

@@ -119,7 +119,7 @@ body.map #b-hero{display:grid}
 .card .howto b{color:var(--grape)}
 body.touch .kbd-only,body:not(.touch) .touch-only{display:none}
 /* ---------- choosing a hero ---------- */
-#overlay.s-hero{background:linear-gradient(rgba(28,18,51,.62),rgba(28,18,51,.1) 70%);align-items:flex-start;padding-top:clamp(18px,6vmin,64px)}
+#overlay.s-hero{background:linear-gradient(rgba(28,18,51,.62),rgba(28,18,51,.1) 70%);align-items:flex-start;padding-top:clamp(58px,8vmin,76px)} /* clear of the chips along the top */
 .pick{margin:0;font:700 clamp(26px,5.4vmin,44px)/1 var(--font-display);color:var(--paper);-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;filter:drop-shadow(0 .08em 0 var(--ink))}
 .heroes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,760px)}
 .hero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 12px;background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:8px;box-shadow:0 6px 0 var(--ink);
@@ -159,12 +159,13 @@ body.map #map-banner{box-sizing:border-box;min-width:0;height:2em;margin:0;paddi
 body.map #b-pause,body.map #h-level{display:none}
 body:not(.map) #h-all{display:none} /* nothing to pause, and the banner says where the hero is */
 /* Between the chips there is not always room for everything. The widths are the HUD's, in ems of its own type, so they hold at any size:
-   the chips and gaps take 16em, the label and name 13.6em, "Cleared" 4.5em, the hints 10.2em and 3.2em, a note 13em.
+   the chips and gaps take 16em, the label and name 13.6em, the heroes' pips 3em, "Cleared" 4.5em, the hints 10.6em and 3.2em, a note 13em.
    The hint goes first, then "Cleared"; a note matters more while it shows, so it pushes the name out instead. */
-@container (max-width:45em){.map-hint.kbd-only,#map-banner.note #map-name,#map-banner.note #map-done{display:none}}
-@container (max-width:38em){.map-hint.touch-only{display:none}}
-@container (max-width:35em){#map-done{display:none}}
-@container (max-width:33em){#map-banner.note #map-label{display:none}}
+@container (max-width:49em){.map-hint.kbd-only,#map-banner.note #map-name,#map-banner.note #map-done{display:none}}
+@container (max-width:41em){.map-hint.touch-only{display:none}}
+@container (max-width:38em){#map-done{display:none}}
+@container (max-width:36em){#map-banner.note #map-label{display:none}}
+@container (max-width:34em){#map-heroes{display:none}}
 /* A phone held upright, or any window that narrow, has no room beside the chips: the banner takes a row of its own just under them. */
 @media (max-aspect-ratio:20/21),(max-width:540px){
   body.map #hud{grid-template-columns:1fr 1fr;container-type:normal}
@@ -221,7 +222,7 @@ body.map #pad-move [data-k=down]{grid-area:3/2}
         <span class="chip" id="h-level"></span>
       </div>
       <p id="map-banner"><b id="map-label">1-1</b><span id="map-name"></span><span class="twinkles" id="map-twinkles"><i></i><i></i><i></i></span><span class="pips" id="map-heroes" title="Heroes who have cleared this level"><i></i><i></i><i></i><i></i></span><span id="map-done" hidden>Cleared</span>
-        <span class="map-hint kbd-only"><b>Arrows</b> walk, <b>Space</b> plays, <b>H</b> swaps hero</span><span class="map-hint touch-only"><b>A</b> plays</span><span id="map-note"></span></p>
+        <span class="map-hint kbd-only"><b>Space</b> plays, <b>H</b> swaps hero</span><span class="map-hint touch-only"><b>A</b> plays</span><span id="map-note"></span></p>
       <div class="hud-group">
         <span class="chip"><b id="h-score">000000</b><span class="sr">points</span></span>
         <button class="hud-btn" id="b-hero" type="button" aria-label="Swap hero"></button>
